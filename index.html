@@ -16,7 +16,7 @@
 :root{--bg:#fff6dc;--ink:#4a2410;--gap:clamp(8px,1vw,14px)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"Baloo 2",system-ui,sans-serif;font-weight:700}
-main{position:relative;min-height:100vh;min-height:100dvh;padding:var(--gap);display:grid;gap:var(--gap);
+main{position:relative;min-height:calc(100vh - 56px);min-height:calc(100dvh - 56px);padding:var(--gap);padding-bottom:0;display:grid;gap:var(--gap);
   grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(170px,1fr))}
 h1{position:absolute;z-index:2;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;padding:.3em .8em .22em;border-radius:99px;
   background:var(--bg);font-size:clamp(28px,3.4vw,48px);line-height:1.1;font-weight:800;white-space:nowrap;pointer-events:none}
@@ -28,12 +28,16 @@ a:hover img{transform:scale(1.04)}
 a::after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(transparent,color-mix(in srgb,var(--c) 88%,transparent) 75%)}
 span{position:relative;z-index:1;padding:clamp(14px,2vw,28px);line-height:1.1;font-size:clamp(16px,1.5vw,20px)}
 b{display:block;font-size:clamp(28px,3.3vw,46px);line-height:1.08;font-weight:800;margin-bottom:.12em;text-wrap:balance}
-@media(min-width:641px),(orientation:landscape){a:nth-of-type(-n+2) span{padding-bottom:clamp(30px,3.6vw,52px)}}
+@media(min-width:641px),(orientation:landscape){main h1 small{display:none}main a:nth-of-type(-n+2) i{margin-bottom:clamp(34px,3.6vw,52px)}a:nth-of-type(-n+2) span{padding-bottom:clamp(34px,3.6vw,52px)}}
 @media(max-width:640px) and (orientation:portrait){
   main{grid-template-columns:minmax(0,1fr);grid-template-rows:auto repeat(4,minmax(150px,1fr))}
   h1{position:static;transform:none;text-align:center;padding:.15em 0 0;font-size:32px}
 }
-.gy-mo{position:absolute;z-index:3;right:calc(var(--gap)*2);bottom:calc(var(--gap)*2);min-height:44px;padding:.3em 1.1em .2em;border:0;border-radius:99px;background:var(--bg);color:var(--ink);font:700 18px/1.2 "Baloo 2",system-ui,sans-serif;cursor:pointer}
+h1 small{display:block;text-align:center;font-size:clamp(16px,1.5vw,21px);line-height:1.25;font-weight:700}
+a i{flex:none;position:relative;z-index:1;margin:0 clamp(14px,2vw,28px) clamp(14px,2vw,28px) auto;padding:.42em .95em .3em;border-radius:99px;background:#fff;color:var(--c);font:800 clamp(18px,1.7vw,24px)/1.2 "Baloo 2",system-ui,sans-serif;white-space:nowrap}
+a i::before{content:"";display:inline-block;margin-right:.4em;border:solid transparent;border-width:.34em 0 .34em .56em;border-left-color:currentColor}
+footer{height:56px;display:flex;align-items:center;justify-content:center}
+.gy-mo{min-height:44px;padding:.3em 1.1em .2em;border:0;background:none;color:var(--ink);font:700 17px/1.2 "Baloo 2",system-ui,sans-serif;text-decoration:underline;text-underline-offset:.25em;cursor:pointer}
 dialog{width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:clamp(18px,4vw,28px);border:0;border-radius:26px;background:var(--bg);color:var(--ink);font-weight:500;font-size:17px;line-height:1.4}
 dialog::backdrop{background:rgba(40,18,6,.6)}
 dialog h2{margin:0 0 .1em;font-size:28px;line-height:1.15;font-weight:800}
@@ -48,21 +52,20 @@ dialog textarea{min-height:120px;resize:vertical}
 .gy-mo:focus-visible,dialog :focus-visible{outline:4px solid #1763d6;outline-offset:2px}
 #gy-tin:empty{display:none}
 @media(max-width:640px) and (orientation:portrait){
-  main{grid-template-rows:auto repeat(4,minmax(150px,1fr)) auto}
-  .gy-mo{position:static;justify-self:center;background:#fff}
+  main{grid-template-rows:auto repeat(4,minmax(150px,1fr))}
 }
 @media(prefers-reduced-motion:reduce){a,img{transition:none}}
 </style>
 </head>
 <body>
 <main>
-<h1>Góc chơi của bé</h1>
-<a href="https://trungdoanhong.github.io/the-gioi-loai-ong/" style="--c:#6b3a06;--p:50% 45%"><img src="img/ong.webp" alt=""><span><b>Thế giới loài ong</b>Trồng hoa, xem ong hút mật</span></a>
-<a href="https://trungdoanhong.github.io/the-gioi-loai-kien/" style="--c:#6e2413;--p:50% 40%"><img src="img/kien.webp" alt=""><span><b>Thế giới loài kiến</b>Cho kiến ăn, nhìn vào trong tổ</span></a>
-<a href="https://trungdoanhong.github.io/tu-do-lap-lanh/" style="--c:#98205f;--p:70% 25%"><img src="img/vay.webp" alt=""><span><b>Tủ đồ lấp lánh</b>Thiết kế váy cho công chúa</span></a>
-<a href="https://trungdoanhong.github.io/be-doc-sach/" style="--c:#0c4a47;--p:50% 25%"><img src="img/sach.webp" alt=""><span><b>Bé đọc sách</b>Truyện tranh có giọng đọc</span></a>
-<button type="button" class="gy-mo" id="gy-mo">Góp ý</button>
+<h1>Góc chơi của bé <small>Chạm vào tranh để chơi</small></h1>
+<a href="https://trungdoanhong.github.io/the-gioi-loai-ong/" style="--c:#6b3a06;--p:50% 45%"><img src="img/ong.webp" alt=""><span><b>Thế giới loài ong</b>Trồng hoa, xem ong hút mật</span><i>Chơi</i></a>
+<a href="https://trungdoanhong.github.io/the-gioi-loai-kien/" style="--c:#6e2413;--p:50% 40%"><img src="img/kien.webp" alt=""><span><b>Thế giới loài kiến</b>Cho kiến ăn, nhìn vào trong tổ</span><i>Chơi</i></a>
+<a href="https://trungdoanhong.github.io/tu-do-lap-lanh/" style="--c:#98205f;--p:70% 25%"><img src="img/vay.webp" alt=""><span><b>Tủ đồ lấp lánh</b>Thiết kế váy cho công chúa</span><i>Chơi</i></a>
+<a href="https://trungdoanhong.github.io/be-doc-sach/" style="--c:#0c4a47;--p:50% 25%"><img src="img/sach.webp" alt=""><span><b>Bé đọc sách</b>Truyện tranh có giọng đọc</span><i>Chơi</i></a>
 </main>
+<footer><button type="button" class="gy-mo" id="gy-mo">Ba mẹ báo lỗi hoặc góp ý ở đây</button></footer>
 <dialog id="gy" aria-labelledby="gy-ten">
 <form id="gy-form">
 <h2 id="gy-ten">Góp ý cho trò chơi</h2>
