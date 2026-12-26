@@ -33,6 +33,24 @@ b{display:block;font-size:clamp(28px,3.3vw,46px);line-height:1.08;font-weight:80
   main{grid-template-columns:minmax(0,1fr);grid-template-rows:auto repeat(4,minmax(150px,1fr))}
   h1{position:static;transform:none;text-align:center;padding:.15em 0 0;font-size:32px}
 }
+.gy-mo{position:absolute;z-index:3;right:calc(var(--gap)*2);bottom:calc(var(--gap)*2);min-height:44px;padding:.3em 1.1em .2em;border:0;border-radius:99px;background:var(--bg);color:var(--ink);font:700 18px/1.2 "Baloo 2",system-ui,sans-serif;cursor:pointer}
+dialog{width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:clamp(18px,4vw,28px);border:0;border-radius:26px;background:var(--bg);color:var(--ink);font-weight:500;font-size:17px;line-height:1.4}
+dialog::backdrop{background:rgba(40,18,6,.6)}
+dialog h2{margin:0 0 .1em;font-size:28px;line-height:1.15;font-weight:800}
+dialog p{margin:0 0 .8em}
+dialog label{display:block;margin:0 0 .9em;font-weight:700}
+dialog select,dialog textarea,dialog input{display:block;width:100%;margin-top:.25em;padding:.55em .7em;border:2px solid #b98f66;border-radius:14px;background:#fff;color:var(--ink);font:500 17px/1.4 "Baloo 2",system-ui,sans-serif}
+dialog textarea{min-height:120px;resize:vertical}
+.gy-nut{display:flex;gap:10px;justify-content:flex-end}
+.gy-nut button{min-height:48px;padding:.3em 1.3em .2em;border:2px solid var(--ink);border-radius:99px;background:none;color:var(--ink);font:700 18px/1.2 "Baloo 2",system-ui,sans-serif;cursor:pointer}
+.gy-nut [type=submit]{background:var(--ink);color:#fff}
+.gy-nut button:disabled{opacity:.6}
+.gy-mo:focus-visible,dialog :focus-visible{outline:4px solid #1763d6;outline-offset:2px}
+#gy-tin:empty{display:none}
+@media(max-width:640px) and (orientation:portrait){
+  main{grid-template-rows:auto repeat(4,minmax(150px,1fr)) auto}
+  .gy-mo{position:static;justify-self:center;background:#fff}
+}
 @media(prefers-reduced-motion:reduce){a,img{transition:none}}
 </style>
 </head>
@@ -43,7 +61,34 @@ b{display:block;font-size:clamp(28px,3.3vw,46px);line-height:1.08;font-weight:80
 <a href="https://trungdoanhong.github.io/the-gioi-loai-kien/" style="--c:#6e2413;--p:50% 40%"><img src="img/kien.webp" alt=""><span><b>Thế giới loài kiến</b>Cho kiến ăn, nhìn vào trong tổ</span></a>
 <a href="https://trungdoanhong.github.io/tu-do-lap-lanh/" style="--c:#98205f;--p:70% 25%"><img src="img/vay.webp" alt=""><span><b>Tủ đồ lấp lánh</b>Thiết kế váy cho công chúa</span></a>
 <a href="https://trungdoanhong.github.io/be-doc-sach/" style="--c:#0c4a47;--p:50% 25%"><img src="img/sach.webp" alt=""><span><b>Bé đọc sách</b>Truyện tranh có giọng đọc</span></a>
+<button type="button" class="gy-mo" id="gy-mo">Góp ý</button>
 </main>
+<dialog id="gy" aria-labelledby="gy-ten">
+<form id="gy-form">
+<h2 id="gy-ten">Góp ý cho trò chơi</h2>
+<p>Dành cho ba mẹ. Chỗ nào sai hoặc chưa hay, bạn viết vào đây nhé. Loại máy đang dùng sẽ được gửi kèm để dễ tìm lỗi.</p>
+<label>Trò nào?
+<select name="app"><option>Cả bốn trò / trang chủ</option><option>Thế giới loài ong</option><option>Thế giới loài kiến</option><option>Tủ đồ lấp lánh</option><option>Bé đọc sách</option></select></label>
+<label>Bạn thấy gì?
+<textarea name="noidung" required maxlength="2000" placeholder="Ví dụ: chữ này đọc sai, bấm vào không chạy"></textarea></label>
+<label>Cách liên hệ lại (không bắt buộc)
+<input name="lienhe" maxlength="200" autocomplete="off"></label>
+<p id="gy-tin" role="status"></p>
+<div class="gy-nut"><button type="button" id="gy-dong">Đóng</button><button type="submit" id="gy-gui">Gửi góp ý</button></div>
+</form>
+</dialog>
+<script>/* Góp ý: gửi thẳng vào Google Form của chủ trang, kèm loại máy để dễ tìm lỗi. */
+(()=>{const F='1FAIpQLSfUHJF44_tkivNo-eL_wsXMBzPjESbnP_cWfCGbOp5i3QNP0w',E={app:'entry.394381006',noidung:'entry.1851337525',lienhe:'entry.1628040206',may:'entry.169558526'};
+const $=i=>document.getElementById(i),d=$('gy'),f=$('gy-form'),t=$('gy-tin'),g=$('gy-gui');
+$('gy-mo').onclick=()=>{t.textContent='';d.showModal()};
+$('gy-dong').onclick=()=>d.close();
+f.onsubmit=async e=>{e.preventDefault();const v=f.noidung.value.trim();
+if(!v){t.textContent='Bạn viết vài chữ rồi gửi nhé.';f.noidung.focus();return}
+g.disabled=true;t.textContent='Đang gửi…';
+const b=new URLSearchParams({[E.app]:f.app.value,[E.noidung]:v,[E.lienhe]:f.lienhe.value.trim(),[E.may]:navigator.userAgent+' | '+innerWidth+'x'+innerHeight});
+try{await fetch('https://docs.google.com/forms/d/e/'+F+'/formResponse',{method:'POST',mode:'no-cors',credentials:'omit',body:b});f.reset();t.textContent='Đã gửi. Cảm ơn bạn!'}
+catch{t.textContent='Chưa gửi được. Bạn kiểm tra mạng rồi bấm gửi lại nhé, nội dung vẫn còn đây.'}
+g.disabled=false}})()</script>
 <script>/* Đếm lượt mở, cộng dồn, không cookie, không nhận dạng ai: tên trang, đến từ đâu, loại máy, chơi quá 1, 5, 15 phút. Mỗi lần mở cửa sổ tính một lượt, mất mạng thì bỏ qua. */
 (()=>{try{const p='trang-chung',k='dem-luot-'+p,S=sessionStorage,U=navigator.userAgent;if(location.hostname!=='project.imiu.info'||navigator.webdriver)return;
 const hit=x=>fetch('https://abacus.jasoncameron.dev/hit/goc-choi-cua-be-7k2m/'+x,{credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',keepalive:true});
