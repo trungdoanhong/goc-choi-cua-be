@@ -50,6 +50,10 @@ dialog textarea{min-height:120px;resize:vertical}
 dialog .gd-gia label{display:flex;align-items:center;gap:.6em;min-height:48px;margin:.35em 0 0;padding:.3em .8em .2em;border:2px solid #b98f66;border-radius:14px;background:#fff;cursor:pointer}
 dialog .gd-gia input{flex:none;width:22px;height:22px;margin:0;padding:0;accent-color:var(--ink)}
 dialog ul{margin:0 0 .8em;padding-left:1.2em}
+footer .rt{display:inline-flex;align-items:center;overflow:visible;border-radius:0;color:var(--ink)}footer .rt::after{content:none}
+dialog p a{display:inline;overflow:visible;border-radius:0;background:none;color:#0f4fae;text-decoration:underline}dialog p a::after{content:none}
+dialog label.dy{display:flex;align-items:flex-start;gap:.6em;font-weight:500}
+dialog .dy input{flex:none;width:22px;height:22px;margin:.1em 0 0;padding:0;accent-color:var(--ink)}
 .gy-nut{display:flex;gap:10px;justify-content:flex-end}
 .gy-nut button{min-height:48px;padding:.3em 1.3em .2em;border:2px solid var(--ink);border-radius:99px;background:none;color:var(--ink);font:700 18px/1.2 "Baloo 2",system-ui,sans-serif;cursor:pointer}
 .gy-nut [type=submit]{background:var(--ink);color:#fff}
@@ -70,7 +74,7 @@ dialog ul{margin:0 0 .8em;padding-left:1.2em}
 <a href="https://trungdoanhong.github.io/tu-do-lap-lanh/" style="--c:#98205f;--p:70% 25%"><img src="img/vay.webp" alt=""><span><b>Tủ đồ lấp lánh</b>Thiết kế váy cho công chúa</span><i>Chơi</i></a>
 <a href="https://trungdoanhong.github.io/be-doc-sach/" style="--c:#0c4a47;--p:50% 25%"><img src="img/sach.webp" alt=""><span><b>Bé đọc sách</b>Truyện tranh có giọng đọc</span><i>Chơi</i></a>
 </main>
-<footer><button type="button" class="gy-mo" id="gd-mo">Ba mẹ xem Gói gia đình (sắp có)</button><button type="button" class="gy-mo" id="gy-mo">Ba mẹ báo lỗi hoặc góp ý ở đây</button></footer>
+<footer><button type="button" class="gy-mo" id="gd-mo">Ba mẹ xem Gói gia đình (sắp có)</button><button type="button" class="gy-mo" id="gy-mo">Ba mẹ báo lỗi hoặc góp ý ở đây</button><a class="gy-mo rt" href="quyen-rieng-tu.html">Quyền riêng tư và nội dung AI</a></footer>
 <dialog id="gy" aria-labelledby="gy-ten">
 <form id="gy-form">
 <h2 id="gy-ten">Góp ý cho trò chơi</h2>
@@ -81,6 +85,8 @@ dialog ul{margin:0 0 .8em;padding-left:1.2em}
 <textarea name="noidung" required maxlength="2000" placeholder="Ví dụ: chữ này đọc sai, bấm vào không chạy"></textarea></label>
 <label>Cách liên hệ lại (không bắt buộc)
 <input name="lienhe" maxlength="200" autocomplete="off"></label>
+<label class="dy"><input type="checkbox" name="dongy">Tôi đồng ý cho lưu cách liên hệ này để trả lời góp ý</label>
+<p><a href="quyen-rieng-tu.html" target="_blank" rel="noopener">Thông tin được dùng thế nào</a></p>
 <p id="gy-tin" role="status"></p>
 <div class="gy-nut"><button type="button" id="gy-dong">Đóng</button><button type="submit" id="gy-gui">Gửi góp ý</button></div>
 </form>
@@ -99,7 +105,8 @@ dialog ul{margin:0 0 .8em;padding-left:1.2em}
 <input name="lienhe" maxlength="200" autocomplete="off"></label>
 <label>Bạn mong gói có thêm gì? (không bắt buộc)
 <input name="them" maxlength="500" autocomplete="off"></label>
-<p>Thông tin liên hệ chỉ dùng để báo tin về gói này. Loại máy đang dùng được gửi kèm.</p>
+<label class="dy"><input type="checkbox" name="dongy">Tôi đồng ý cho lưu số Zalo hoặc email này để báo tin về Gói gia đình</label>
+<p>Loại máy đang dùng được gửi kèm. <a href="quyen-rieng-tu.html" target="_blank" rel="noopener">Thông tin được dùng thế nào</a></p>
 <p id="gd-tin" role="status"></p>
 <div class="gy-nut"><button type="button" id="gd-dong">Đóng</button><button type="submit" id="gd-gui">Gửi đăng ký</button></div>
 </form>
@@ -107,12 +114,15 @@ dialog ul{margin:0 0 .8em;padding-left:1.2em}
 <script>/* Góp ý: gửi thẳng vào Google Form của chủ trang, kèm loại máy để dễ tìm lỗi. */
 (()=>{const F='1FAIpQLSfUHJF44_tkivNo-eL_wsXMBzPjESbnP_cWfCGbOp5i3QNP0w',E={app:'entry.394381006',noidung:'entry.1851337525',lienhe:'entry.1628040206',may:'entry.169558526'};
 const $=i=>document.getElementById(i),d=$('gy'),f=$('gy-form'),t=$('gy-tin'),g=$('gy-gui');
+/* Có điền liên hệ thì phải đánh dấu đồng ý mới gửi; câu trả lời được ghi kèm vào phiếu. */
+const dy=(f,t)=>{if(!f.lienhe.value.trim()||f.dongy.checked)return true;t.textContent='Bạn đánh dấu ô đồng ý, hoặc xóa phần liên hệ rồi gửi nhé.';f.dongy.focus();return false},gh=f=>f.lienhe.value.trim()?' [Đồng ý lưu liên hệ: có]':'';
 $('gy-mo').onclick=()=>{t.textContent='';d.showModal()};
 $('gy-dong').onclick=()=>d.close();
 f.onsubmit=async e=>{e.preventDefault();const v=f.noidung.value.trim();
 if(!v){t.textContent='Bạn viết vài chữ rồi gửi nhé.';f.noidung.focus();return}
+if(!dy(f,t))return;
 g.disabled=true;t.textContent='Đang gửi…';
-const b=new URLSearchParams({[E.app]:f.app.value,[E.noidung]:v,[E.lienhe]:f.lienhe.value.trim(),[E.may]:navigator.userAgent+' | '+innerWidth+'x'+innerHeight});
+const b=new URLSearchParams({[E.app]:f.app.value,[E.noidung]:v+gh(f),[E.lienhe]:f.lienhe.value.trim(),[E.may]:navigator.userAgent+' | '+innerWidth+'x'+innerHeight});
 try{await fetch('https://docs.google.com/forms/d/e/'+F+'/formResponse',{method:'POST',mode:'no-cors',credentials:'omit',body:b});f.reset();t.textContent='Đã gửi. Cảm ơn bạn!'}
 catch{t.textContent='Chưa gửi được. Bạn kiểm tra mạng rồi bấm gửi lại nhé, nội dung vẫn còn đây.'}
 g.disabled=false};
@@ -121,8 +131,8 @@ const D=$('gd'),G=$('gd-form'),T=$('gd-tin'),N=$('gd-gui');
 const dem=x=>{try{if(location.hostname!=='project.imiu.info'||navigator.webdriver||sessionStorage.getItem(x))return;sessionStorage.setItem(x,'1');fetch('https://abacus.jasoncameron.dev/hit/goc-choi-cua-be-7k2m/'+x,{credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',keepalive:true}).catch(()=>{})}catch{}};
 $('gd-mo').onclick=()=>{T.textContent='';N.hidden=false;D.showModal();dem('goi-mo')};
 $('gd-dong').onclick=()=>D.close();
-G.onsubmit=async e=>{e.preventDefault();N.disabled=true;T.textContent='Đang gửi…';
-const b=new URLSearchParams({[E.app]:'Gói gia đình',[E.noidung]:'Chọn: '+G.goi.value+(G.them.value.trim()?' | Mong có thêm: '+G.them.value.trim():''),[E.lienhe]:G.lienhe.value.trim(),[E.may]:navigator.userAgent+' | '+innerWidth+'x'+innerHeight});
+G.onsubmit=async e=>{e.preventDefault();if(!dy(G,T))return;N.disabled=true;T.textContent='Đang gửi…';
+const b=new URLSearchParams({[E.app]:'Gói gia đình',[E.noidung]:'Chọn: '+G.goi.value+(G.them.value.trim()?' | Mong có thêm: '+G.them.value.trim():'')+gh(G),[E.lienhe]:G.lienhe.value.trim(),[E.may]:navigator.userAgent+' | '+innerWidth+'x'+innerHeight});
 try{await fetch('https://docs.google.com/forms/d/e/'+F+'/formResponse',{method:'POST',mode:'no-cors',credentials:'omit',body:b});G.reset();N.hidden=true;T.textContent='Đã nhận. Cảm ơn bạn!';dem('goi-gui')}
 catch{T.textContent='Chưa gửi được. Bạn kiểm tra mạng rồi bấm gửi lại nhé, thông tin vẫn còn đây.'}
 N.disabled=false}})()</script>
