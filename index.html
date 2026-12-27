@@ -36,7 +36,7 @@ b{display:block;font-size:clamp(28px,3.3vw,46px);line-height:1.08;font-weight:80
 h1 small{display:block;text-align:center;font-size:clamp(16px,1.5vw,21px);line-height:1.25;font-weight:700}
 a i{flex:none;position:relative;z-index:1;margin:0 clamp(14px,2vw,28px) clamp(14px,2vw,28px) auto;padding:.42em .95em .3em;border-radius:99px;background:#fff;color:var(--c);font:800 clamp(18px,1.7vw,24px)/1.2 "Baloo 2",system-ui,sans-serif;white-space:nowrap}
 a i::before{content:"";display:inline-block;margin-right:.4em;border:solid transparent;border-width:.34em 0 .34em .56em;border-left-color:currentColor}
-footer{height:56px;display:flex;align-items:center;justify-content:center}
+footer{min-height:56px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;column-gap:clamp(4px,3vw,40px)}
 .gy-mo{min-height:44px;padding:.3em 1.1em .2em;border:0;background:none;color:var(--ink);font:700 17px/1.2 "Baloo 2",system-ui,sans-serif;text-decoration:underline;text-underline-offset:.25em;cursor:pointer}
 dialog{width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:clamp(18px,4vw,28px);border:0;border-radius:26px;background:var(--bg);color:var(--ink);font-weight:500;font-size:17px;line-height:1.4}
 dialog::backdrop{background:rgba(40,18,6,.6)}
@@ -45,12 +45,17 @@ dialog p{margin:0 0 .8em}
 dialog label{display:block;margin:0 0 .9em;font-weight:700}
 dialog select,dialog textarea,dialog input{display:block;width:100%;margin-top:.25em;padding:.55em .7em;border:2px solid #b98f66;border-radius:14px;background:#fff;color:var(--ink);font:500 17px/1.4 "Baloo 2",system-ui,sans-serif}
 dialog textarea{min-height:120px;resize:vertical}
+.gd-gia{margin:0 0 .9em;padding:0;border:0}
+.gd-gia legend{padding:0;font-weight:700}
+dialog .gd-gia label{display:flex;align-items:center;gap:.6em;min-height:48px;margin:.35em 0 0;padding:.3em .8em .2em;border:2px solid #b98f66;border-radius:14px;background:#fff;cursor:pointer}
+dialog .gd-gia input{flex:none;width:22px;height:22px;margin:0;padding:0;accent-color:var(--ink)}
+dialog ul{margin:0 0 .8em;padding-left:1.2em}
 .gy-nut{display:flex;gap:10px;justify-content:flex-end}
 .gy-nut button{min-height:48px;padding:.3em 1.3em .2em;border:2px solid var(--ink);border-radius:99px;background:none;color:var(--ink);font:700 18px/1.2 "Baloo 2",system-ui,sans-serif;cursor:pointer}
 .gy-nut [type=submit]{background:var(--ink);color:#fff}
 .gy-nut button:disabled{opacity:.6}
 .gy-mo:focus-visible,dialog :focus-visible{outline:4px solid #1763d6;outline-offset:2px}
-#gy-tin:empty{display:none}
+#gy-tin:empty,#gd-tin:empty{display:none}
 @media(max-width:640px) and (orientation:portrait){
   main{grid-template-rows:auto repeat(4,minmax(150px,1fr))}
 }
@@ -65,7 +70,7 @@ dialog textarea{min-height:120px;resize:vertical}
 <a href="https://trungdoanhong.github.io/tu-do-lap-lanh/" style="--c:#98205f;--p:70% 25%"><img src="img/vay.webp" alt=""><span><b>Tủ đồ lấp lánh</b>Thiết kế váy cho công chúa</span><i>Chơi</i></a>
 <a href="https://trungdoanhong.github.io/be-doc-sach/" style="--c:#0c4a47;--p:50% 25%"><img src="img/sach.webp" alt=""><span><b>Bé đọc sách</b>Truyện tranh có giọng đọc</span><i>Chơi</i></a>
 </main>
-<footer><button type="button" class="gy-mo" id="gy-mo">Ba mẹ báo lỗi hoặc góp ý ở đây</button></footer>
+<footer><button type="button" class="gy-mo" id="gd-mo">Ba mẹ xem Gói gia đình (sắp có)</button><button type="button" class="gy-mo" id="gy-mo">Ba mẹ báo lỗi hoặc góp ý ở đây</button></footer>
 <dialog id="gy" aria-labelledby="gy-ten">
 <form id="gy-form">
 <h2 id="gy-ten">Góp ý cho trò chơi</h2>
@@ -80,6 +85,25 @@ dialog textarea{min-height:120px;resize:vertical}
 <div class="gy-nut"><button type="button" id="gy-dong">Đóng</button><button type="submit" id="gy-gui">Gửi góp ý</button></div>
 </form>
 </dialog>
+<dialog id="gd" aria-labelledby="gd-ten">
+<form id="gd-form">
+<h2 id="gd-ten">Gói gia đình (sắp có)</h2>
+<p>Dành cho ba mẹ. Một gói mở thêm nội dung cho cả bốn trò:</p>
+<ul><li>Nối vần nâng cao</li><li>Thêm sách có giọng đọc Việt và Anh</li><li>Thêm truyện và bài hát</li></ul>
+<p>Các trò vẫn có bản miễn phí để bé chơi. Gói này chưa mở bán, bây giờ chưa thu tiền. Nhà mình muốn biết có bao nhiêu ba mẹ cần rồi mới làm.</p>
+<fieldset class="gd-gia"><legend>Giá dự kiến, bạn thích gói nào?</legend>
+<label><input type="radio" name="goi" value="1 năm, 199.000đ" required>199.000đ cho một năm</label>
+<label><input type="radio" name="goi" value="Trọn đời, 399.000đ">399.000đ trọn đời</label>
+<label><input type="radio" name="goi" value="Giá chưa hợp">Giá này chưa hợp với nhà mình</label></fieldset>
+<label>Số Zalo hoặc email để báo khi có gói (không bắt buộc)
+<input name="lienhe" maxlength="200" autocomplete="off"></label>
+<label>Bạn mong gói có thêm gì? (không bắt buộc)
+<input name="them" maxlength="500" autocomplete="off"></label>
+<p>Thông tin liên hệ chỉ dùng để báo tin về gói này. Loại máy đang dùng được gửi kèm.</p>
+<p id="gd-tin" role="status"></p>
+<div class="gy-nut"><button type="button" id="gd-dong">Đóng</button><button type="submit" id="gd-gui">Gửi đăng ký</button></div>
+</form>
+</dialog>
 <script>/* Góp ý: gửi thẳng vào Google Form của chủ trang, kèm loại máy để dễ tìm lỗi. */
 (()=>{const F='1FAIpQLSfUHJF44_tkivNo-eL_wsXMBzPjESbnP_cWfCGbOp5i3QNP0w',E={app:'entry.394381006',noidung:'entry.1851337525',lienhe:'entry.1628040206',may:'entry.169558526'};
 const $=i=>document.getElementById(i),d=$('gy'),f=$('gy-form'),t=$('gy-tin'),g=$('gy-gui');
@@ -91,7 +115,17 @@ g.disabled=true;t.textContent='Đang gửi…';
 const b=new URLSearchParams({[E.app]:f.app.value,[E.noidung]:v,[E.lienhe]:f.lienhe.value.trim(),[E.may]:navigator.userAgent+' | '+innerWidth+'x'+innerHeight});
 try{await fetch('https://docs.google.com/forms/d/e/'+F+'/formResponse',{method:'POST',mode:'no-cors',credentials:'omit',body:b});f.reset();t.textContent='Đã gửi. Cảm ơn bạn!'}
 catch{t.textContent='Chưa gửi được. Bạn kiểm tra mạng rồi bấm gửi lại nhé, nội dung vẫn còn đây.'}
-g.disabled=false}})()</script>
+g.disabled=false};
+/* Gói gia đình (đo nhu cầu, chưa bán): gửi vào cùng Google Form, cột "Trò chơi" ghi "Gói gia đình". Đếm lượt mở bảng và lượt gửi: goi-mo, goi-gui, mỗi cửa sổ một lượt. */
+const D=$('gd'),G=$('gd-form'),T=$('gd-tin'),N=$('gd-gui');
+const dem=x=>{try{if(location.hostname!=='project.imiu.info'||navigator.webdriver||sessionStorage.getItem(x))return;sessionStorage.setItem(x,'1');fetch('https://abacus.jasoncameron.dev/hit/goc-choi-cua-be-7k2m/'+x,{credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',keepalive:true}).catch(()=>{})}catch{}};
+$('gd-mo').onclick=()=>{T.textContent='';N.hidden=false;D.showModal();dem('goi-mo')};
+$('gd-dong').onclick=()=>D.close();
+G.onsubmit=async e=>{e.preventDefault();N.disabled=true;T.textContent='Đang gửi…';
+const b=new URLSearchParams({[E.app]:'Gói gia đình',[E.noidung]:'Chọn: '+G.goi.value+(G.them.value.trim()?' | Mong có thêm: '+G.them.value.trim():''),[E.lienhe]:G.lienhe.value.trim(),[E.may]:navigator.userAgent+' | '+innerWidth+'x'+innerHeight});
+try{await fetch('https://docs.google.com/forms/d/e/'+F+'/formResponse',{method:'POST',mode:'no-cors',credentials:'omit',body:b});G.reset();N.hidden=true;T.textContent='Đã nhận. Cảm ơn bạn!';dem('goi-gui')}
+catch{T.textContent='Chưa gửi được. Bạn kiểm tra mạng rồi bấm gửi lại nhé, thông tin vẫn còn đây.'}
+N.disabled=false}})()</script>
 <script>/* Đếm lượt mở, cộng dồn, không cookie, không nhận dạng ai: tên trang, đến từ đâu, loại máy, tỉnh (ước đoán theo địa chỉ mạng, hỏi ipwho.is, chỉ đếm tên tỉnh), chơi quá 1, 5, 15 phút. Mỗi lần mở cửa sổ tính một lượt, mất mạng thì bỏ qua. */
 (()=>{try{const p='trang-chung',k='dem-luot-'+p,S=sessionStorage,U=navigator.userAgent;if(location.hostname!=='project.imiu.info'||navigator.webdriver)return;
 const hit=x=>fetch('https://abacus.jasoncameron.dev/hit/goc-choi-cua-be-7k2m/'+x,{credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',keepalive:true});
