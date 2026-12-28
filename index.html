@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <title>Góc chơi của bé</title>
-<meta name="claude:search" content="Trang tập hợp năm trò chơi học tập cho bé: Thế giới loài ong, Thế giới loài kiến, Tủ đồ lấp lánh (thiết kế váy cho công chúa), Bé đọc sách và Thành phố bên trong bé (cơ thể người). Năm bức tranh lớn phủ kín màn hình, chạm vào tranh nào là mở trò đó. Kids game launcher, game hub.">
+<meta name="claude:search" content="Trang tập hợp tám app cho bé, chia hai phần. Game cho bé: Thế giới loài ong, Thế giới loài kiến, Tủ đồ lấp lánh, Bé đọc sách, Tiệm bánh Toán học. Li kì khoa học: Sinh vật trên Trái Đất, Thành phố bên trong bé (cơ thể người), Vũ trụ của chúng ta. Kids game launcher, kids science hub.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Năm trò chơi vừa chơi vừa học cho bé: loài ong, loài kiến, thiết kế váy công chúa, tủ truyện tranh và cơ thể người.">
+<meta name="description" content="Game cho bé: loài ong, loài kiến, thiết kế váy công chúa, tủ truyện tranh, tiệm bánh toán học. Li kì khoa học: sinh vật, cơ thể người và vũ trụ.">
 <meta name="theme-color" content="#fff6dc">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -16,10 +16,19 @@
 :root{--bg:#fff6dc;--ink:#4a2410;--gap:clamp(8px,1vw,14px)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"Baloo 2",system-ui,sans-serif;font-weight:700}
-main{position:relative;min-height:calc(100vh - 56px);min-height:calc(100dvh - 56px);padding:var(--gap);padding-bottom:0;display:grid;gap:var(--gap);
-  grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(170px,1fr))}
-h1{position:absolute;z-index:2;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;padding:.3em .8em .22em;border-radius:99px;
-  background:var(--bg);font-size:clamp(28px,3.4vw,48px);line-height:1.1;font-weight:800;white-space:nowrap;pointer-events:none}
+html{scroll-behavior:smooth}
+header{padding:clamp(10px,1.4vw,18px) var(--gap) 0;text-align:center}
+h1{margin:0;font-size:clamp(30px,3.4vw,46px);line-height:1.15;font-weight:800}
+.chon{display:flex;justify-content:center;gap:10px;margin-top:6px}
+.chon a{overflow:visible;align-items:center;min-height:48px;padding:.35em 1.1em .2em;border-radius:99px;background:var(--c);font-size:clamp(17px,1.5vw,21px);line-height:1.2;white-space:nowrap}
+.chon a::after{content:none}
+section{padding:clamp(12px,1.6vw,22px) var(--gap) clamp(14px,2vw,28px);scroll-margin-top:0}
+#khoa-hoc{background:#123149;color:#fff}
+h2{margin:0;padding:0 6px;font-size:clamp(27px,2.7vw,38px);line-height:1.15;font-weight:800}
+section>p{margin:0 0 .5em;padding:0 6px;font-size:clamp(16px,1.4vw,19px);line-height:1.3}
+.nho::after{inset:22% 0 0;background:linear-gradient(transparent,color-mix(in srgb,var(--c) 70%,transparent) 45%,color-mix(in srgb,var(--c) 92%,transparent) 80%)}
+.luoi{display:grid;gap:var(--gap);grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:clamp(190px,34vh,320px)}
+.luoi a:last-child:nth-child(odd){grid-column:1/-1}
 a{position:relative;overflow:hidden;border-radius:clamp(20px,2.4vw,34px);color:#fff;text-decoration:none;background:var(--c);display:flex;align-items:end;transition:transform .15s}
 a:active{transform:scale(.97)}
 a:focus-visible{outline:5px solid #1763d6;outline-offset:2px}
@@ -28,15 +37,9 @@ a:hover img{transform:scale(1.04)}
 a::after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(transparent,color-mix(in srgb,var(--c) 88%,transparent) 75%)}
 span{position:relative;z-index:1;padding:clamp(14px,2vw,28px);line-height:1.1;font-size:clamp(16px,1.5vw,20px)}
 b{display:block;font-size:clamp(28px,3.3vw,46px);line-height:1.08;font-weight:800;margin-bottom:.12em;text-wrap:balance}
-@media(min-width:1000px){main{grid-template-columns:repeat(6,minmax(0,1fr))}main a{grid-column:span 2}main a:nth-of-type(-n+2){grid-column:span 3}
-  main h1 small{display:none}main a:nth-of-type(-n+2) i{margin-bottom:clamp(34px,3.6vw,52px)}main a:nth-of-type(-n+2) span{padding-bottom:clamp(34px,3.6vw,52px)}
-  main a:nth-of-type(n+3){flex-direction:column;align-items:flex-start;justify-content:flex-end}main a:nth-of-type(n+3) span{padding-bottom:.4em}main a:nth-of-type(n+3) i{margin-left:clamp(14px,2vw,28px)}main a:nth-of-type(n+3) b{font-size:clamp(26px,2.5vw,40px)}}
-@media(max-width:999px){main{grid-template-rows:auto repeat(3,minmax(170px,1fr))}h1{position:static;grid-column:1/-1;transform:none;text-align:center;padding:.15em 0 0}main a:nth-of-type(5){grid-column:1/-1}main a:nth-of-type(5) img{object-fit:contain;object-position:50% 100%}main a:nth-of-type(5)::after{content:none}}
-@media(max-width:640px) and (orientation:portrait){
-  main{grid-template-columns:minmax(0,1fr);grid-template-rows:auto repeat(5,minmax(150px,1fr))}
-  h1{position:static;transform:none;text-align:center;padding:.15em 0 0;font-size:32px}
-}
-h1 small{display:block;text-align:center;font-size:clamp(16px,1.5vw,21px);line-height:1.25;font-weight:700}
+@media(min-width:1000px){.luoi{grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:clamp(230px,37vh,420px)}.luoi a,.luoi a:last-child:nth-child(odd){grid-column:span 2}.game a:nth-child(-n+2){grid-column:span 3}
+  .khoa{grid-auto-rows:clamp(320px,52vh,560px)}.nho{flex-direction:column;align-items:flex-start;justify-content:flex-end}.nho span{padding-bottom:.4em}.nho i{margin-left:clamp(14px,2vw,28px)}.nho b{font-size:clamp(26px,2.5vw,40px)}}
+@media(max-width:640px) and (orientation:portrait){.luoi{grid-template-columns:minmax(0,1fr);grid-auto-rows:clamp(160px,23vh,220px)}}
 a i{flex:none;position:relative;z-index:1;margin:0 clamp(14px,2vw,28px) clamp(14px,2vw,28px) auto;padding:.42em .95em .3em;border-radius:99px;background:#fff;color:var(--c);font:800 clamp(18px,1.7vw,24px)/1.2 "Baloo 2",system-ui,sans-serif;white-space:nowrap}
 a i::before{content:"";display:inline-block;margin-right:.4em;border:solid transparent;border-width:.34em 0 .34em .56em;border-left-color:currentColor}
 footer{min-height:56px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;column-gap:clamp(4px,3vw,40px)}
@@ -63,20 +66,35 @@ dialog .dy input{flex:none;width:22px;height:22px;margin:.1em 0 0;padding:0;acce
 .gy-nut button:disabled{opacity:.6}
 .gy-mo:focus-visible,dialog :focus-visible{outline:4px solid #1763d6;outline-offset:2px}
 #gy-tin:empty,#gd-tin:empty{display:none}
-@media(max-width:640px) and (orientation:portrait){
-  main{grid-template-rows:auto repeat(5,minmax(150px,1fr))}
-}
-@media(prefers-reduced-motion:reduce){a,img{transition:none}}
+@media(prefers-reduced-motion:reduce){a,img{transition:none}html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
+<header>
+<h1>Góc chơi của bé</h1>
+<nav class="chon" aria-label="Chọn phần"><a href="#game" style="--c:#a5431a">Game cho bé</a><a href="#khoa-hoc" style="--c:#123149">Li kì khoa học</a></nav>
+</header>
 <main>
-<h1>Góc chơi của bé <small>Chạm vào tranh để chơi</small></h1>
+<section id="game" aria-labelledby="t-game">
+<h2 id="t-game">Game cho bé</h2>
+<p>Chạm vào tranh để chơi</p>
+<div class="luoi game">
 <a href="https://trungdoanhong.github.io/the-gioi-loai-ong/" style="--c:#6b3a06;--p:50% 45%"><img src="img/ong.webp" alt=""><span><b>Thế giới loài ong</b>Trồng hoa, xem ong hút mật</span><i>Chơi</i></a>
 <a href="https://trungdoanhong.github.io/the-gioi-loai-kien/" style="--c:#6e2413;--p:50% 40%"><img src="img/kien.webp" alt=""><span><b>Thế giới loài kiến</b>Cho kiến ăn, nhìn vào trong tổ</span><i>Chơi</i></a>
-<a href="https://trungdoanhong.github.io/tu-do-lap-lanh/" style="--c:#98205f;--p:70% 25%"><img src="img/vay.webp" alt=""><span><b>Tủ đồ lấp lánh</b>Thiết kế váy cho công chúa</span><i>Chơi</i></a>
-<a href="https://trungdoanhong.github.io/be-doc-sach/" style="--c:#0c4a47;--p:50% 25%"><img src="img/sach.webp" alt=""><span><b>Bé đọc sách</b>Truyện tranh có giọng đọc</span><i>Chơi</i></a>
-<a href="https://co-the-cua-be.deltaxrobotics.workers.dev/" style="--c:#1f3f7d;--p:50% 6%"><picture><source media="(max-width:999px)" srcset="img/co-the-ngang.webp"><img src="img/co-the.webp" alt=""></picture><span><b>Thành phố bên trong bé</b>Khám phá cơ thể người</span><i>Chơi</i></a>
+<a class="nho" href="https://trungdoanhong.github.io/tu-do-lap-lanh/" style="--c:#98205f;--p:70% 25%"><img src="img/vay.webp" alt=""><span><b>Tủ đồ lấp lánh</b>Thiết kế váy cho công chúa</span><i>Chơi</i></a>
+<a class="nho" href="https://trungdoanhong.github.io/be-doc-sach/" style="--c:#0c4a47;--p:50% 25%"><img src="img/sach.webp" alt=""><span><b>Bé đọc sách</b>Truyện tranh có giọng đọc</span><i>Chơi</i></a>
+<a class="nho" href="tiem-banh/" style="--c:#8a3f10;--p:50% 40%"><img src="img/tiem-banh.webp" alt=""><span><b>Tiệm bánh Toán học</b>Làm bánh, bán bánh, tập tính tiền</span><i>Chơi</i></a>
+</div>
+</section>
+<section id="khoa-hoc" aria-labelledby="t-khoa">
+<h2 id="t-khoa">Li kì khoa học</h2>
+<p>Chạm vào tranh để khám phá</p>
+<div class="luoi khoa">
+<a class="nho" href="https://sinh-vat-tren-trai-dat.deltaxrobotics.workers.dev/" style="--c:#34462c;--p:50% 30%"><img src="img/sinh-vat.webp" alt="" loading="lazy"><span><b>Sinh vật trên Trái Đất</b>Bé tìm họ hàng muôn loài</span><i>Khám phá</i></a>
+<a class="nho" href="https://co-the-cua-be.deltaxrobotics.workers.dev/" style="--c:#1f3f7d;--p:50% 6%"><picture><source media="(max-width:999px)" srcset="img/co-the-ngang.webp"><img loading="lazy" src="img/co-the.webp" alt=""></picture><span><b>Thành phố bên trong bé</b>Khám phá cơ thể người</span><i>Khám phá</i></a>
+<a class="nho" href="https://vu-tru-cua-chung-ta.deltaxrobotics.workers.dev/" style="--c:#0d3a4c;--p:70% 30%"><img src="img/vu-tru.webp" alt="" loading="lazy"><span><b>Vũ trụ của chúng ta</b>Bay từ bé ra tới các vì sao</span><i>Khám phá</i></a>
+</div>
+</section>
 </main>
 <footer><button type="button" class="gy-mo" id="gd-mo">Ba mẹ xem Gói gia đình (sắp có)</button><button type="button" class="gy-mo" id="gy-mo">Ba mẹ báo lỗi hoặc góp ý ở đây</button><a class="gy-mo rt" href="quyen-rieng-tu.html">Quyền riêng tư và nội dung AI</a></footer>
 <dialog id="gy" aria-labelledby="gy-ten">
@@ -84,7 +102,7 @@ dialog .dy input{flex:none;width:22px;height:22px;margin:.1em 0 0;padding:0;acce
 <h2 id="gy-ten">Góp ý cho trò chơi</h2>
 <p>Dành cho ba mẹ. Chỗ nào sai hoặc chưa hay, bạn viết vào đây nhé. Loại máy đang dùng sẽ được gửi kèm để dễ tìm lỗi.</p>
 <label>Trò nào?
-<select name="app"><option>Tất cả các trò / trang chủ</option><option>Thế giới loài ong</option><option>Thế giới loài kiến</option><option>Tủ đồ lấp lánh</option><option>Bé đọc sách</option><option>Thành phố bên trong bé</option></select></label>
+<select name="app"><option>Tất cả các trò / trang chủ</option><option>Thế giới loài ong</option><option>Thế giới loài kiến</option><option>Tủ đồ lấp lánh</option><option>Bé đọc sách</option><option>Tiệm bánh Toán học</option><option>Sinh vật trên Trái Đất</option><option>Thành phố bên trong bé</option><option>Vũ trụ của chúng ta</option></select></label>
 <label>Bạn thấy gì?
 <textarea name="noidung" required maxlength="2000" placeholder="Ví dụ: chữ này đọc sai, bấm vào không chạy"></textarea></label>
 <label>Cách liên hệ lại (không bắt buộc)
