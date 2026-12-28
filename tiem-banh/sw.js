@@ -5,7 +5,7 @@
 const V = '64b6961a7f84', PRE = 'tiem-banh-tep-', FILES = {"index.html":"4daded8dd760","art.js":"8ad0f63cb851","bake.js":"8144fea5d61d","boot.js":"bf8bc944c1c3","farm.js":"2f7bafe632b7","fonts.css":"d14ca00adf3f","game.js":"83cb7fe07fc1","models.js":"75729887ac0a","puzzle.js":"1132797aad9a","rec.js":"55fe39dcb192","rounds.js":"8fc7a7f19eda","shop.js":"a7ca68c28e66","sound.js":"31f30ab462ea","store.js":"ea10a16b6b2c","style.css":"3eb87a1866d7","trip-cn.css":"aa64c7a7b17a","trip-cn.js":"9f87c174519a","trip-fr.css":"5c2c152785a3","trip-fr.js":"2a08e8951584","trip-kr.css":"28574a9abd26","trip-kr.js":"45294b5a42a3","trip-uk.css":"80073e3307bf","trip-uk.js":"ca8141d532b9","trip.js":"50f38ef81b87","w3.js":"d96cf4d6d855","world.js":"294313d4db86","lib/three.min.js":"9274bbcec8d9","fonts/baloo-2-latin-ext.woff2":"dfd52ee2e67f","fonts/baloo-2-latin.woff2":"26fb4610d4bc","fonts/baloo-2-vietnamese.woff2":"fb54af34d6ce","fonts/fraunces-latin-ext.woff2":"301d131b697c","fonts/fraunces-latin.woff2":"e9e5c3cda836","fonts/fraunces-vietnamese.woff2":"2484e82bbee3","v/vi-dad37f7b.json":"dad37f7b30ee","v/en-0b5f8758.json":"0b5f87584b1a"};
 const ROOT = self.registration.scope, key = f => ROOT + f + '?h=' + FILES[f];
 const kho = async () => (await caches.keys()).filter(k => k.startsWith(PRE));
-const find = async u => { for (const k of [PRE + V, ...await kho()]) { const r = await (await caches.open(k)).match(u); if (r) return r; } };
+const find = async (u, o) => { for (const k of [PRE + V, ...await kho()]) { const r = await (await caches.open(k)).match(u, o); if (r) return r; } };
 const sum = async b => [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 12);
 async function take(c, f) {
   const u = key(f); if (await c.match(u)) return;
@@ -32,5 +32,7 @@ self.addEventListener('fetch', e => {
   if (q.mode === 'navigate') { if (f === '' || f === 'index.html') e.respondWith(find(key('index.html')).then(r => r || fetch(q))); return; }
   if (f.endsWith('.mp3')) return;
   // Trang gọi tệp kèm mã nào thì trả đúng mã đó; tệp gọi không kèm mã (chữ trong css, bảng giọng) thì lấy bản đang dùng
-  const h = u.searchParams.get('h'); if (h || FILES[f]) e.respondWith(find(h ? ROOT + f + '?h=' + h : key(f)).then(r => r || fetch(q)));
+  // Tệp không có trong bản này (trang mở từ bản trước hỏi bảng giọng cũ) thì tìm trong kho bản trước rồi mới ra mạng
+  const h = u.searchParams.get('h'), old = !h && !FILES[f];
+  e.respondWith(find(old ? ROOT + f : h ? ROOT + f + '?h=' + h : key(f), { ignoreSearch: old }).then(r => r || fetch(q)));
 });
