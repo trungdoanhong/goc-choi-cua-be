@@ -49,13 +49,17 @@ const VX={
 // Mỗi clip là một đoạn MP3 riêng; các clip nằm nối nhau trong những gói khoảng 300 KB ở thư mục v/.
 // Bảng vị trí v/<tiếng>-<mã>.json: packs[i] = {f: tên gói, k: [mã clip], n: [số byte của từng clip]}. Tên file mang mã băm nội dung, nên gói đã về thì giữ lại dùng mãi.
 // Số trên tên gói theo thứ tự thu: các mảnh dùng nhiều nhất, số từ 0 tới 30, các mảnh theo thứ tự gặp trong game, số lớn, các câu ít gặp, rồi tới các lần thu thêm
-// (Góc đố, các nước). Game tải dần theo số đó (xem Rec.warm) và cất vào IndexedDB; thứ tự gói trong bảng vị trí thì không còn ý nghĩa gì.
+// (Góc đố). Game tải dần theo số đó (xem Rec.warm) và cất vào IndexedDB; thứ tự gói trong bảng vị trí thì không còn ý nghĩa gì.
+// Gói của phần đi các nước có thêm g (tên nhóm) trong bảng vị trí và mang nhóm trên tên file, ví dụ vi-cn2-<mã>.mp3: nhóm x là phần chung
+// (câu "Bay tới … nào!", mảnh nhiều nước cùng dùng), còn lại mỗi nước một nhóm (jp, cn, kr, gb, fr), xếp theo thứ tự bé gặp khi chơi nước đó.
 // Câu nào không phủ được bằng clip, hoặc gói tiếng không về kịp, thì say() đọc bằng đường cũ (giọng của máy, giọng của Claude).
 const Rec={
- MAN:{vi:'vi-e3f808c0.json',en:'en-90c1b15c.json'},DIR:'v/',
- // Gói của phần đi các nước, theo số trên tên gói, từng cặp [từ, tới] (thu thêm nước mới thì ghi thêm vào đây). Các gói này chỉ tải dần khi bé đã ra sân bay;
- // câu nào cần đọc ngay thì gói của câu đó vẫn được tải riêng. far: 0 bé chưa ra sân bay, 1 bé đã từng đi các nước (trip.js báo qua Rec.trav), 2 bé vừa mở sân bay.
- FAR:{vi:[43,47,57,74],en:[49,54,64,81]},far:0,trav:null,
+ MAN:{vi:'vi-dad37f7b.json',en:'en-0b5f8758.json'},DIR:'v/',
+ // Gói có nhóm (phần đi các nước) chỉ tải dần khi nhóm đó được gọi; câu nào cần đọc ngay thì gói của câu đó vẫn được tải riêng.
+ // go[nhóm]: 1 là nước bé đã từng tới (trip.js báo qua Rec.trav; tải sau các gói thường); từ 2 trở lên là bé vừa mở sân bay (nhóm x) hoặc vừa bay tới nước đó
+ // (Rec.want; tải trước các gói thường, nhóm gọi sau cùng đi trước).
+ go:{},seq:1,trav:null,
+ want(gs){for(const g of gs)Rec.go[g]=++Rec.seq;Rec.warm(true)},
  // Khoảng lặng (giây): giữa hai mảnh trong một câu, giữa các phần của một số ghép, giữa hai câu, giữa hai thứ tiếng
  GAP:.08,NUM:.03,SENT:.3,LANG:.45,
  can:typeof AudioContext!='undefined'||typeof webkitAudioContext!='undefined',
@@ -68,9 +72,8 @@ const Rec={
  lang(l){let S=Rec.L[l];if(S&&(S.st!='bad'||Date.now()-S.at<3e4))return S;
   S=Rec.L[l]={st:'load',at:Date.now(),map:new Map(),packs:[],full:false,has:k=>S.map.has(k)};
   S.p=fetch(Rec.DIR+Rec.MAN[l]).then(r=>r.ok?r.json():Promise.reject(r.status)).then(m=>{
-   const F=Rec.FAR[l]||[];
-   m.packs.forEach((p,pi)=>{let off=0;p.k.forEach((k,i)=>{S.map.set(k,[pi,off,p.n[i]]);off+=p.n[i]});const n=+(/\d+/.exec(p.f)||[0])[0];
-    S.packs.push({f:p.f,size:off,buf:null,p:null,fail:0,n,far:F.some((a,i)=>!(i&1)&&n>=a&&n<=F[i+1])})});
+   m.packs.forEach((p,pi)=>{let off=0;p.k.forEach((k,i)=>{S.map.set(k,[pi,off,p.n[i]]);off+=p.n[i]});
+    S.packs.push({f:p.f,size:off,buf:null,p:null,fail:0,n:+(/\d+/.exec(p.f)||[0])[0],g:p.g||''})});
    S.st='ok';Rec.plans.clear();Rec.idb.sweep(l,new Set(S.packs.map(P=>P.f)));Rec.warm();
    // câu đang hiện mà thứ tiếng này chưa đọc được thì đọc lại
    if(Voice.unsaid?.includes(l)&&Voice.on&&Voice.touched&&Voice.last)say(Voice.last)
@@ -116,19 +119,19 @@ const Rec={
   return P.p??=Rec.idb.get(P.f).then(b=>b&&Rec.base(b,P.size)>=0?b:fetch(Rec.DIR+P.f).then(r=>r.ok?r.arrayBuffer():Promise.reject(r.status)).then(b=>{if(Rec.base(b,P.size)<0)throw new Error('size');Rec.idb.put(P.f,b);return b}))
    .then(b=>{P.base=Rec.base(b,P.size);P.buf=b;P.p=null;S.full=S.packs.every(Q=>Q.buf);return b},e=>{P.p=null;P.fail++;throw e})},
  // Tải dần các gói còn thiếu của thứ tiếng đang dùng, mỗi lần một gói. Gói máy chưa có đi trước gói đã nằm trong kho của máy (gói trong kho lấy ra rất nhanh);
- // trong mỗi nhóm thì theo số trên tên gói: mảnh dùng nhiều và số nhỏ, tiệm bánh và nông trại, rồi Góc đố. Gói của các nước (far) chỉ tải khi Rec.far khác 0:
- // sau các gói khác nếu bé đã từng đi các nước, trước các gói khác nếu bé vừa mở sân bay. Máy đang bật tiết kiệm dữ liệu thì chỉ tải gói nào câu cần tới.
- // soon: bắt đầu ngay (bé vừa mở sân bay), không chờ 1,5 giây như lúc trang mới mở.
+ // trong đó theo số trên tên gói: mảnh dùng nhiều và số nhỏ, tiệm bánh và nông trại, rồi Góc đố. Gói có nhóm (phần đi các nước) chỉ tải khi nhóm được gọi (xem Rec.go):
+ // nhóm bé vừa mở đi trước các gói thường (nhóm gọi sau cùng trước nhất, và tải liền nhau không nghỉ lâu), nhóm của nước bé đã từng tới đi sau các gói thường.
+ // Máy đang bật tiết kiệm dữ liệu thì chỉ tải gói nào câu cần tới. soon: bắt đầu ngay (bé vừa mở sân bay hay vừa bay đi), không chờ 1,5 giây như lúc trang mới mở.
  warm(soon){if(Rec.wt||navigator.connection?.saveData)return;
   const step=()=>{let ls,best=null,bk=0;try{ls=LANG=='both'?['vi','en']:[LANG]}catch{ls=[]}
-   try{if(!Rec.far&&Rec.trav&&Rec.trav())Rec.far=1}catch{}
+   try{if(Rec.trav)for(const g of Rec.trav())Rec.go[g]||=1}catch{}
    const have=Rec.idb.have;
    for(const l of ls){const S=Rec.L[l];if(!S||S.st!='ok')continue;
-    S.packs.forEach((P,i)=>{if(P.buf||P.p||P.fail>=3||P.far&&!Rec.far)return;
-     const k=(have&&have.has(P.f)?4:0)+(P.far?Rec.far>1?0:2:1);
+    S.packs.forEach((P,i)=>{const w=P.g?Rec.go[P.g]||0:-1;if(P.buf||P.p||P.fail>=3||!w)return;
+     const k=(have&&have.has(P.f)?1e6:0)+(w>1?-w:w<0?1e3:2e3);
      if(!best||k<bk||k==bk&&P.n<best[2]){best=[l,i,P.n];bk=k}})}
    if(!best){Rec.wt=0;return}
-   Rec.pack(best[0],best[1]).catch(()=>{}).then(()=>{Rec.wt=setTimeout(step,document.hidden?5000:350)})};
+   Rec.pack(best[0],best[1]).catch(()=>{}).then(()=>{Rec.wt=setTimeout(step,document.hidden?5000:bk<0?60:350)})};
   Rec.wt=setTimeout(step,soon===true?60:1500)},
  // Một clip đã giải mã: {buf, off, dur}. Bỏ phần lặng ở hai đầu, vì bộ giải mã MP3 chèn thêm một quãng lặng dài ngắn tuỳ trình duyệt;
  // ngưỡng rất thấp (âm 50 dB) nên không mất tiếng. Khoảng nghỉ giữa các clip do Rec.say tự đặt.

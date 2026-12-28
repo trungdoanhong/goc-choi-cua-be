@@ -131,8 +131,10 @@ const calmNow=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 const LANDS=[['jp','Nhật Bản','Japan'],['cn','Trung Quốc','China'],['kr','Hàn Quốc','Korea'],['gb','Anh','Britain','nước Anh'],['fr','Pháp','France','nước Pháp']];
 const landGo=k=>k=='jp'?nhat:NUOC[k]&&NUOC[k].go,landNew=k=>{const j=S.trip[k];return!(j&&(j.meet||j.del))};
 // Giọng thu sẵn (rec.js): gói tiếng của các nước chỉ tải dần khi bé ra sân bay; bé đã từng đi các nước thì những lần mở game sau cũng tải, sau các gói khác
-try{Rec.trav=()=>S.trip.at>0}catch{}
-const farOn=()=>{try{Rec.far=2;Rec.warm(true)}catch{}};
+// Giọng thu sẵn của phần đi các nước chia theo nhóm (xem rec.js): x là phần chung, mỗi nước một nhóm. Nước bé đã từng tới thì tải dần sau các gói khác;
+// bé mở sân bay thì tải phần chung ngay, bé bay tới nước nào thì tải nhóm của nước đó trước tiên.
+try{Rec.trav=()=>{const g=LANDS.map(x=>x[0]).filter(k=>!landNew(k));return g.length||S.trip.at>0?['x',...g]:g}}catch{}
+const farOn=k=>{try{Rec.want(k?['x',k]:['x'])}catch{}};
 function trip(quiet){
  if(!S.fin.begun)return opening(()=>trip(),U('Ra sân bay','To the airport'));
  farOn();cur=null;frame(1,0,home);$('.play').classList.add('trp');
@@ -147,7 +149,7 @@ function trip(quiet){
 // Máy bay bay qua mây rồi hạ cánh ở nước bé chọn
 function bay(k='jp'){
  const[,v,e,sv]=LANDS.find(x=>x[0]==k);
- farOn();hush();frame(1,0,trip);$('.play').classList.add('trp');
+ farOn(k);hush();frame(1,0,trip);$('.play').classList.add('trp');
  $('.stage').innerHTML=`<div class="fly"><i class="cl a"></i><i class="cl b"></i><i class="cl c"></i><div class="flp">${ic('plane')}</div><div class="flf">${flag(k)}</div></div>`;$('.foot').innerHTML='';
  tell(1,L(`Bay tới ${sv||v} nào!`,`Off we fly to ${e}!`),1);snd.ding();
  const el=$('.fly');setTimeout(()=>{if($('.fly')===el)landGo(k)(1)},calmNow()?700:2100)}
