@@ -144,12 +144,18 @@ function can(R){
  if(R.lv==1)return soSanh(R);
  const P=canPlan(R.t,R.lv,R.r),{k,W,ws,f}=P.rows[R.r],k3=has3(),n1=NAME[k][1],e1=NAME_EN[k][2],MAXU=Math.min(13,W+3);let put=0,miss=0,lock=false,prev=f,V=null;
  R.stage.innerHTML=`<div class="col can ${k3?'k3':''}"><div class="card book cb"><h3>${U(CAKES[R.t],CAKES_EN[R.t])}</h3>${P.rows.map((x,i)=>`<div class="rl${i==R.r?' now':x.ok?' ok':''}" role="img" aria-label="${U(`${NAME[x.k][1]}: quả cân ${x.ws.join(', ')}`,`${NAME_EN[x.k][2]}: weights ${x.ws.join(', ')}`)}">${ic(x.k)}<span class="wis">${x.ws.map(wq).join('')}</span></div>`).join('')}</div><div id="sc" ${k3?'class="sc3"':''}></div><div class="srcs"><button class="src" id="one">${ic(k)}${U(n1,e1)}</button>${minus()}</div></div>`;
- // Cân 3D: bày lại các món ở đĩa phải rồi cho cân nghiêng theo
- const upd3=()=>{const n=f+put;V.put(1,[W3.make(M.liner),...packU(n).map(([x,z])=>{const m=W3.make(M['u'+k]);m.position.set(x,.018,z);return m})]);V.set(W,n)};
+ // Cân 3D: thêm bớt đúng số món ở đĩa phải, xếp lại chỗ rồi cho cân nghiêng theo. Các món dùng chung một lưới (món mẫu nằm ẩn trên đĩa),
+ // nên mỗi lần bé chạm không phải nặn lại cả đĩa (cà chua nhiều nét nhất, nặn lại mười mấy quả mỗi lần chạm thì máy yếu khựng).
+ const its=[];let mau=null;
+ const upd3=()=>{const n=f+put,p=V.pans[1];
+  if(!mau){mau=W3.make(M['u'+k]);mau.visible=false;p.add(mau)}
+  while(its.length>n)p.remove(its.pop());
+  while(its.length<n){const m=mau.clone();m.visible=true;p.add(m);its.push(m)}
+  packU(n).forEach(([x,z],i)=>its[i].position.set(x,.018+V.panY,z));V.set(W,n)};
  const upd2=()=>{const n=f+put;$('#sc').innerHTML=scaleSvg(pack(ws),rep(n,i=>U2[k]((i%5-2)*30,43-Math.floor(i/5)*22)),W,prev);prev=n;
   requestAnimationFrame(()=>requestAnimationFrame(()=>{const d=document.createElement('div');d.innerHTML=scaleSvg('','',W,n);const A=$$('#sc .mv'),B=$$('.mv',d);A.forEach((e,i)=>e.style.transform=B[i].style.transform)}))};
  const upd=()=>k3?upd3():upd2();
- if(k3){V=World.scale(innerWidth<560);V.view.pitch=33;const at=packW(ws);V.put(0,[W3.make(M.liner),...ws.map((w,i)=>{const m=W3.make(M.weight,w);m.position.set(at[i][0],.018,at[i][1]);return m})]);V.tags=[];W3.show($('#sc'),V);V.set(0,0,true)}
+ if(k3){V=World.scale(innerWidth<560);V.view.pitch=33;const at=packW(ws);V.put(0,[W3.make(M.liner),...ws.map((w,i)=>{const m=W3.make(M.weight,w);m.position.set(at[i][0],.018,at[i][1]);return m})]);V.put(1,[W3.make(M.liner)]);V.tags=[];W3.show($('#sc'),V);V.set(0,0,true)}
  upd();
  src($('#one'),()=>{if(lock)return;if(f+put>=MAXU)return shake($('#one'));put++;snd.pop(f+put);upd();say(num(f+put),true)});
  onMinus(()=>{if(lock)return;if(!put)return shake($('.mn'));put--;snd.back();upd();say(num(f+put),true)});

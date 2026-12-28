@@ -268,8 +268,10 @@ function airZone(B){
  B.use(M.plane,.2,.05,.2,{s:1.45,r:[0,30,0]});
  B.cyl(.04,.055,1.45,'#fef4da',1.55,0,-.95,{n:6});B.g(1.55,1.4,-.95,{r:[0,24,-14]},()=>{for(let i=0;i<4;i++)B.cyl(.13-i*.022,.155-i*.022,.2,i%2?'#ffffff':'#ff3d5c',.06+i*.2,0,0,{r:[0,0,-90],n:8,...q})});
  bush(B,-1.75,-.75,.5);bloom(B,-1.5,1,'#ffb7cf');bloom(B,1.75,.95,'#ffffff');bloom(B,.6,-1.05,'#ffd648')}
-World.village=(st,lay)=>{const wide=lay=='wide',mid=lay=='mid';st={...st,lay};
- const T=THREE,scene=new T.Scene(),B=W3.kit(5),A={smoke:[],cakes:[]};
+// Hạt giống màu của từng khu, đúng bằng lúc cả làng còn dựng trong một lượt: nhờ vậy ngôi làng của bé mới chơi không đổi một nét nào
+World.zseed={wide:{f:2072510738,n:1945574905,m:711748968},mid:{f:814929496,n:1439996852,m:2069962084},tall:{f:631819298,n:424649682,m:1388578772}};
+World.village=(st,lay)=>{const wide=lay=='wide',mid=lay=='mid';
+ const T=THREE,scene=new T.Scene(),B=W3.kit(5),A={};
  const Z={wide:{b:[.3,-3.9,1],f:[-9.3,2.7,1],n:[8.5,3.7,1],m:[.6,5,.95],w:[14.2,1.2,.92]},mid:{b:[.3,-6.3,1],f:[-5.5,3.4,.9],n:[5.9,4.7,.95],m:[.5,6.9,.9],w:[-8,-8.4,.88]},tall:{b:[.2,-9.2,1],f:[0,-.5,.84],n:[-1,8.4,.95],m:[4.15,9.5,.8],w:[5.45,4.5,.7]}}[lay];
  const land=(x,z,rx,rz)=>B.cyl(1,.95,.8,'#c69c64',x,-.8,z,{n:40,s:[rx,1,rz],c2:'#a9e27c',g:0,j:0});
  const path=(pts)=>pts.forEach(([x,z,r=.5])=>B.cyl(r,r,.03,'#f2e2c0',x,0,z,{n:8,s:[1,1,.8],...q}));
@@ -279,18 +281,38 @@ World.village=(st,lay)=>{const wide=lay=='wide',mid=lay=='mid';st={...st,lay};
   path([[.2,.2],[-.6,1.1,.45],[.7,1.9,.5],[1.7,2.7,.45],[-1.6,2,.45],[.9,3.6,.42],[.6,4.6,.45]])}
  else{land(.2,-9.2,6.6,5.4);land(0,-.5,6.5,5.8);land(-1,8.4,5.3,4.9);land(4.15,9.7,2.2,2.2);path([[-1.2,-3.9],[-.4,-4.6,.45],[2.6,4.3,.45],[2.9,5.1,.5]])}
  land(Z.w[0],Z.w[1],2.75*Z.w[2],2.3*Z.w[2]);B.g(Z.w[0],0,Z.w[1],{s:Z.w[2]},()=>airZone(B));
- B.g(Z.b[0],0,Z.b[1],{s:Z.b[2]},()=>bakeryZone(B,st,A));
- B.g(Z.f[0],0,Z.f[1],{s:Z.f[2]},()=>farmZone(B,st,A));
- B.g(Z.n[0],0,Z.n[1],{s:Z.n[2]},()=>homeZone(B,st,A));
- B.g(Z.m[0],0,Z.m[1],{s:Z.m[2],r:[0,wide?0:mid?-6:-12,0]},()=>marketZone(B,st,A));
  scene.add(B.mesh());
+ // Tiệm bánh, nông trại, nhà và chợ mỗi khu là một cụm lưới riêng. Tiến độ của bé đổi (thêm tiền, thêm bột, một khu vườn lên cấp…)
+ // thì chỉ dựng lại khu có đổi. Trước đây đổi gì cũng dựng lại cả làng, nên mỗi lần quay về làng hay nông trại máy đứng hình một nhịp.
+ // spy ghi lại khu đã đọc những gì của st (kể cả khi dò qua cả một nhóm), stale so những chỗ ấy với tiến độ mới.
+ const spy=(o,seen,p='')=>new Proxy(o,{
+  get(t,k){const v=t[k];if(typeof k!='string')return v;if(v&&typeof v=='object')return spy(v,seen,p+k+'.');if(typeof v!='function')seen[p+k]=v;return v},
+  has(t,k){seen[p+'*']=JSON.stringify(t);return k in t},
+  ownKeys(t){seen[p+'*']=JSON.stringify(t);return Reflect.ownKeys(t)}});
+ const stale=(seen,st)=>{for(const q in seen){const ks=q.split('.'),last=ks.pop();let o=st;for(const k of ks)o=o?.[k];if(last=='*'?JSON.stringify(o)!==seen[q]:o?.[last]!==seen[q])return true}return false};
+ const zf={b:bakeryZone,f:farmZone,n:homeZone,m:marketZone},seed={b:B.seed,...World.zseed[lay]},zn={};
+ const build=(k,st)=>{const K=W3.kit(seed[k]),a={smoke:[],cakes:[]},seen={},old=zn[k];
+  K.g(Z[k][0],0,Z[k][1],{s:Z[k][2],r:k=='m'?[0,wide?0:mid?-6:-12,0]:null},()=>zf[k](K,spy({...st,lay},seen),a));
+  if(old){scene.remove(old.mesh);W3.free(old.mesh)}
+  scene.add((zn[k]={mesh:K.mesh(),a,seen}).mesh)};
+ // Điểm neo của cả làng (chỗ bày bánh, ống khói, cối xay, bạn thỏ…) gom từ các khu, theo đúng thứ tự dựng
+ const gather=()=>{for(const q in A)delete A[q];for(const k in zn){const a=zn[k].a;for(const q in a)Array.isArray(a[q])?(A[q]=A[q]||[]).push(...a[q]):A[q]=a[q]}};
+ for(const k in zf)build(k,st);gather();
  const L=W3.rig(scene,wide?17.5:17),c0=wide?[-1,0]:mid?[0,-1]:[0,-.5];L.s.position.set(c0[0]-9,15,c0[1]+8);L.s.target.position.set(c0[0],0,c0[1]);
- // bánh của bé bày trong tủ kính
- st.cakes.slice(0,3).forEach((c,i)=>{try{const o=cake3(c);o.scale.setScalar(.5);o.position.copy(A.cakes[i]);scene.add(o)}catch(e){}});
+ // bánh của bé bày trong tủ kính; bánh nào còn trên kệ thì giữ nguyên, chỉ nặn cái mới
+ let cakes=[];
+ const setCakes=list=>{const old=cakes;cakes=[];
+  list.slice(0,3).forEach((c,i)=>{try{const at=A.cakes[i],key=JSON.stringify(c),j=old.findIndex(x=>x&&x.key==key);if(!at)return;let o;
+    if(j<0){o=cake3(c);o.scale.setScalar(.5);scene.add(o)}else{o=old[j].o;old[j]=null}
+    o.position.copy(at);cakes.push({key,o})}catch(e){}});
+  for(const x of old)if(x){scene.remove(x.o);W3.free(x.o)}};
+ setCakes(st.cakes);
  // những thứ biết động đậy: cánh cối xay, khói bếp, mây, bạn thỏ
  const sl=part(scene,A.sails,sails),bn=part(scene,A.bunny,M.bunny);
+ const put=(k,m)=>{const G=k.parent;G.position.set(0,0,0);G.quaternion.identity();G.scale.set(1,1,1);G.applyMatrix4(m)};
  const pg=new T.IcosahedronGeometry(.22,1),pm=new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.82}),puffs=[];
- A.smoke.forEach((p,i)=>{for(let k=0;k<3;k++){const o=new T.Mesh(pg,pm);o.userData={p,ph:k/3+i*.17};scene.add(o);puffs.push(o)}});
+ const setPuffs=()=>{puffs.forEach(o=>scene.remove(o));puffs.length=0;A.smoke.forEach((p,i)=>{for(let k=0;k<3;k++){const o=new T.Mesh(pg,pm);o.userData={p,ph:k/3+i*.17};scene.add(o);puffs.push(o)}})};
+ setPuffs();
  const clouds=(wide?[[-15,6.5,-9,1.25],[13,7.6,-8.5,1],[3,9,-11,.8]]:mid?[[-10.5,6.6,-14,1.15],[10,8.2,-15,.9]]:[[-6.5,6.5,-15.5,1],[6.5,8,-16.5,.85]]).map(([x,y,z,s],i)=>{const o=W3.make(cloud);o.traverse(m=>m.castShadow=false);o.scale.setScalar(s);o.position.set(x,y,z);o.userData={x,ph:i*2};scene.add(o);return o});
  const fs=Z.f[2],hit=(id,w,h,d,p)=>W3.hit(id,w,h,d,p[0],0,p[1]);
  const zhits=[hit('b',9.5,5.6,7.5,[Z.b[0],Z.b[1]+.8]),hit('f',11.4*fs,3.4,9.4*fs,[Z.f[0],Z.f[1]]),hit('n',7.4,4.4,7,[Z.n[0],Z.n[1]]),hit('m',3.6*Z.m[2],3,2.6*Z.m[2],[Z.m[0],Z.m[1]]),hit('w',4.8*Z.w[2],2.2*Z.w[2],3.8*Z.w[2],[Z.w[0],Z.w[1]])];zhits.forEach(h=>scene.add(h));
@@ -303,7 +325,11 @@ World.village=(st,lay)=>{const wide=lay=='wide',mid=lay=='mid';st={...st,lay};
   tick(dt,t){sl.rotation.z-=dt*.7;
    for(const o of puffs){const u=(t*.2+o.userData.ph)%1,p=o.userData.p;o.position.set(p.x+Math.sin(u*5+o.userData.ph*9)*.16+u*.55,p.y+u*1.8,p.z);o.scale.setScalar(Math.max(.01,.45+u*1.1-(u>.75?(u-.75)*6.2:0)))}
    for(const o of clouds)o.position.x=o.userData.x+Math.sin(t*.07+o.userData.ph)*1.6;
-   const h=(t*.6)%3;bn.position.y=h<.5?Math.sin(h*2*Math.PI)*.22:0}};
+   const h=(t*.6)%3;bn.position.y=h<.5?Math.sin(h*2*Math.PI)*.22:0},
+  // Tiến độ của bé đổi: dựng lại đúng những khu có đọc tới chỗ vừa đổi, bày lại bánh trong tủ kính. Trả về số khu đã dựng lại.
+  update(st){let n=0;for(const k in zn)if(stale(zn[k].seen,{...st,lay})){build(k,st);n++}
+   if(n){gather();put(sl,A.sails);put(bn,A.bunny);setPuffs()}
+   setCakes(st.cakes);V.tick(0,0);V.sh=1;return n}};
  V.home={...V.view};V.tick(0,0);return V};
 
 /* Cái cân đĩa bằng đồng. Gốc của đòn cân ở trục quay, gốc của đĩa ở móc treo; mặt đĩa thấp hơn móc 1.38. */

@@ -7,8 +7,14 @@ const D=Math.PI/180,mat={},urls=new Map(),tmps=new Map(),texs=new Map();
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
 
 // Bộ dựng hình: gom mọi khối vào ba mẻ (thường, tự sáng, kính), mỗi mẻ vẽ một lần
+// Mỗi mẻ là ba dãy số thực 32 bit (vị trí, pháp tuyến, màu) tự nới dài, k là số ô đã dùng. room nới cho đủ thêm ba dãy need ô.
+const pile=()=>({p:new Float32Array(0),n:new Float32Array(0),c:new Float32Array(0),k:0});
+const room=(b,need)=>{if(b.k+need<=b.p.length)return;let cap=Math.max(1536,b.p.length*2);while(cap<b.k+need)cap*=2;for(const q of'pnc'){const a=new Float32Array(cap);a.set(b[q].subarray(0,b.k));b[q]=a}};
+// Khối cơ bản đã tạo thì giữ lại dùng tiếp (cùng một khối, cùng kích thước, được gọi hàng trăm lần mỗi cảnh); giữ nhiều nhất 700 khối, khối lâu không dùng thì bỏ
+const GEO=new Map(),shape=(k,f)=>{let g=GEO.get(k);if(g){GEO.delete(k);GEO.set(k,g);return g}g=f();g.kept=1;GEO.set(k,g);if(GEO.size>700)GEO.delete(GEO.keys().next().value);return g};
+const V9=new Float64Array(9),T3=new Float64Array(3),Q3=new Int32Array(3);let NM=null;
 class Kit{
- constructor(seed=11){this.b={lit:[[],[],[]],glow:[[],[],[]],glass:[[],[],[]]};this.m=[new T.Matrix4()];this.seed=seed;this.jit=.03;this.grad=.13;this.more=[]}
+ constructor(seed=11){this.b={lit:pile(),glow:pile(),glass:pile()};this.m=[new T.Matrix4()];this.seed=seed;this.jit=.03;this.grad=.13;this.more=[]}
  rnd(a=0,b=1){this.seed=this.seed*16807%2147483647;return a+(b-a)*this.seed/2147483647}
  // Nhóm: mọi khối bên trong dời, xoay (độ), co giãn theo nhóm
  g(x,y,z,o,fn){if(typeof o=='function'){fn=o;o=null}this.m.push(this.m[this.m.length-1].clone().multiply(xf(x,y,z,o)));fn(this);this.m.pop();return this}
@@ -17,41 +23,45 @@ class Kit{
  // Điểm và ma trận tính theo nhóm đang dựng, để gắn nhãn hay gắn phần cử động sau này
  pt(x=0,y=0,z=0){return new T.Vector3(x,y,z).applyMatrix4(this.top())}
  mx(x=0,y=0,z=0,o=null){return this.top().clone().multiply(xf(x,y,z,o))}
+ // Gộp một khối vào mẻ: dời, xoay theo nhóm đang dựng, tô màu chuyển dần từ đáy lên, mỗi khối lệch sáng tối một chút cho giống đồ nặn tay.
+ // Vòng lặp chạy hàng chục nghìn tam giác mỗi cảnh nên viết thẳng bằng số, không tạo vật trung gian; phép tính giữ đúng thứ tự như của three.js để hình không đổi một bit nào.
  add(geo,c,a,flat){
   let x=0,y=0,z=0,o;if(typeof a[0]=='number')[x,y,z,o]=a;else o=a[0];o=o||{};
-  const g=geo.index?geo.toNonIndexed():geo,P=g.attributes.position.array,N=g.attributes.normal.array;
-  const m=this.top().clone().multiply(xf(x,y,z,o)),nm=new T.Matrix3().getNormalMatrix(m),flip=m.determinant()<0;
-  g.computeBoundingBox();const y0=g.boundingBox.min.y,dy=g.boundingBox.max.y-y0||1;
-  const c1=lin(c),c2=o.c2?lin(o.c2):c1,gr=o.g??this.grad,j=1+(this.rnd()-.5)*2*(o.j??this.jit);
-  const[bp,bn,bc]=this.b[o.glow?'glow':o.glass?'glass':'lit'],fl=o.flat??flat,v=[new T.Vector3(),new T.Vector3(),new T.Vector3()],n=new T.Vector3(),e=new T.Vector3();
-  for(let i=0;i<P.length;i+=9){
-   const ord=flip?[0,2,1]:[0,1,2];
-   for(let k=0;k<3;k++)v[k].set(P[i+k*3],P[i+k*3+1],P[i+k*3+2]);
-   const ts=v.map(p=>(p.y-y0)/dy);v.forEach(p=>p.applyMatrix4(m));
-   if(fl){n.subVectors(v[ord[1]],v[ord[0]]).cross(e.subVectors(v[ord[2]],v[ord[0]])).normalize()}
-   for(const k of ord){const p=v[k],t=ts[k],q=(1-gr*(1-t))*j;bp.push(p.x,p.y,p.z);
-    if(!fl){n.set(N[i+k*3],N[i+k*3+1],N[i+k*3+2]).applyMatrix3(nm).normalize()}bn.push(n.x,n.y,n.z);
-    bc.push((c1.r+(c2.r-c1.r)*t)*q,(c1.g+(c2.g-c1.g)*t)*q,(c1.b+(c2.b-c1.b)*t)*q)}
+  const P=geo.attributes.position.array,N=geo.attributes.normal.array,I=geo.index?geo.index.array:null,cnt=I?I.length:P.length/3;
+  const m=this.top().clone().multiply(xf(x,y,z,o)),E=m.elements,F=(NM=NM||new T.Matrix3()).getNormalMatrix(m).elements,flip=m.determinant()<0;
+  let y0=Infinity,y1=-Infinity;for(let i=0;i<cnt;i++){const v=P[(I?I[i]:i)*3+1];if(v<y0)y0=v;if(v>y1)y1=v}
+  const dy=y1-y0||1,c1=lin(c),c2=o.c2?lin(o.c2):c1,gr=o.g??this.grad,j=1+(this.rnd()-.5)*2*(o.j??this.jit);
+  const r1=c1.r,g1=c1.g,b1=c1.b,dr=c2.r-r1,dg=c2.g-g1,db=c2.b-b1,b=this.b[o.glow?'glow':o.glass?'glass':'lit'],fl=o.flat??flat;
+  room(b,cnt*3);const bp=b.p,bn=b.n,bc=b.c,s1=flip?2:1,s2=flip?1:2;let k=b.k,nx=0,ny=0,nz=0;
+  const e0=E[0],e1=E[1],e2=E[2],e3=E[3],e4=E[4],e5=E[5],e6=E[6],e7=E[7],e8=E[8],e9=E[9],e10=E[10],e11=E[11],e12=E[12],e13=E[13],e14=E[14],e15=E[15],f0=F[0],f1=F[1],f2=F[2],f3=F[3],f4=F[4],f5=F[5],f6=F[6],f7=F[7],f8=F[8];
+  for(let i=0;i<cnt;i+=3){
+   // ba đỉnh của tam giác (khối bị lật gương thì đổi chiều): chỗ đứng sau khi dời xoay, và độ cao trong khối để chuyển màu
+   for(let v=0;v<3;v++){const s=i+(v==0?0:v==1?s1:s2),q=(I?I[s]:s)*3,x=P[q],y=P[q+1],z=P[q+2],w=1/(e3*x+e7*y+e11*z+e15);
+    Q3[v]=q;T3[v]=(y-y0)/dy;V9[v*3]=(e0*x+e4*y+e8*z+e12)*w;V9[v*3+1]=(e1*x+e5*y+e9*z+e13)*w;V9[v*3+2]=(e2*x+e6*y+e10*z+e14)*w}
+   if(fl){const ux=V9[3]-V9[0],uy=V9[4]-V9[1],uz=V9[5]-V9[2],vx=V9[6]-V9[0],vy=V9[7]-V9[1],vz=V9[8]-V9[2];nx=uy*vz-uz*vy;ny=uz*vx-ux*vz;nz=ux*vy-uy*vx;const l=1/(Math.sqrt(nx*nx+ny*ny+nz*nz)||1);nx*=l;ny*=l;nz*=l}
+   for(let v=0;v<3;v++){const t=T3[v],q=(1-gr*(1-t))*j;
+    if(!fl){const u=Q3[v],x=N[u],y=N[u+1],z=N[u+2];nx=f0*x+f3*y+f6*z;ny=f1*x+f4*y+f7*z;nz=f2*x+f5*y+f8*z;const l=1/(Math.sqrt(nx*nx+ny*ny+nz*nz)||1);nx*=l;ny*=l;nz*=l}
+    bp[k]=V9[v*3];bp[k+1]=V9[v*3+1];bp[k+2]=V9[v*3+2];bn[k]=nx;bn[k+1]=ny;bn[k+2]=nz;bc[k]=(r1+dr*t)*q;bc[k+1]=(g1+dg*t)*q;bc[k+2]=(b1+db*t)*q;k+=3}
   }
-  geo.dispose();return this}
+  b.k=k;if(!geo.kept)geo.dispose();return this}
  // Các khối cơ bản. Hộp, trụ, nón đứng trên đáy; cầu, vòng lấy tâm.
- box(w,h,d,c,...a){const g=new T.BoxGeometry(w,h,d);g.translate(0,h/2,0);const o=typeof a[0]=='number'?a[3]:a[0];
-  if(o?.t){const P=g.attributes.position,[tx,tz=tx]=[].concat(o.t);for(let i=0;i<P.count;i++)if(P.getY(i)>h/2){P.setX(i,P.getX(i)*tx);P.setZ(i,P.getZ(i)*tz)}g.computeVertexNormals()}
-  return this.add(g,c,a,true)}
- cyl(rt,rb,h,c,...a){const o=opt(a),g=new T.CylinderGeometry(rt,rb,h,o.n||12,1,!!o.open,(o.a0||0)*D,(o.arc??360)*D);g.translate(0,h/2,0);return this.add(g,c,a,false)}
- cone(r,h,c,...a){const o=opt(a),g=new T.ConeGeometry(r,h,o.n||10);g.translate(0,h/2,0);return this.add(g,c,a,false)}
- ball(r,c,...a){const o=opt(a),[w,h]=o.n||[12,8],g=new T.SphereGeometry(r,w,h,0,Math.PI*2,(o.t0||0)*D,(o.t1??180)*D);return this.add(g,c,a,false)}
- ico(r,c,...a){const o=opt(a),g=new T.IcosahedronGeometry(r,o.d||0);if(o.noise){const P=g.attributes.position;for(let i=0;i<P.count;i++){const x=P.getX(i),y=P.getY(i),z=P.getZ(i),k=1+o.noise*(hash(x,y,z)-.5)*2;P.setXYZ(i,x*k,y*k,z*k)}}return this.add(g,c,a,true)}
+ box(w,h,d,c,...a){const t=opt(a).t;return this.add(shape('x'+[w,h,d,t||''],()=>{const g=new T.BoxGeometry(w,h,d);g.translate(0,h/2,0);
+   if(t){const P=g.attributes.position,[tx,tz=tx]=[].concat(t);for(let i=0;i<P.count;i++)if(P.getY(i)>h/2){P.setX(i,P.getX(i)*tx);P.setZ(i,P.getZ(i)*tz)}g.computeVertexNormals()}return g}),c,a,true)}
+ cyl(rt,rb,h,c,...a){const o=opt(a),n=o.n||12,op=!!o.open,a0=(o.a0||0)*D,arc=(o.arc??360)*D;return this.add(shape('c'+[rt,rb,h,n,op,a0,arc],()=>{const g=new T.CylinderGeometry(rt,rb,h,n,1,op,a0,arc);g.translate(0,h/2,0);return g}),c,a,false)}
+ cone(r,h,c,...a){const n=opt(a).n||10;return this.add(shape('k'+[r,h,n],()=>{const g=new T.ConeGeometry(r,h,n);g.translate(0,h/2,0);return g}),c,a,false)}
+ ball(r,c,...a){const o=opt(a),[w,h]=o.n||[12,8],t0=(o.t0||0)*D,t1=(o.t1??180)*D;return this.add(shape('b'+[r,w,h,t0,t1],()=>new T.SphereGeometry(r,w,h,0,Math.PI*2,t0,t1)),c,a,false)}
+ ico(r,c,...a){const o=opt(a),d=o.d||0,nz=o.noise;return this.add(shape('i'+[r,d,nz||''],()=>{const g=new T.IcosahedronGeometry(r,d);if(nz){const P=g.attributes.position;for(let i=0;i<P.count;i++){const x=P.getX(i),y=P.getY(i),z=P.getZ(i),k=1+nz*(hash(x,y,z)-.5)*2;P.setXYZ(i,x*k,y*k,z*k)}}return g}),c,a,true)}
  lathe(pts,c,...a){const o=opt(a),g=new T.LatheGeometry(pts.map(p=>new T.Vector2(Math.max(p[0],.0001),p[1])),o.n||14);return this.add(g,c,a,false)}
- tor(R,r,c,...a){const o=opt(a),[w,h]=o.n||[7,16],g=new T.TorusGeometry(R,r,w,h,(o.arc??360)*D);return this.add(g,c,a,false)}
+ tor(R,r,c,...a){const o=opt(a),[w,h]=o.n||[7,16],arc=(o.arc??360)*D;return this.add(shape('t'+[R,r,w,h,arc],()=>new T.TorusGeometry(R,r,w,h,arc)),c,a,false)}
  ext(pts,d,c,...a){const o=opt(a),s=pts.curves?pts:new T.Shape(pts.map(p=>new T.Vector2(p[0],p[1]))),g=new T.ExtrudeGeometry(s,o.bev?{depth:d,bevelEnabled:true,bevelThickness:o.bev,bevelSize:o.bev,bevelSegments:2,curveSegments:8}:{depth:d,bevelEnabled:false,curveSegments:8});g.translate(0,0,-d/2);return this.add(g,c,a,true)}
  tube(pts,r,c,...a){const o=opt(a),[w,h]=o.n||[10,6],g=new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(...p))),w,r,h,false);return this.add(g,c,a,false)}
  // Chữ, số dán lên vật (tấm phẳng có hình vẽ chữ)
  txt(s,x,y,z,o={}){const m=new T.Mesh(new T.PlaneGeometry(o.w||1,o.h||o.w||1),W3.text(s,o));m.applyMatrix4(this.top().clone().multiply(xf(x,y,z,o)));this.more.push(m);return this}
- mesh(sh=true){const G=new T.Group();for(const k in this.b){const[p,n,c]=this.b[k];if(!p.length)continue;const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('normal',new T.Float32BufferAttribute(n,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));const m=new T.Mesh(g,mat[k]);if(k=='lit')m.castShadow=m.receiveShadow=sh;if(k=='glass'){m.renderOrder=3;m.castShadow=sh}G.add(m)}this.more.forEach(m=>G.add(m));return G}
+ mesh(sh=true){const G=new T.Group();for(const k in this.b){const b=this.b[k];if(!b.k)continue;const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(b.p.slice(0,b.k),3));g.setAttribute('normal',new T.BufferAttribute(b.n.slice(0,b.k),3));g.setAttribute('color',new T.BufferAttribute(b.c.slice(0,b.k),3));const m=new T.Mesh(g,mat[k]);if(k=='lit')m.castShadow=m.receiveShadow=sh;if(k=='glass'){m.renderOrder=3;m.castShadow=sh}G.add(m)}this.more.forEach(m=>G.add(m));return G}
 }
 const opt=a=>(typeof a[0]=='number'?a[3]:a[0])||{};
-const lin=h=>new T.Color(h).convertSRGBToLinear();
+// Màu đổi sang hệ tuyến tính; màu viết bằng chữ hay số thì đổi một lần rồi nhớ
+const LIN=new Map(),lin=h=>{const key=typeof h=='string'||typeof h=='number';let c=key&&LIN.get(h);if(!c){c=new T.Color(h).convertSRGBToLinear();if(key)LIN.set(h,c)}return c};
 const hash=(x,y,z)=>{const s=Math.sin(x*127.1+y*311.7+z*74.7)*43758.5453;return s-Math.floor(s)};
 function xf(x,y,z,o){const m=new T.Matrix4(),s=o?.s??1,r=o?.r;
  return m.compose(new T.Vector3(x,y,z),new T.Quaternion().setFromEuler(new T.Euler((r?.[0]||0)*D,(r?.[1]||0)*D,(r?.[2]||0)*D,'YXZ')),typeof s=='number'?new T.Vector3(s,s,s):new T.Vector3(...s))}
@@ -95,7 +105,8 @@ function studio(){
  const sg=new T.CanvasTexture(Object.assign(document.createElement('canvas'),{width:64,height:64}));{const x=sg.image.getContext('2d'),g=x.createRadialGradient(32,32,2,32,32,31);g.addColorStop(0,'rgba(74,53,38,.34)');g.addColorStop(1,'rgba(74,53,38,0)');x.fillStyle=g;x.fillRect(0,0,64,64)}
  const blob=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:sg,transparent:true,depthWrite:false}));blob.rotation.x=-Math.PI/2;scene.add(blob);
  return bake={r,c,scene,cam,out,blob}}
-W3.shot=(obj,{px=160,yaw=16,pitch=24,pad=.06,shadow=true,box=null,keep=false,frame=null}={})=>{
+// snap dựng vật trong phòng chụp và vẽ ra khung của máy chụp (cạnh R điểm ảnh, trả về R); shot nén khung ấy thành ảnh PNG; paint vẽ thẳng sang một khung vẽ trên trang
+function snap(obj,{px=160,yaw=16,pitch=24,pad=.06,shadow=true,box=null,keep=false,frame=null}={}){
  const S=studio(),R=Math.min(1024,px*2);if(S.c.width!=R){S.r.setSize(R,R,false)}
  S.scene.add(obj);obj.updateMatrixWorld(true);const b=box||new T.Box3().setFromObject(obj),ctr=b.getCenter(new T.Vector3());
  S.blob.visible=shadow;if(shadow){const w=Math.max(b.max.x-b.min.x,b.max.z-b.min.z)*1.25;S.blob.scale.set(w,w,1);S.blob.position.set(ctr.x,b.min.y+.004,ctr.z)}
@@ -106,10 +117,14 @@ W3.shot=(obj,{px=160,yaw=16,pitch=24,pad=.06,shadow=true,box=null,keep=false,fra
  const bb=shadow?b.clone().expandByVector(new T.Vector3((b.max.x-b.min.x)*.1,0,(b.max.z-b.min.z)*.1)):b;
  for(let i=0;i<8;i++){p.set(i&1?bb.max.x:bb.min.x,i&2?bb.max.y:bb.min.y,i&4?bb.max.z:bb.min.z).applyMatrix4(inv);x0=Math.min(x0,p.x);x1=Math.max(x1,p.x);y0=Math.min(y0,p.y);y1=Math.max(y1,p.y)}
  let h=Math.max(x1-x0,y1-y0)*(.5+pad),cx=(x0+x1)/2,cy=(y0+y1)/2;if(frame){p.set(...frame.at).applyMatrix4(inv);cx=p.x;cy=p.y;h=frame.h}S.cam.left=cx-h;S.cam.right=cx+h;S.cam.top=cy+h;S.cam.bottom=cy-h;S.cam.updateProjectionMatrix();
- S.r.render(S.scene,S.cam);S.out.width=S.out.height=px;const x=S.out.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(S.c,0,0,R,R,0,0,px,px);
- S.scene.remove(obj);if(!keep)W3.free(obj);
+ S.r.render(S.scene,S.cam);S.scene.remove(obj);if(!keep)W3.free(obj);return R}
+W3.shot=(obj,o={})=>{const R=snap(obj,o),S=bake,{px=160}=o;
+ S.out.width=S.out.height=px;const x=S.out.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(S.c,0,0,R,R,0,0,px,px);
  const d=S.out.toDataURL('image/png'),bin=atob(d.slice(d.indexOf(',')+1)),u=new Uint8Array(bin.length);for(let i=0;i<u.length;i++)u[i]=bin.charCodeAt(i);
  return URL.createObjectURL(new Blob([u],{type:'image/png'}))};
+// Vẽ thẳng vật vào khung vẽ cv đang hiện trên trang (cái bánh bé đang trang trí): không phải nén thành ảnh PNG rồi giải nén lại sau mỗi lần chạm.
+// Vẽ xong thì nhả lưới khỏi máy chụp; vật vẫn dùng lại được cho lần vẽ sau.
+W3.paint=(cv,obj,o={})=>{const R=snap(obj,{...o,px:cv.width}),x=cv.getContext('2d');x.clearRect(0,0,cv.width,cv.height);x.imageSmoothingQuality='high';x.drawImage(bake.c,0,0,R,R,0,0,cv.width,cv.height)};
 // Tia đi từ máy chụp qua điểm (nx, ny) trong khung cố định, nx và ny từ -1 đến 1
 W3.frameRay=(frame,nx,ny,yaw=0,pitch=24)=>{const dir=new T.Vector3(Math.sin(yaw*D)*Math.cos(pitch*D),Math.sin(pitch*D),Math.cos(yaw*D)*Math.cos(pitch*D)),right=new T.Vector3(Math.cos(yaw*D),0,-Math.sin(yaw*D)),up=new T.Vector3().crossVectors(dir,right);
  const o=new T.Vector3(...frame.at).addScaledVector(right,nx*frame.h).addScaledVector(up,ny*frame.h).addScaledVector(dir,30);ray.set(o,dir.clone().negate());return ray};

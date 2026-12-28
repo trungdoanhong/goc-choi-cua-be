@@ -32,8 +32,10 @@ const layNow=()=>{const a=innerWidth/innerHeight;return a>=1.25?'wide':a>=.66?'m
 const vilState=()=>{const F=S.fin,sh=S.shelf.slice(0,3);return{up:F.up,stock:F.begun?Math.min(F.stock,6):0,ex:{egg:+(F.ex.egg>0),milk:+(F.ex.milk>0),straw:+(F.ex.straw>0),blue:+(F.ex.blue>0)},icon:S.icon||'',sign:tx(shopName()),money:F.begun?Math.min(F.money,45):0,ovens:Shop.batch(),farm:Object.fromEntries(FARM.map(z=>[z.k,fLv(z.k)])),cakes:sh.length>2?sh:[...sh,...SAMPLE.slice(sh.length)]}};
 function village(){
  const lay=layNow(),st=vilState(),sig=JSON.stringify(st)+lay;
- if(!vil||vil.sig!=sig){if(vil)W3.free(vil.scene);vil=World.village(st,lay);vil.sig=sig;vil.lay=lay}
- vil.fly=null;vil.onPick=null;vil.hits=[];return vil}
+ // Đổi dáng màn hình thì dựng lại cả làng; tiến độ của bé đổi thì chỉ dựng lại khu có đổi (World.village, update)
+ if(!vil||vil.lay!=lay){if(vil)W3.free(vil.scene);vil=World.village(st,lay);vil.lay=lay}
+ else if(vil.sig!=sig)vil.update(st);
+ vil.sig=sig;vil.fly=null;vil.onPick=null;vil.hits=[];return vil}
 // Tên tiệm: bé chọn một tên có hình, hoặc ba mẹ gõ giúp một tên riêng. Tên hiện ở đầu trang và trên bảng gỗ trước cửa tiệm, hình đi kèm lên đầu hồi.
 const SIGNS=[['star','Ngôi Sao','Star'],['heart','Trái Tim','Heart'],['moon','Mặt Trăng','Moon'],['flower','Bông Hoa','Flower'],['straw','Dâu Tây','Strawberry'],['blue','Việt Quất','Blueberry'],['ears','Thỏ Con','Bunny'],['butter2','Bươm Bướm','Butterfly']];
 const nameOf=(t,k)=>{const g=SIGNS.find(x=>x[0]==k);return L(`Tiệm bánh ${t||(g?g[1]:'Toán học')}`,`${t||(g?g[2]:'Math')} Bakery`)};
@@ -202,11 +204,16 @@ function decorate(t,who,then){
  $('.stage').innerHTML='<div class="big-cake" id="ck"></div>';
  $('.foot').innerHTML='<div class="pal2"><div class="tabs"></div><div class="row"></div><div style="display:flex;gap:12px;justify-content:center"><button class="big wt" id="un" style="padding:8px 18px"></button><button class="big" id="dn"></button></div></div>';
  $('#un').innerHTML=ic('undo');$('#un').setAttribute('aria-label',U('Bỏ món vừa đặt','Undo the last topping'));$('#dn').innerHTML=ic('ok')+U('Xong','Done');
- const draw=()=>{const im=$('#ck img.i3');if(im&&has3())im.src=SPR.cakeUrl(o);else $('#ck').innerHTML=cake(o,'',512)};
+ // Bánh 3D vẽ thẳng vào một khung vẽ, mỗi lần bé chạm chỉ nặn thêm đúng món vừa đặt. Trước đây mỗi lần chạm là nặn lại cả bánh rồi nén thành ảnh, máy yếu khựng thấy rõ.
+ // Lỡ máy không vẽ được kiểu này thì quay về cách cũ (ảnh), bé vẫn trang trí được.
+ let live=null,ve=has3();
+ const draw=()=>{if(ve)try{let cv=$('#ck canvas.i3');if(!cv){$('#ck').innerHTML='<canvas class="i3 ck3" width="512" height="512" aria-hidden="true"></canvas>';cv=$('#ck canvas')}
+   live=live||cakeLive(o);W3.paint(cv,live.sync(),CAKEVIEW);return}catch(e){ve=false;live=null}
+  const im=$('#ck img.i3');if(im&&has3())im.src=SPR.cakeUrl(o);else $('#ck').innerHTML=cake(o,'',512)};
  const T=[[U('Trang trí','Toppings'),()=>(S.fin.up.sach&&!TOPS_OF[t]?[...TOPS,'moon','butter2']:tops).map(k=>[k==tp,ic(k),()=>tp=k,k])],pz?[U('Phô mai','Cheese'),()=>PZC.map((c,i)=>[i==o.c,`<span class="sw" style="background:${c}"></span>`,()=>o.c=i,U('Phô mai ','Cheese ')+(i+1)])]:[U('Màu kem','Cream'),()=>CREAM.map((c,i)=>[i==o.c,`<span class="sw" style="background:${c}"></span>`,()=>o.c=i,U('Màu ','Colour ')+(i+1)])],pz?[U('Đế bánh','Crust'),()=>[0,4].map((f,i)=>[f==o.f,`<span class="sw" style="background:${BASE[f]}"></span>`,()=>o.f=f,U('Đế ','Crust ')+(i+1)])]:[U('Vị bánh','Flavour'),()=>BASE.map((c,i)=>[i==o.f,`<span class="sw" style="background:${c}"></span>`,()=>o.f=i,U('Vị ','Flavour ')+(i+1)])],[U('Khuôn mặt','Face'),()=>[0,1,2,3,4,5].map(i=>[i==o.face,`<svg viewBox="-32 -30 64 64">${face(0,0,1,i)}</svg>`,()=>o.face=i,U('Mặt ','Face ')+(i+1)])],[U('Phụ kiện','Hats'),()=>(S.fin.up.khoa?[...HATS,'chef']:HATS).filter(h=>!pz||h!='cherry').map(h=>[h==o.hat,h?ic(h):'<svg viewBox="-24 -24 48 48"><circle r="15" fill="none" stroke="#d9c4a8" stroke-width="5"/><path d="M-10 10L10-10" stroke="#d9c4a8" stroke-width="5"/></svg>',()=>o.hat=h,h||U('Không đội gì','No hat')])]];
  const ui=()=>{$('.tabs').innerHTML=T.map((x,i)=>`<button class="${i==tab?'on':''}">${x[0]}</button>`).join('');$$('.tabs button').forEach((b,i)=>b.onclick=()=>{tab=i;ui()});
   const Ls=T[tab][1](),sc=$('.row').scrollLeft;$('.row').innerHTML=Ls.map(x=>`<button class="${x[0]?'on':''}" aria-label="${x[3]}">${x[1]}</button>`).join('');$('.row').scrollLeft=sc;$$('.row button').forEach((b,i)=>b.onclick=()=>{Ls[i][2]();snd.pop(i);draw();ui()})};
- $('#ck').onclick=e=>{if(o.tops.length>=30)return shake($('#ck'));const el=$('#ck').firstElementChild,r=el.getBoundingClientRect(),p=el.tagName=='IMG'?{x:100+((e.clientX-r.left)/r.width-.5)*206,y:(e.clientY-r.top)/r.height*206-12}:new DOMPoint(e.clientX,e.clientY).matrixTransform(el.getScreenCTM().inverse());o.tops.push([tp,Math.round(p.x),Math.round(p.y)]);snd.pop(o.tops.length);draw()};
+ $('#ck').onclick=e=>{if(o.tops.length>=30)return shake($('#ck'));const el=$('#ck').firstElementChild,r=el.getBoundingClientRect(),p=el.tagName=='IMG'||el.tagName=='CANVAS'?{x:100+((e.clientX-r.left)/r.width-.5)*206,y:(e.clientY-r.top)/r.height*206-12}:new DOMPoint(e.clientX,e.clientY).matrixTransform(el.getScreenCTM().inverse());o.tops.push([tp,Math.round(p.x),Math.round(p.y)]);snd.pop(o.tops.length);draw()};
  $('#un').onclick=()=>{o.tops.pop();snd.back();draw()};$('#dn').onclick=()=>then(o);draw();ui();
 }
 // Bán một mẻ bánh: bé viết tờ hóa đơn (số bánh, giá, tất cả), rồi khách trả tiền theo hóa đơn và bé thối lại

@@ -135,15 +135,29 @@ const CAKE3={
 function cakeBody(o){const B=W3.kit(),F=(x,y,z,s,q)=>face3(B,x,y,z,s,o.face,q);F.k=o.face;const hat=CAKE3[o.t](B,baseCol(o),topCol(o),F);return{mesh:B.mesh(),hat}}
 // Điểm trên bánh ứng với chỗ (x, y) trong khung ảnh 200 x 206 của bánh
 function cakeSpot(body,x,y){const r=W3.frameRay(CAKEFRAME,(x-100)/103,1-(y+12)/103,0,26),h=r.intersectObject(body,true)[0];return h?{p:h.point,n:h.face.normal.clone().transformDirection(h.object.matrixWorld)}:null}
-function cake3(o){const T=THREE,G=new T.Group(),{mesh,hat}=cakeBody(o);G.add(mesh);mesh.updateMatrixWorld(true);
- const K=W3.kit(),up=new T.Vector3(0,1,0),q=new T.Quaternion(),e=new T.Euler();
- for(const[k,x,y]of o.tops||[]){if(!M[k])continue;let s=cakeSpot(mesh,x,y);
-  // Chỗ chạm trượt ra ngoài bánh thì kéo dần về giữa bánh
-  for(let i=1;!s&&i<=4;i++)s=cakeSpot(mesh,x+(100-x)*i/4,y+(90-y)*i/4);if(!s)continue;
-  if(LAY[k]){q.setFromUnitVectors(up,s.n);e.setFromQuaternion(q,'YXZ');K.use(M[k],s.p.x,s.p.y,s.p.z,{s:.3,r:[e.x*57.3,e.y*57.3,e.z*57.3]},1)}
-  else K.use(M[k],s.p.x+s.n.x*.03,s.p.y-.02,s.p.z+s.n.z*.03+.02,{s:.3})}
- if(o.hat&&M[o.hat])K.use(M[o.hat],hat[0],hat[1]-.02,hat[2],{s:.46});
- G.add(K.mesh());return G}
+// Thả món k lên thân bánh (mesh) ở chỗ (x, y) của khung ảnh, dựng vào bộ K
+function cakeTop(K,mesh,k,x,y){if(!M[k])return;let s=cakeSpot(mesh,x,y);
+ // Chỗ chạm trượt ra ngoài bánh thì kéo dần về giữa bánh
+ for(let i=1;!s&&i<=4;i++)s=cakeSpot(mesh,x+(100-x)*i/4,y+(90-y)*i/4);if(!s)return;
+ if(LAY[k]){const T=THREE,e=new T.Euler().setFromQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),s.n),'YXZ');K.use(M[k],s.p.x,s.p.y,s.p.z,{s:.3,r:[e.x*57.3,e.y*57.3,e.z*57.3]},1)}
+ else K.use(M[k],s.p.x+s.n.x*.03,s.p.y-.02,s.p.z+s.n.z*.03+.02,{s:.3})}
+const cakeHat=(K,o,hat)=>{if(o.hat&&M[o.hat])K.use(M[o.hat],hat[0],hat[1]-.02,hat[2],{s:.46})};
+function cake3(o){const G=new THREE.Group(),{mesh,hat}=cakeBody(o);G.add(mesh);mesh.updateMatrixWorld(true);
+ const K=W3.kit();for(const[k,x,y]of o.tops||[])cakeTop(K,mesh,k,x,y);
+ cakeHat(K,o,hat);G.add(K.mesh());return G}
+// Cái bánh bé đang trang trí. Thân bánh nặn một lần, mỗi món trang trí là một cụm lưới riêng: bé đặt thêm hay bỏ bớt một món thì không phải nặn lại cả bánh.
+// Hạt giống màu nối từ món trước sang món sau rồi sang phụ kiện, nên bánh ra y hệt cake3 nặn một lượt. sync() đưa bánh về đúng với o hiện giờ.
+function cakeLive(o){const G=new THREE.Group(),s0=W3.kit().seed,drop=m=>{G.remove(m);W3.free(m)};let key='',body,hat,tops=[],hatM=null,hatId='';
+ const kit=()=>W3.kit(tops.length?tops[tops.length-1].seed:s0);
+ return{G,sync(){const bk=[o.t,o.f,o.c,o.face].join(),list=o.tops||[];
+  // thân bánh đổi (vị, màu kem, khuôn mặt) thì nặn lại hết
+  if(bk!=key){[...G.children].forEach(drop);tops=[];hatM=null;hatId='';key=bk;const b=cakeBody(o);body=b.mesh;hat=b.hat;G.add(body);body.updateMatrixWorld(true)}
+  let i=0;while(i<tops.length&&i<list.length&&tops[i].id==list[i].join())i++;
+  const ch=i<tops.length||i<list.length||hatId!=(o.hat||'');
+  while(tops.length>i)drop(tops.pop().m);
+  for(;i<list.length;i++){const K=kit();cakeTop(K,body,...list[i]);const m=K.mesh();G.add(m);tops.push({m,seed:K.seed,id:list[i].join()})}
+  if(ch){if(hatM)drop(hatM);const K=kit();cakeHat(K,o,hat);G.add(hatM=K.mesh());hatId=o.hat||''}
+  return G}}}
 const cakeHit=(o,x,y)=>{const b=cakeBody(o);b.mesh.updateMatrixWorld(true);const s=cakeSpot(b.mesh,x,y);W3.free(b.mesh);return!!s};
 
 /* Các bạn thú: chỉ nặn cái đầu. mood 1 là đang cười tít, mood 2 là đang buồn (lông mày chếch, miệng mếu). */
