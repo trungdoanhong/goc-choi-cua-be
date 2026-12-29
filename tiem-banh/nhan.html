@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Tiệm bánh Toán học: mang tiến độ sang máy này</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<!-- Trang nhận tiến độ của bản web (trang imiu). Trang này đứng riêng: không dùng file nào của game ngoài phông chữ, để bản game cũ còn giữ trong máy không ảnh hưởng tới nó.
+     Đoạn giữa hai dòng MANG bên dưới là bản chép nguyên văn của mang.js; sửa mang.js thì chạy python3 /home/user/t/mang-sync.py để chép lại vào đây (bài thử nhan-test.js so hai bên). -->
+<link rel="stylesheet" href="fonts.css">
+<style>
+:root{color-scheme:light;--ink:#4a3526;--soft:#6f5a48;--paper:#fffcf3;--cream:#fff6dc;--blue:#5fbdf2;--blue2:#2f97dd;--pink:#f55f8a;--pink2:#d9406f;--yel:#ffd648;--yel2:#f3a71d;--title:"Fraunces","Baloo 2",Georgia,serif}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{min-height:100%;background:linear-gradient(#a6defb,#e4f5ee 300px,#fff6dc 560px) #fff6dc no-repeat}
+body{margin:0;color:var(--ink);font:500 18px/1.45 "Baloo 2",Nunito,"Segoe UI",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:760px;margin:0 auto;padding:22px 18px 48px}
+h1,h2{font-family:var(--title);font-weight:700;font-variation-settings:"SOFT" 100;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(30px,6.4vw,44px);line-height:1.08;outline:0}h2{font-size:25px;line-height:1.15;margin-top:36px}
+p{margin:10px 0 0}.lead{font-size:20px;max-width:34em}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}.game{font-weight:700;color:var(--soft);margin:0}
+.lg{font:inherit;font-weight:700;font-size:16px;color:var(--ink);border:0;cursor:pointer;min-height:44px;padding:4px 16px;border-radius:22px;background:#ffffffb8;flex:none}
+.pair{display:grid;gap:24px 32px;margin:24px 0 4px 14px}
+.col{display:grid;gap:20px;grid-template-rows:1fr auto}.col .btn{width:100%}
+@media(min-width:640px){.pair.two{grid-template-columns:1fr 1fr}}
+/* Mỗi tiến độ là một trang sổ của tiệm, giống cuốn sổ công thức trong game: sổ xanh là của máy này, sổ hồng là mang sang, sổ nâu là đã cất */
+.book{position:relative;border:6px solid var(--c);border-radius:10px 20px 20px 10px;padding:12px 16px 14px 32px;background:repeating-linear-gradient(var(--paper) 0 31px,#d6e5f0 31px 33px);box-shadow:6px 6px 0 var(--d)}
+.book::before{content:"";position:absolute;left:-18px;top:10px;bottom:10px;width:36px;background-size:36px 22px,36px 22px;background-repeat:repeat-y;background-image:radial-gradient(circle at 29px 11px,var(--ink) 0 4px,transparent 4.5px),linear-gradient(90deg,#8190a0 28px,transparent 28px);-webkit-mask:linear-gradient(transparent 7px,#000 7px 15px,transparent 15px) 0 0/100% 22px;mask:linear-gradient(transparent 7px,#000 7px 15px,transparent 15px) 0 0/100% 22px}
+.book.here{--c:var(--blue);--d:var(--blue2)}.book.come{--c:var(--pink);--d:var(--pink2)}.book.kept{--c:#c9b48c;--d:#a8926a}
+.book h3{margin:0 0 3px;font-size:19px;font-weight:800;line-height:30px;background:var(--yel);border-radius:10px;padding:0 12px;width:fit-content}
+.book .shop{font-family:var(--title);font-weight:700;font-size:23px;line-height:33px;margin:0;overflow-wrap:anywhere}
+.book dl{margin:0;display:grid;grid-template-columns:1fr auto;column-gap:12px}
+.book dt,.book dd{margin:0;line-height:33px}.book dd{font-weight:800;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.book .when{grid-column:1/-1;color:var(--soft)}
+.acts{display:flex;flex-wrap:wrap;gap:16px 14px;margin:28px 0 0}
+.btn{font:inherit;font-weight:800;font-size:20px;line-height:1.2;color:var(--ink);border:0;cursor:pointer;text-decoration:none;min-height:58px;padding:8px 26px;border-radius:30px;background:var(--yel);box-shadow:0 6px 0 var(--yel2);display:inline-flex;align-items:center;justify-content:center;text-align:center;touch-action:manipulation}
+.btn:active{transform:translateY(3px);box-shadow:0 3px 0 var(--yel2)}
+.btn.pk{background:var(--pink2);color:#fff;box-shadow:0 6px 0 #a92c53}.btn.pk:active{box-shadow:0 3px 0 #a92c53}
+.btn.bl{background:var(--blue);box-shadow:0 6px 0 var(--blue2)}.btn.bl:active{box-shadow:0 3px 0 var(--blue2)}
+.btn.wt{background:var(--paper);box-shadow:0 6px 0 #e5d0a2}.btn.wt:active{box-shadow:0 3px 0 #e5d0a2}
+.btn.sure{background:#fff;box-shadow:0 6px 0 var(--pink2);outline:4px solid var(--pink2);outline-offset:-4px}
+.btn.sm{min-height:48px;font-size:18px;padding:6px 20px}
+.btn:focus-visible,.lg:focus-visible,textarea:focus-visible{outline:4px solid #0067c1;outline-offset:2px}
+.note{background:#ffe5a2;border-radius:18px;padding:12px 16px;margin:20px 0 0}.note.bad{background:#ffd9d2}
+.hint{color:var(--soft);font-size:16px;margin-top:24px;max-width:40em}
+textarea{display:block;width:100%;margin:16px 0 0;font:inherit;font-size:16px;color:var(--ink);background:var(--paper);border:3px solid #dcc591;border-radius:16px;padding:10px 14px;min-height:96px;resize:vertical}
+.kept .book{margin:20px 0 0 14px}.kept .acts{margin-top:16px}
+ol{margin:12px 0 0;padding-left:1.3em;max-width:36em}ol li{margin-top:4px}
+@media(max-width:420px){body{font-size:17px}main{padding:16px 14px 40px}.btn{font-size:19px;padding:8px 20px;flex:1 1 100%}.btn.sm{flex:0 1 auto}}
+</style>
+</head>
+<body>
+<main id="app"><p class="game">Tiệm bánh Toán học</p><h1>Mang tiến độ sang máy này</h1><p class="lead">Trang này cần bật JavaScript mới chạy được.</p></main>
+<script>/*MANG*/
+// Mang tiến độ sang máy khác: gói bản lưu thành một mã ngắn, chỉ gồm chữ, số, dấu - và _, để đặt sau dấu # của đường dẫn.
+// Mang.gui(o): gói bản lưu o (Store.plain()) thành mã. Mang.mo(m): mở mã ra bản lưu; mã cụt hay sai thì ném Error('thieu'),
+// mã do bản game mới hơn viết thì ném Error('moi'). Mang.tim(s): tìm mã trong một đoạn chữ (cả đường dẫn hay riêng mã).
+// Mang.tom(o): vài số tóm tắt một bản lưu để ba mẹ so hai bản. Mang.ten(t,en): tên tiệm để hiện.
+// Mã chỉ là cách viết gọn của bản lưu: không khoá, không giấu gì. Nơi nhận phải coi mã như chữ người lạ gõ vào (game lọc lại mọi trường khi đọc bản lưu).
+// Trang nhan.html chép nguyên file này vào giữa hai dòng MANG (xem đầu trang đó): sửa file này thì chép lại sang đó.
+const Mang=(()=>{
+ const AB='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+ // Bảng từ: tên trường và chữ hay gặp trong bản lưu. CHỈ ĐƯỢC NỐI THÊM VÀO CUỐI (tối đa 256 từ), không đổi chỗ, không xoá:
+ // mã đã phát ra ghi số thứ tự trong bảng này. Từ chưa có trong bảng vẫn mang đi được, chỉ là mã dài hơn.
+ const TU=('epoch done shelf all allAt sold sell name icon nameAt farm fin at money stock up begun vui khoe von nap ex egg milk straw blue sugar butter yeast tomato cheese buy flour trip jp yen del meet got cn yuan kr won gb pound fr eur '
+  +'id t f c face hat tops k x y ruong ga bo dau viet cachua chanh mia kho lo2 ban lo3 may sach khoa gau xe robot fan lantern koi kokeshi crane '
+  +'cookie cupcake donut cake bread pizza tart bow crown ears cherry candle star heart sprinkle choco flower mint moon butter2 sausage mushroom corn '
+  +'knot rattle lion panda tangram kr_top kr_kite kr_drum kr_hanbok kr_bag brolly teapot bus2 guard pcrown beret macaron khinh eiffel buom').split(' ');
+ const IX=new Map(TU.map((s,i)=>[s,i])),BA=new Map([...AB].map((c,i)=>[c,i]));
+ const obj=v=>!!v&&typeof v=='object'&&!Array.isArray(v),int=v=>typeof v=='number'&&Number.isInteger(v)&&v>=0&&v<=Number.MAX_SAFE_INTEGER;
+ const utf8=s=>{if(typeof TextEncoder!='undefined')return new TextEncoder().encode(s);const e=unescape(encodeURIComponent(s));return Uint8Array.from(e,c=>c.charCodeAt(0))};
+ const chu=b=>{if(typeof TextDecoder!='undefined')return new TextDecoder('utf-8',{fatal:true}).decode(b);return decodeURIComponent(escape(String.fromCharCode(...b)))};
+ // Viết và đọc từng bit, sáu bit thành một chữ. n: số nguyên không âm, mỗi nhóm bốn bit có một bit báo còn nhóm nữa.
+ const wr=()=>{let s='',a=0,n=0;const u=(v,b)=>{for(let i=b-1;i>=0;i--){a=a*2+Math.floor(v/2**i)%2;if(++n==6){s+=AB[a];a=0;n=0}}};
+  return{u,n(v){for(;;){const more=v>=16;u(more?1:0,1);u(v%16,4);if(!more)return;v=Math.floor(v/16)}},end(){if(n){s+=AB[a*2**(6-n)];a=0;n=0}return s}}};
+ const rd=s=>{let i=0,a=0,n=0;const u=b=>{let v=0;for(let k=0;k<b;k++){if(!n){a=BA.get(s[i++]);if(a===undefined)throw new Error('thieu');n=6}n--;v=v*2+Math.floor(a/2**n)%2}return v};
+  return{u,n(){let v=0,m=1;for(let g=0;g<14;g++){const more=u(1);v+=u(4)*m;if(!more)return v;m*=16}throw new Error('thieu')}}};
+ // Kiểu của một giá trị (bốn bit): 0 sai, 1 đúng, 2 rỗng, 3 số nhỏ, 4 số lớn (mốc thời gian), 5 chữ trong bảng từ, 6 chữ thường,
+ // 7 nhóm có tên, 8 dãy, 9 nhóm "trạm-màn", 10 dãy món trang trí {k,x,y}, 11 số viết bằng chữ (số âm, số lẻ),
+ // 12 bảng (dãy các nhóm cùng tên trường: tên chỉ viết một lần), 13 nhóm mà trường nào cũng là đúng. 14, 15 để dành cho bản sau.
+ // Tên các món trang trí của cả bản lưu được gom một lần ở đầu mã (pal); mỗi món chỉ ghi số thứ tự trong danh sách ấy.
+ const LV=/^([1-9]|1[0-5])-([1-9]|[12]\d|3[01])$/,near=v=>Number.isInteger(v)&&v>=-32&&v<=223;
+ const isLv=o=>{const k=Object.keys(o);return k.length>0&&k.every(q=>LV.test(q)&&int(o[q]))};
+ const isTops=a=>a.length>0&&a.every(t=>obj(t)&&Object.keys(t).length==3&&typeof t.k=='string'&&near(t.x)&&near(t.y));
+ const isTab=a=>{if(a.length<2||!a.every(obj))return false;const k=Object.keys(a[0]),j=k.join('\n');return k.length>0&&a.every(r=>Object.keys(r).join('\n')==j)};
+ const isSet=(o,ks)=>ks.length>1&&ks.every(k=>o[k]===true);
+ const gom=(v,pal,d)=>{if(d>9||!v||typeof v!='object')return;if(Array.isArray(v)){if(isTops(v)){for(const t of v)if(!pal.includes(t.k))pal.push(t.k)}else for(const x of v)gom(x,pal,d+1)}else for(const k of Object.keys(v))gom(v[k],pal,d+1)};
+ const wide=n=>n>1?Math.ceil(Math.log2(n)):0;
+ const str=(w,s)=>{const i=IX.get(s);if(i!==undefined){w.u(1,1);w.u(i,8)}else{const b=utf8(s);w.u(0,1);w.n(b.length);for(const x of b)w.u(x,8)}};
+ const rbytes=(r,n)=>{if(n>4096)throw new Error('thieu');const b=new Uint8Array(n);for(let i=0;i<n;i++)b[i]=r.u(8);try{return chu(b)}catch(e){throw new Error('thieu')}};
+ const rdict=r=>{const i=r.u(8);if(i>=TU.length)throw new Error('moi');return TU[i]};
+ const rstr=r=>r.u(1)?rdict(r):rbytes(r,r.n());
+ const key=(w,k)=>{const i=IX.get(k);if(i!==undefined){w.u(1,1);w.u(i,8);return}if(!/^[\x20-\x7e]{1,32}$/.test(k))throw new Error('kho');w.u(0,1);w.u(k.length-1,5);for(const c of k)w.u(c.charCodeAt(0),7)};
+ const rkey=r=>{let k;if(r.u(1))k=rdict(r);else{const n=r.u(5)+1;k='';for(let i=0;i<n;i++)k+=String.fromCharCode(r.u(7))}
+  if(k=='__proto__'||k=='constructor'||k=='prototype')throw new Error('thieu');return k};
+ const val=(w,v,d,pal)=>{if(d>8)throw new Error('kho');
+  if(v===false)return w.u(0,4);if(v===true)return w.u(1,4);if(v===null)return w.u(2,4);
+  if(typeof v=='number'){if(int(v)&&v<2**28){w.u(3,4);return w.n(v)}if(int(v)&&v<2**42){w.u(4,4);return w.u(v,42)}if(!Number.isFinite(v))throw new Error('kho');const s=String(v);w.u(11,4);w.n(s.length);for(const c of s)w.u(c.charCodeAt(0),7);return}
+  if(typeof v=='string'){if(IX.has(v)){w.u(5,4);return w.u(IX.get(v),8)}const b=utf8(v);w.u(6,4);w.n(b.length);for(const x of b)w.u(x,8);return}
+  if(Array.isArray(v)){
+   if(isTops(v)){const bits=wide(pal.length);w.u(10,4);w.n(v.length);for(const t of v){w.u(pal.indexOf(t.k),bits);w.u(t.x+32,8);w.u(t.y+32,8)}return}
+   if(isTab(v)){const ks=Object.keys(v[0]);w.u(12,4);w.n(v.length);w.n(ks.length);ks.forEach(k=>key(w,k));for(const r of v)for(const k of ks)val(w,r[k],d+1,pal);return}
+   w.u(8,4);w.n(v.length);for(const x of v)val(w,x,d+1,pal);return}
+  if(obj(v)){const ks=Object.keys(v);
+   if(isLv(v)){const one=ks.every(k=>v[k]===1);w.u(9,4);w.n(ks.length);w.u(one?1:0,1);for(const k of ks){const m=LV.exec(k);w.u(+m[1],4);w.u(+m[2],5);if(!one)w.n(v[k])}return}
+   if(isSet(v,ks)){w.u(13,4);w.n(ks.length);ks.forEach(k=>key(w,k));return}
+   w.u(7,4);w.n(ks.length);for(const k of ks){key(w,k);val(w,v[k],d+1,pal)}return}
+  throw new Error('kho')};
+ const rval=(r,d,pal)=>{if(d>8)throw new Error('thieu');const t=r.u(4);
+  if(t<2)return t==1;if(t==2)return null;if(t==3)return r.n();if(t==4)return r.u(42);if(t==5)return rdict(r);if(t==6)return rbytes(r,r.n());
+  if(t==7){const n=r.n(),o={};for(let i=0;i<n;i++){const k=rkey(r);o[k]=rval(r,d+1,pal)}return o}
+  if(t==8){const n=r.n(),a=[];for(let i=0;i<n;i++)a.push(rval(r,d+1,pal));return a}
+  if(t==9){const n=r.n(),one=r.u(1),o={};for(let i=0;i<n;i++){const s=r.u(4),l=r.u(5);o[s+'-'+l]=one?1:r.n()}return o}
+  if(t==10){const n=r.n(),bits=wide(pal.length),a=[];if(!n||!pal.length)throw new Error('thieu');for(let i=0;i<n;i++){const k=pal[r.u(bits)];if(k===undefined)throw new Error('thieu');a.push({k,x:r.u(8)-32,y:r.u(8)-32})}return a}
+  if(t==11){const n=r.n();if(n>40)throw new Error('thieu');let s='';for(let i=0;i<n;i++)s+=String.fromCharCode(r.u(7));const v=Number(s);if(!Number.isFinite(v)||!/^-?[\d.e+-]+$/i.test(s))throw new Error('thieu');return v}
+  if(t==12){const n=r.n(),c=r.n(),ks=[],a=[];if(n<2||!c||c>64)throw new Error('thieu');for(let i=0;i<c;i++)ks.push(rkey(r));for(let i=0;i<n;i++){const o={};for(const k of ks)o[k]=rval(r,d+1,pal);a.push(o)}return a}
+  if(t==13){const n=r.n(),o={};if(n<2)throw new Error('thieu');for(let i=0;i<n;i++)o[rkey(r)]=true;return o}
+  throw new Error('moi')};
+ // Hai bản lưu giống nhau từng trường (không kể thứ tự tên trường)
+ const same=(a,b)=>{if(a===b)return true;if(typeof a!=typeof b||!a||!b||typeof a!='object'||Array.isArray(a)!=Array.isArray(b))return false;
+  if(Array.isArray(a))return a.length==b.length&&a.every((x,i)=>same(x,b[i]));const ka=Object.keys(a);return ka.length==Object.keys(b).length&&ka.every(k=>Object.prototype.hasOwnProperty.call(b,k)&&same(a[k],b[k]))};
+ // Năm chữ kiểm tra: mã bị cắt cụt hay gõ sai một chữ là biết ngay
+ const sum=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),0x01000193)>>>0;h=(h^h>>>15)>>>0;let o='';for(let i=0;i<5;i++){o+=AB[h%64];h=Math.floor(h/64)}return o};
+ const mo1=p=>{if(p[0]=='1'){const r=rd(p.slice(1)),n=r.n(),pal=[];if(n>64)throw new Error('thieu');for(let i=0;i<n;i++)pal.push(rstr(r));const o=rval(r,0,pal);if(!obj(o))throw new Error('thieu');return o}
+  if(p[0]=='0'){const r=rd(p.slice(1)),n=r.n();if(n>200000)throw new Error('thieu');const b=new Uint8Array(n);for(let i=0;i<n;i++)b[i]=r.u(8);let o;try{o=JSON.parse(chu(b))}catch(e){throw new Error('thieu')}if(!obj(o))throw new Error('thieu');return o}
+  throw new Error('moi')};
+ const SIGN={star:['Ngôi Sao','Star'],heart:['Trái Tim','Heart'],moon:['Mặt Trăng','Moon'],flower:['Bông Hoa','Flower'],straw:['Dâu Tây','Strawberry'],blue:['Việt Quất','Blueberry'],ears:['Thỏ Con','Bunny'],butter2:['Bươm Bướm','Butterfly']};
+ return{TU,SIGN,same,sum,
+  // Gói gọn; nếu mở lại không ra đúng bản lưu (có giá trị lạ không gói gọn được) thì viết nguyên văn, dài hơn nhưng không sai
+  gui(o){let p='';try{const w=wr(),pal=[];gom(o,pal,0);if(pal.length>64)throw new Error('kho');w.n(pal.length);pal.forEach(s=>str(w,s));val(w,o,0,pal);p='1'+w.end();if(!same(mo1(p),o))p=''}catch(e){p=''}
+   if(!p){const w=wr(),b=utf8(JSON.stringify(o));w.n(b.length);for(const x of b)w.u(x,8);p='0'+w.end()}
+   return'TB'+p[0]+sum(p)+p.slice(1)},
+  mo(m){m=String(m||'');if(!/^TB[A-Za-z0-9_-]{6,}$/.test(m))throw new Error('thieu');const p=m[2]+m.slice(8);if(sum(p)!=m.slice(3,8))throw new Error('thieu');return mo1(p)},
+  tim(s){s=String(s||'').trim();const h=s.lastIndexOf('#'),m=(h>=0?s.slice(h+1):s).match(/TB[A-Za-z0-9_-]{6,}/);return m?m[0]:''},
+  ten(t,en){const n=String(t.ten||''),g=SIGN[t.icon];return en?`${n||(g?g[1]:'Math')} Bakery`:`Tiệm bánh ${n||(g?g[0]:'Toán học')}`},
+  // Tóm tắt một bản lưu. co: đã có gì đáng giữ chưa. luc: lần đổi gần nhất (mili giây), 0 nếu không rõ.
+  tom(o){o=obj(o)?o:{};const n=v=>Math.max(0,Math.floor(+v)||0),f=obj(o.fin)?o.fin:{},d=obj(o.done)?o.done:{},sh=Array.isArray(o.shelf)?o.shelf:[],fa=obj(o.farm)?o.farm:{},tr=obj(o.trip)?o.trip:{};
+   const man=Object.keys(d).filter(k=>/^\d-\d\d?$/.test(k)&&n(d[k])>0).length,ten=String(o.name??'').replace(/[\u0000-\u001f\u007f<>]/g,'').replace(/\s+/g,' ').trim().slice(0,16),icon=typeof o.icon=='string'&&/^[a-z0-9]{1,10}$/.test(o.icon)?o.icon:'';
+   const nuoc=['jp','cn','kr','gb','fr'].filter(k=>obj(tr[k])&&(n(tr[k].del)>0||n(tr[k].meet)>0)).length,vuon=Object.keys(fa).filter(k=>n(fa[k])>0).length;
+   const luc=Math.max(0,...[f.at,tr.at,o.nameAt,o.allAt,...sh.slice(0,12).map(c=>c&&c.id)].map(n).filter(t=>t>1e12&&t<Date.now()+864e5));
+   return{ten,icon,man,tien:n(f.money),ban:n(o.sold),banh:Math.min(12,sh.length),nuoc,vuon,luc,co:man>0||n(o.sold)>0||sh.length>0||!!ten||!!icon||f.begun===true||vuon>0||nuoc>0}}};
+})();
+if(typeof module!='undefined')module.exports=Mang;
+/*HET MANG*/</script>
+<script>
+(()=>{
+ const KEY='tiem-banh-v1',CAT='tiem-banh-cat',DOI='tiem-banh-doi',DA='tiem-banh-nhan',MA='tiem-banh-ma',GIU=8;
+ const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},json=(s,d)=>{try{const v=JSON.parse(s);return v==null?d:v}catch(e){return d}};
+ let en=get('tiem-banh-lang')=='en',man=()=>{};const U=(vi,e)=>en?e:vi;
+ const luuDuoc=(()=>{try{localStorage.setItem('tiem-banh-thu','1');localStorage.removeItem('tiem-banh-thu');return true}catch(e){return false}})();
+ // Dựng trang bằng từng phần tử, chữ nào cũng đi qua textContent: tên tiệm và mọi thứ đọc từ mã là chữ người lạ gõ được
+ const h=(tag,cls,...kids)=>{const e=document.createElement(tag);if(cls)e.className=cls;for(const k of kids.flat(Infinity))if(k!=null&&k!==false)e.append(k);return e};
+ const btn=(cls,text,fn)=>{const b=h('button','btn '+cls,text);b.type='button';if(fn)b.onclick=()=>{try{fn()}catch(e){hong()}};return b};
+ const TH=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],z=n=>String(n).padStart(2,'0');
+ // Giờ viết cho dễ đọc: "04:08 hôm nay", "21:40 hôm qua", còn xa hơn thì kèm ngày tháng
+ const luc=t=>{if(!t)return U('không rõ','unknown');const d=new Date(t),g=z(d.getHours())+':'+z(d.getMinutes()),ng=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate()).getTime(),xa=Math.round((ng(new Date())-ng(d))/864e5);
+  return xa==0?U(`${g} hôm nay`,`today at ${g}`):xa==1?U(`${g} hôm qua`,`yesterday at ${g}`):U(`${g} ngày ${z(d.getDate())}/${z(d.getMonth()+1)}/${d.getFullYear()}`,`${d.getDate()} ${TH[d.getMonth()]} ${d.getFullYear()} at ${g}`)};
+ const so=(cls,title,t,extra)=>h('section','book '+cls,h('h3','',title),h('p','shop',Mang.ten(t,en)),
+  h('dl','',h('dt','',U('Màn đã xong','Levels done')),h('dd','',String(t.man)),h('dt','',U('Tiền trong hũ','Money in the jar')),h('dd','',U(`${t.tien} nghìn đồng`,`${t.tien} thousand dong`)),
+   h('dt','',U('Lần bán bánh','Sales made')),h('dd','',String(t.ban)),h('dt','',U('Bánh trên kệ','Cakes on the shelf')),h('dd','',String(t.banh)),
+   h('dt','when',U('Chơi lần cuối: ','Last played: ')+luc(t.luc)),extra?h('dt','when',extra):null));
+ const dangCo=()=>{const raw=get(KEY),o=raw?json(raw,null):null;return{raw,o,t:Mang.tom(o)}};
+ const kho=()=>{const a=json(get(CAT),[]);return(Array.isArray(a)?a:[]).filter(c=>c&&typeof c.d=='string'&&c.d.length<400000&&json(c.d,null)).slice(0,GIU+1)};
+ const daNhan=()=>{const a=json(get(DA),[]);return(Array.isArray(a)?a:[]).filter(x=>x&&typeof x.c=='string').slice(0,12)};
+ const dau=m=>m.slice(3,8)+m.length;
+ const cat=(list,c)=>{if(c.raw&&c.t.co&&!list.some(x=>x.d===c.raw))list.unshift({at:Date.now(),d:c.raw});return list};
+ // Dấu đổi tiến độ: game đang mở ở thẻ khác thấy dấu này đổi thì không ghi đè nữa mà nạp lại trang. Ghi dấu cả trước lẫn sau khi thay,
+ // để thẻ kia không kịp ghi bản cũ đè lên giữa chừng.
+ const doi=()=>localStorage.setItem(DOI,Date.now()+'.'+Math.random().toString(36).slice(2,8));
+ // Nhận tiến độ mang sang. Thứ tự ghi: cất tiến độ đang có trước, rồi mới thay; hỏng ở bước nào cũng không mất bên nào.
+ const nhan=(m,o)=>{const c=dangCo(),moi=JSON.stringify(o),truoc=kho();let giu=false;
+  if(c.raw!==moi){const list=cat(truoc.slice(),c).slice(0,GIU);giu=list.some(x=>x.d===c.raw);localStorage.setItem(CAT,JSON.stringify(list));doi();
+   try{localStorage.setItem(KEY,moi)}catch(e){try{localStorage.setItem(CAT,JSON.stringify(truoc.slice(0,GIU)))}catch(e2){}throw e}
+   try{doi()}catch(e){}}
+  try{const a=daNhan().filter(x=>x.c!==dau(m));a.unshift({c:dau(m),at:Date.now()});localStorage.setItem(DA,JSON.stringify(a.slice(0,12)))}catch(e){}
+  return giu};
+ // Lấy lại một tiến độ đã cất: ghi danh sách có cả hai bên, thay tiến độ, rồi mới bỏ bên vừa lấy ra khỏi danh sách.
+ const layLai=d=>{const c=dangCo();if(c.raw===d)return;localStorage.setItem(CAT,JSON.stringify(cat(kho(),c)));doi();localStorage.setItem(KEY,d);
+  try{doi();localStorage.setItem(CAT,JSON.stringify(kho().filter(x=>x.d!==d).slice(0,GIU)))}catch(e){}};
+ // Mã chỉ nằm sau dấu # lúc mở trang: lấy xong thì bỏ khỏi ô địa chỉ, giữ tạm trong thẻ này để tải lại trang không mất
+ const giuMa=m=>{try{sessionStorage.setItem(MA,m)}catch(e){}},boMa=()=>{try{sessionStorage.removeItem(MA)}catch(e){}},maGiu=()=>{try{return Mang.tim(sessionStorage.getItem(MA)||'')}catch(e){return''}};
+ const sachDiaChi=()=>{try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}};
+ const app=document.getElementById('app');
+ const dau1=t=>{const b=h('button','lg',en?'Tiếng Việt':'English');b.type='button';b.lang=en?'vi':'en';b.onclick=()=>{en=!en;man()};
+  return[h('div','top',h('p','game',U('Tiệm bánh Toán học, trang cho ba mẹ','Math Bakery, a page for parents')),b),h('h1','',t)]};
+ const choi=cls=>{const a=h('a','btn '+(cls||'pk'),U('Vào chơi','Play'));a.href='./';return a};
+ const trinhDuyet=()=>h('p','hint',U('Tiến độ nằm trong trình duyệt đang mở trang này. Bé chơi ở trình duyệt nào thì ba mẹ mở đường dẫn ở trình duyệt đó.','Progress lives in the browser that is showing this page. Open the link in the browser your child plays in.'));
+ const ve=(...k)=>{document.documentElement.lang=en?'en':'vi';document.title=U('Tiệm bánh Toán học: mang tiến độ sang máy này','Math Bakery: bring progress to this device');
+  app.replaceChildren(...k.flat(Infinity).filter(x=>x!=null&&x!==false));scrollTo(0,0);const t=app.querySelector('h1');t.tabIndex=-1;try{t.focus({preventScroll:true})}catch(e){}};
+ const hong=()=>{man=hong;ve(dau1(U('Chưa lưu được','Could not save')),h('p','note bad',U('Trình duyệt không cho trang lưu lại (bộ nhớ của trang đã đầy hoặc đang ở chế độ ẩn danh). Tiến độ đang có ở máy này vẫn còn nguyên.','The browser did not let this page save (its storage is full or it is in private mode). The progress already on this device is untouched.')),h('div','acts',choi()))};
+ // Hai lần chạm mới đổi: lần đầu nút đổi chữ và đổi màu; chạm chỗ khác, rời nút hoặc để quá tám giây thì nút trở lại như cũ
+ let cho=null;addEventListener('pointerdown',e=>{if(cho&&!cho.b.contains(e.target))cho.thoi()},true);
+ const haiLan=(b,text2,fn)=>{const text1=b.textContent;let sure=false,t=0;const thoi=()=>{sure=false;clearTimeout(t);b.textContent=text1;b.classList.remove('sure');if(cho&&cho.b===b)cho=null};
+  b.onclick=()=>{if(!sure){if(cho)cho.thoi();sure=true;b.textContent=text2;b.classList.add('sure');cho={b,thoi};t=setTimeout(thoi,8000);return}clearTimeout(t);cho=null;try{fn()}catch(e){hong()}};b.onblur=thoi;return b};
+ const daCat=()=>{const cur=get(KEY),list=kho().filter(c=>c.d!==cur).slice(0,GIU);if(!list.length)return null;
+  return h('section','kept',h('h2','',U('Tiến độ đã cất ở máy này','Progress kept aside on this device')),h('p','',U('Mỗi lần ba mẹ đổi sang một tiến độ khác, tiến độ cũ được cất ở đây. Lấy lại thì tiến độ đang có sẽ vào chỗ này thay nó.','Each time you switch to another progress, the old one is kept here. Taking one back puts the current progress here in its place.')),
+   list.map(c=>[so('kept',U('Đã cất','Kept aside'),Mang.tom(json(c.d,null)),U('Cất lúc ','Kept: ')+luc(c.at)),
+    h('div','acts',haiLan(btn('wt sm',U('Lấy lại tiến độ này','Take this one back')),U('Chạm lần nữa để lấy lại','Tap again to take it back'),()=>{layLai(c.d);xong('lay',true)}))]))};
+ // Màn báo xong. kieu: 'nhan' vừa nhận tiến độ mang sang, 'giu' giữ tiến độ đang có, 'lay' vừa lấy lại một tiến độ đã cất
+ const xong=(kieu,giu)=>{man=()=>xong(kieu,giu);
+  ve(dau1(kieu=='nhan'?U('Xong rồi!','All done!'):kieu=='lay'?U('Đã lấy lại','Taken back'):U('Máy này giữ tiến độ đang có','This device keeps what it has')),
+   h('p','lead',kieu=='nhan'?U('Tiến độ mang sang đã ở máy này. Bé vào chơi tiếp được rồi.','The progress is now on this device. Your child can carry on playing.'):kieu=='lay'?U('Máy này đã quay về tiến độ ba mẹ vừa chọn.','This device is back on the progress you picked.'):U('Không có gì thay đổi. Nếu đổi ý, ba mẹ mở lại đường dẫn.','Nothing has changed. If you change your mind, open the link again.')),
+   h('div','pair',so('here',U('Đang có ở máy này','On this device now'),dangCo().t)),
+   giu&&kieu=='nhan'?h('p','note',U('Tiến độ trước đó của máy này không mất: nó được cất ở cuối trang, cần thì ba mẹ lấy lại.','The progress this device had before is not lost: it is kept at the bottom of this page and you can take it back.')):null,
+   h('div','acts',choi()),daCat(),trinhDuyet())};
+ const LOI={thieu:['Đường dẫn bị thiếu hoặc sai một đoạn. Ba mẹ chép lại cả đường dẫn rồi thử lần nữa.','Part of the link is missing or wrong. Copy the whole link again and retry.'],
+  moi:['Đường dẫn này do bản game mới hơn viết ra. Ba mẹ tải lại trang này rồi thử lần nữa.','This link was made by a newer version of the game. Reload this page and try again.'],
+  trong:['Chưa thấy đường dẫn nào trong ô. Ba mẹ dán cả đường dẫn đã chép vào nhé.','No link was found in the box. Please paste the whole copied link.']};
+ // Chưa có mã (hoặc mã hỏng): ô để dán đường dẫn, và danh sách tiến độ đã cất
+ const dan=loi=>{man=()=>dan(loi);const ta=h('textarea','');ta.setAttribute('aria-label',U('Đường dẫn đã chép','The copied link'));ta.placeholder=U('Dán đường dẫn đã chép vào đây','Paste the copied link here');ta.autocapitalize='off';ta.spellcheck=false;
+  ve(dau1(U('Mang tiến độ sang máy này','Bring progress to this device')),LOI[loi]?h('p','note bad',U(...LOI[loi])):null,
+   h('p','lead',U('Trang này đưa tiến độ Tiệm bánh của bé từ nơi khác sang trình duyệt này.','This page brings your child’s Math Bakery progress from somewhere else into this browser.')),
+   h('ol','',h('li','',U('Ở nơi bé đang chơi, nhấn giữ nút Ba mẹ để mở Góc ba mẹ.','Where your child has been playing, press and hold the Parents button.')),h('li','',U('Bấm Chép đường dẫn.','Press Copy link.')),h('li','',U('Dán vào ô dưới đây rồi bấm Xem tiến độ mang sang.','Paste it into the box below and press Show the progress.'))),
+   ta,h('div','acts',btn('',U('Xem tiến độ mang sang','Show the progress'),()=>{const m=Mang.tim(ta.value);if(!m)return dan('trong');giuMa(m);xem(m,true)}),choi('wt')),daCat(),trinhDuyet())};
+ // Xem một mã: mở ra, rồi hỏi ba mẹ
+ const xem=(m,lai)=>{let o;try{o=Mang.mo(m);if(JSON.stringify(o).length>300000)throw new Error('thieu')}catch(e){boMa();return dan(e&&e.message=='moi'?'moi':'thieu')}
+  man=()=>xem(m,lai);const t=Mang.tom(o),c=dangCo(),da=daNhan().find(x=>x.c===dau(m)),thoi=()=>{boMa();dan('')};
+  if(!t.co)return ve(dau1(U('Tiến độ mang sang còn trống','The progress brought over is empty')),h('p','lead',U('Đường dẫn này mang một tiệm chưa chơi gì, nên không có gì để nhận. Máy này vẫn giữ tiến độ đang có.','This link carries a bakery with nothing played yet, so there is nothing to receive. This device keeps what it has.')),h('div','acts',choi()),daCat());
+  const nhanNgay=()=>{const giu=nhan(m,o);boMa();xong('nhan',giu)};
+  if(c.raw===JSON.stringify(o))return ve(dau1(U('Máy này đang có đúng tiến độ này','This device already has exactly this progress')),h('p','lead',U('Không cần nhận nữa. Bé cứ vào chơi tiếp.','There is nothing to receive. Your child can just keep playing.')),h('div','pair',so('here',U('Đang có ở máy này','On this device now'),c.t)),h('div','acts',choi()),daCat(),trinhDuyet());
+  if(!c.t.co)return ve(dau1(U('Mang tiến độ sang máy này','Bring progress to this device')),h('p','lead',U('Máy này chưa có tiến độ nào. Ba mẹ xem có đúng tiệm của bé không rồi bấm nhận.','This device has no progress yet. Check that this is your child’s bakery, then receive it.')),
+   h('div','pair',so('come',U('Mang sang','Brought over'),t)),h('div','acts',btn('pk',U('Nhận tiến độ này','Receive this progress'),nhanNgay),btn('wt',U('Không nhận','Do not receive'),thoi)),daCat(),trinhDuyet());
+  if(da&&!lai)return ve(dau1(U('Tiến độ này đã nhận rồi','This progress was already received')),h('p','lead',U(`Máy này đã nhận tiến độ trong đường dẫn này lúc ${luc(da.at)}. Bé cứ vào chơi tiếp.`,`This device received the progress in this link ${luc(da.at)}. Your child can just keep playing.`)),
+   h('div','pair',so('here',U('Đang có ở máy này','On this device now'),c.t)),h('div','acts',choi(),btn('wt',U('Xem lại tiến độ trong đường dẫn','Look at the link’s progress again'),()=>xem(m,true))),daCat(),trinhDuyet());
+  ve(dau1(U('Máy này đã có tiến độ rồi','This device already has progress')),h('p','lead',U('Ba mẹ chọn bé sẽ chơi tiếp tiến độ nào ở máy này. Bên không được chọn cũng không mất.','Choose which progress your child continues with on this device. The other one is not lost.')),
+   h('div','pair two',h('div','col',so('here',U('Đang có ở máy này','On this device now'),c.t),btn('bl',U('Giữ tiến độ đang có','Keep what is here'),()=>{boMa();xong('giu',false)})),
+    h('div','col',so('come',U('Mang sang','Brought over'),t),haiLan(btn('pk',U('Dùng tiến độ mang sang','Use the one brought over')),U('Chạm lần nữa để đổi sang tiến độ này','Tap again to switch to this one'),nhanNgay))),
+   h('p','hint',U('Nếu dùng tiến độ mang sang, tiến độ đang có được cất ở trang này và lấy lại được. Nếu giữ tiến độ đang có, tiến độ mang sang vẫn nằm trong đường dẫn.','If you use the one brought over, what is here now is kept on this page and can be taken back. If you keep what is here, the other one stays in the link.')),daCat(),trinhDuyet())};
+ const khong=()=>{man=khong;ve(dau1(U('Trình duyệt này chưa lưu được','This browser cannot save')),h('p','note bad',U('Trình duyệt không cho trang lưu lại gì, có thể vì đang ở chế độ ẩn danh. Ba mẹ mở đường dẫn bằng cửa sổ thường của trình duyệt bé hay chơi.','The browser will not let this page save anything, perhaps because it is in private mode. Open the link in a normal window of the browser your child plays in.')))};
+ // Lúc mở trang, và cả khi ba mẹ dán một đường dẫn khác vào chính thẻ này (chỉ phần sau dấu # đổi, trang không nạp lại)
+ const batDau=dauTien=>{const coDau=location.hash.length>1,m=Mang.tim(location.hash);if(coDau)sachDiaChi();else if(!dauTien)return;
+  if(!luuDuoc)return khong();
+  if(m){giuMa(m);return xem(m,false)}
+  if(coDau){boMa();return dan('thieu')}
+  const g=maGiu();g?xem(g,false):dan('')};
+ addEventListener('hashchange',()=>batDau(false));batDau(true);
+})();
+</script>
+</body>
+</html>

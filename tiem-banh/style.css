@@ -195,6 +195,10 @@ h1,h2{font-family:var(--title);font-weight:700;font-variation-settings:"SOFT" 10
 .pc{padding:10px 0;border-top:2px solid #4a35261f}.pc h3{font-size:19px;font-weight:800;display:flex;justify-content:space-between;gap:10px}.pc p{font-size:16px}
 .acts{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}.acts button{min-height:48px;padding:6px 18px;border-radius:24px;background:#ffe5a2}
 .note{background:#ffe5a2;border-radius:18px;padding:10px 14px;margin:10px 0}
+/* Góc ba mẹ: mang tiến độ đi nơi khác. Đường dẫn trông như nút; ô chữ chỉ hiện khi máy không tự chép được */
+.acts a.lk{min-height:48px;padding:6px 18px;border-radius:24px;background:#ffe5a2;font-weight:700;color:inherit;text-decoration:none;display:inline-flex;align-items:center;text-align:center}.acts a.lk:focus-visible{outline:4px solid #0067c1;outline-offset:2px}
+.mang .acts{margin:10px 0 8px}.mang .acts .go{background:var(--yel);box-shadow:0 4px 0 var(--yel2)}.mang p+p{margin-top:6px}
+#mta{display:block;width:100%;margin-top:8px;font:inherit;font-size:14px;line-height:1.3;color:inherit;background:#fff;border:2px solid var(--line);border-radius:12px;padding:8px 10px;resize:none;word-break:break-all;user-select:text;-webkit-user-select:text}
 @media(max-height:560px){.foot{min-height:70px;padding:8px}.talk .face{width:52px}.big{min-height:50px}.bowl{min-height:140px}.say{min-height:52px}}
 @media(max-width:560px){.work{gap:12px}.src{min-width:98px;min-height:96px}.src :is(svg,.i3){width:58px;height:58px}.pal{width:104px}.pal .hd{width:60px}.pal .tok,.pal .tok :is(svg,.i3){width:36px;height:36px}.tray{width:138px;min-height:104px}.num{font-size:50px}.big{padding:8px 20px;font-size:21px}.opt{min-width:84px;min-height:84px}.eq{padding:10px 14px 6px}.foot{gap:10px}
  .zt{min-height:46px;padding:4px 13px 4px 5px}.zt i{width:34px;height:34px}.zt b{font-size:19px}.sp{min-width:92px;padding:4px 8px 3px}.sp b{font-size:15px}.pips :is(svg,.i3){width:17px}.pips{height:17px}.dock .big{font-size:18px;padding:6px 14px 6px 8px;min-height:52px}.dock .big i{width:38px;height:38px}.parents{padding:0 12px}}

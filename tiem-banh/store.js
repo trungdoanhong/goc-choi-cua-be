@@ -32,8 +32,14 @@ const Store={doc:null,busy:false,again:false,
  clean(c){if(!c||!CAKES[c.t])return null;const n=(v,m)=>Math.min(m-1,Math.max(0,v|0));return{id:+c.id||0,t:c.t,f:n(c.f,BASE.length),c:n(c.c,CREAM.length),face:n(c.face,6),hat:Object.hasOwn(ITEM,c.hat)?c.hat:'',tops:(c.tops||[]).filter(t=>Object.hasOwn(ITEM,t.k||t[0])).slice(0,30).map(t=>t.k?[t.k,+t.x||0,+t.y||0]:[t[0],+t[1]||0,+t[2]||0])}},
  // db không nhận mảng lồng mảng, nên topping lưu thành {k,x,y}
  plain(){return JSON.parse(JSON.stringify({...S,shelf:S.shelf.map(c=>({...c,tops:c.tops.map(([k,x,y])=>({k,x,y}))}))}))},
- save(){try{localStorage.setItem(KEY,JSON.stringify(Store.plain()))}catch{}Store.push()},
+ // Bản web: trang nhan.html có thể thay bản lưu trong lúc game còn mở ở thẻ này, và ghi dấu vào DOI. Thấy dấu đổi thì không ghi đè lên bản lưu mới nữa, nạp lại trang để đọc nó.
+ moved(){try{return localStorage.getItem(DOI)!==DOI0}catch{return false}},
+ reload(){if(Store.gone)return;Store.gone=true;try{location.reload()}catch{}},
+ save(){if(Store.gone||Store.moved())return Store.reload();try{localStorage.setItem(KEY,JSON.stringify(Store.plain()))}catch{}Store.push()},
  async push(){if(!Store.doc)return;if(Store.busy){Store.again=true;return}Store.busy=true;try{await Store.doc.set(Store.plain())}catch{}Store.busy=false;if(Store.again){Store.again=false;Store.push()}},
  async sync(redraw){try{const[db,user]=await Promise.all([window.claude?.use?.('db'),window.claude?.use?.('user')]);if(!db||!user)return;const id=await user.id();if(!id)return;const doc=db.doc('data/users/'+id+'/progress');const s=await doc.get();if(s.exists)Store.merge(s.data());else if(s.metadata?.fromCache)return;Store.doc=doc;Store.save();redraw()}catch{}}
 };
+// Dấu đổi tiến độ phải đọc trước bản lưu: nếu trang nhận thay bản lưu đúng lúc này thì dấu sẽ đổi sau đó và trang nạp lại
+const DOI='tiem-banh-doi';let DOI0=null;try{DOI0=localStorage.getItem(DOI)}catch{}
 try{Store.merge(JSON.parse(localStorage.getItem(KEY)||'null'))}catch{}
+try{addEventListener('storage',e=>{if(e.key===DOI&&Store.moved())Store.reload()})}catch{}
