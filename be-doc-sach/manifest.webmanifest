@@ -1,0 +1,35 @@
+{
+ "id": "/be-doc-sach/",
+ "name": "Bé đọc sách",
+ "short_name": "Bé đọc sách",
+ "description": "Tủ truyện tranh song ngữ Việt – Anh, có giọng đọc, cho bé khoảng 5 tuổi.",
+ "lang": "vi",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#ffcb45",
+ "theme_color": "#ffcb45",
+ "categories": [
+  "books",
+  "education",
+  "kids"
+ ],
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "mask-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

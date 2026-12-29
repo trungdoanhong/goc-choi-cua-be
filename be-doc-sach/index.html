@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><!--GOC-NHAN--><script>/* Nhận tiến độ chơi từ địa chỉ cũ (trungdoanhong.github.io) khi trang cũ chuyển bé sang đây. Chỉ nhận khi đúng là trang cũ gửi, và không ghi đè những gì đã có ở đây. */
+(() => { const m = /^#chuyen=([^&]*)/.exec(location.hash); if (!m) return; let d = {};
+  try { if (document.referrer.startsWith('https://trungdoanhong.github.io/')) { d = JSON.parse(decodeURIComponent(m[1])); for (const [k, v] of Object.entries(d.s || {})) if (/^(the-gioi-loai-(kien|ong)|tu-do-lap-lanh|bedocsach)/.test(k) && typeof v === 'string' && localStorage.getItem(k) === null) localStorage.setItem(k, v); if (d.n) sessionStorage.setItem('nguon-cu', d.n); } } catch { /* máy chặn lưu */ }
+  history.replaceState(null, '', location.pathname + location.search + (typeof d.h === 'string' && /^#[\w-]+$/.test(d.h) ? d.h : '')); })();</script><!--/GOC-NHAN-->
+<title>Bé đọc sách</title>
+<meta name="description" content="Tủ truyện tranh song ngữ Việt – Anh cho bé khoảng 5 tuổi. Bốn mươi cuốn sách minh hoạ gồm truyện kể và khoa học vui, có giọng đọc ấm áp, chữ sáng lên theo lời đọc, chế độ tự đọc, tự lật trang và câu hỏi gợi mở cuối mỗi cuốn. Bilingual Vietnamese English picture book reader, read-aloud bedtime story app for kids.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bé đọc sách">
+<meta name="theme-color" content="#ffcb45" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#17213f" media="(prefers-color-scheme:dark)">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+@font-face {
+  font-family: 'Andika';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(fonts/0-vietnamese.woff2) format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+@font-face {
+  font-family: 'Andika';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(fonts/1-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Andika';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(fonts/2-vietnamese.woff2) format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+@font-face {
+  font-family: 'Andika';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(fonts/3-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Baloo 2';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(fonts/4-vietnamese.woff2) format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+@font-face {
+  font-family: 'Baloo 2';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(fonts/5-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Baloo 2';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(fonts/4-vietnamese.woff2) format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+@font-face {
+  font-family: 'Baloo 2';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(fonts/5-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Baloo 2';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url(fonts/4-vietnamese.woff2) format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+@font-face {
+  font-family: 'Baloo 2';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url(fonts/5-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+</style>
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffcb45,#17213f);--ink:light-dark(#2a1c10,#fff3d6);--soft:light-dark(#6b4710,#c9cbe6);
+  --card:light-dark(#fffaf0,#24305a);--hot:light-dark(#d5341d,#ff7a5c);--hotink:light-dark(#fff,#241009);
+  --shelf:light-dark(#e9a91d,#0f1730);--mark:light-dark(#ffe07a,#7a4a00)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Andika,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3,button,.t{font-family:"Baloo 2",Andika,sans-serif}
+h1,h2,h3,p{margin:0}
+[hidden]{display:none!important}
+button{border:0;cursor:pointer;color:inherit;background:none;font-size:17px;font-weight:700;min-height:48px;touch-action:manipulation}
+:focus-visible{outline:4px solid var(--hot);outline-offset:3px}
+.big{background:var(--hot);color:var(--hotink);border-radius:999px;padding:10px 26px;font-size:20px;display:inline-flex;align-items:center;gap:10px}
+svg{width:1.3em;height:1.3em;fill:currentColor;flex:none}
+
+/* tủ sách */
+#home{padding-bottom:max(40px,env(safe-area-inset-bottom))}
+.hero{display:grid;grid-template-columns:1.25fr 1fr;align-items:center}
+.hero img{width:100%;height:min(56vh,560px);object-fit:cover;object-position:50% 12%;display:block;border-radius:0 0 56px 0}
+.hero div{padding:calc(24px + env(safe-area-inset-top)) clamp(18px,4vw,56px) 24px}
+.hero h1{font-size:clamp(32px,4.6vw,52px);line-height:1.08;font-weight:800;text-wrap:balance}
+.hero p{margin:12px 0 20px;font-size:18px}
+.row{max-width:1240px;margin:0 auto;padding:30px clamp(16px,3vw,32px) 0}
+.row h2{font-size:28px;line-height:1.15;margin-bottom:14px}
+.books{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:26px 20px}
+.book{text-align:start;padding:0;display:flex;flex-direction:column;border-radius:8px 20px 20px 8px;background:var(--card);overflow:hidden;box-shadow:0 7px 0 var(--shelf);transition:transform .15s}
+.book:hover{transform:translateY(-4px)}
+.book:active{transform:translateY(3px)}
+.cov{background-size:cover;display:block;aspect-ratio:4/3;overflow:hidden}
+.cov img:not([src]){visibility:hidden}
+.cov img{width:100%;aspect-ratio:4/15;display:block;transform:translateY(calc(var(--k)*-20%))}
+.book>span{display:block;padding:10px 14px 14px;line-height:1.25;flex:1}
+.book b{display:block;font-size:19px;font-weight:700}
+.book span i{display:block;font:15px/1.35 Andika,sans-serif;color:var(--soft);margin-top:3px}
+.book em{display:flex;gap:6px;align-items:center;font:14px Andika,sans-serif;margin-top:8px}
+.book em u{text-decoration:none;font-weight:700;background:var(--mark);border-radius:6px;padding:1px 8px}
+.book em svg{color:var(--hot)}
+.note{max-width:1240px;margin:36px auto 0;padding:0 clamp(16px,3vw,32px);font-size:15px;color:var(--soft)}
+
+/* tải app */
+#get{max-width:1240px;margin:30px auto 0;padding:0 clamp(16px,3vw,32px)}
+#get>div{background:var(--card);border-radius:20px;padding:20px 22px;display:grid;gap:14px;justify-items:start}
+#get h2{font-size:24px;line-height:1.2}
+#get ol{margin:0;padding-inline-start:1.3em}
+#get .big{font-size:18px}
+#get progress{width:min(420px,100%);height:14px;accent-color:var(--hot)}
+#savetxt{color:var(--soft)}
+
+/* đọc sách */
+#read{position:fixed;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:var(--card)}
+.bar{display:flex;align-items:center;gap:8px;padding:calc(6px + env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) 6px max(10px,env(safe-area-inset-left));background:var(--bg)}
+.bar h2{flex:1;font-size:18px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ic{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;flex:none}
+.ic svg{width:28px;height:28px}
+.seg{display:flex;background:var(--card);border-radius:999px;padding:3px;flex:none}
+.seg button{min-height:44px;padding:0 14px;border-radius:999px;font-size:16px}
+.seg [aria-pressed=true],.tog[aria-pressed=true]{background:var(--hot);color:var(--hotink)}
+#pages{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior:contain}
+#pages::-webkit-scrollbar{display:none}
+.pg{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);height:100%}
+.pg>img{width:100%;height:100%;object-fit:cover;display:block;background:var(--shelf)}
+.tx{overflow-y:auto;padding:24px clamp(18px,3vw,44px);display:flex;flex-direction:column;gap:20px}
+.tx::before,.tx::after{content:"";margin:auto}
+.tx p{font-size:clamp(21px,2.1vw,29px);line-height:1.6}
+.tx p[lang=en]{font-size:clamp(18px,1.75vw,24px);color:var(--soft)}
+.m-en .tx p[lang=en]{font-size:clamp(21px,2.1vw,29px);color:var(--ink)}
+.m-vi .tx [lang=en],.m-en .tx [lang=vi]{display:none}
+.tx h1{font-size:clamp(32px,4vw,52px);line-height:1.1;text-wrap:balance}
+.tx h1[lang=en]{font-size:clamp(24px,2.6vw,34px);color:var(--soft);font-weight:600}
+.m-en .tx h1[lang=en]{font-size:clamp(32px,4vw,52px);color:var(--ink)}
+.w{border-radius:7px;cursor:pointer;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.w.on{background:var(--mark);color:var(--ink);box-shadow:0 0 0 3px var(--mark)}
+.ask{display:flex;align-items:center;gap:10px;font:700 19px/1.2 "Baloo 2",Andika,sans-serif}
+.ask svg{width:44px;height:44px;color:var(--hot)}
+.ask small{display:block;font:15px/1.4 Andika,sans-serif;color:var(--soft);margin-top:2px}
+.m-both .ask [lang=en]{display:none}
+.end .big{background:var(--hot)}
+.end{display:flex;flex-wrap:wrap;gap:10px}
+.end button{border-radius:999px;padding:8px 20px;background:var(--bg)}
+.ctl{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;padding:8px max(12px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:var(--bg)}
+.mid{display:flex;align-items:center;gap:12px}
+#play{flex:none;width:74px;height:74px;border-radius:50%;background:var(--hot);color:var(--hotink);display:grid;place-items:center}
+#play svg{width:38px;height:38px}
+#play[aria-busy=true]{opacity:.55}
+.mid .ic{background:var(--card)}
+.opt{display:flex;gap:8px}
+.tog{border-radius:999px;background:var(--card);padding:0 16px;font-size:16px}
+#num{text-align:end;font-size:16px;font-weight:700}
+#msg{position:absolute;inset:auto 0 110px;margin:auto;width:fit-content;max-width:90%;background:var(--ink);color:var(--card);padding:10px 20px;border-radius:18px}
+@media(max-width:760px),(orientation:portrait){
+  .hero{grid-template-columns:1fr}.hero img{height:44vh;border-radius:0 0 48px 0}.hero div{padding-top:22px}
+  .pg{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}
+  .pg>img{height:auto;aspect-ratio:4/3;max-height:50vh}
+  .tx{padding:18px 20px}
+  .pg.q .tx{gap:14px;padding-block:12px}
+}
+@media(max-width:560px){
+  .books{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 14px}.book b{font-size:17px}.book>span{padding:8px 10px 12px}
+  .bar h2{display:none}.bar{justify-content:space-between}
+  .ctl{gap:4px;grid-template-columns:auto 1fr auto;padding-inline:8px}.mid{gap:6px;justify-content:center}.ask svg{width:36px;height:36px}.pg.q .tx p{font-size:19px;line-height:1.45}.pg.q .tx p[lang=en]{font-size:16px}.m-en .pg.q .tx p[lang=en]{font-size:19px}.pg.q>img{max-height:31vh}.opt{flex-direction:column;gap:4px}.tog{padding:0 12px;font-size:14px;min-height:44px;white-space:nowrap}
+  .mid .ic{width:48px;height:48px}#play{width:66px;height:66px}#num{font-size:14px;white-space:nowrap}
+  .tx p{font-size:20px;line-height:1.55}.tx p[lang=en]{font-size:17px}
+}
+@media(max-width:360px){.tog{padding:0 9px;font-size:13px}#num{font-size:13px}.mid .ic{width:44px}}
+@media(orientation:landscape) and (max-height:480px){
+  .hero{grid-template-columns:1.25fr 1fr}.hero img{height:80vh}
+  .pg{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);grid-template-rows:none}.pg>img{height:100%;max-height:none;aspect-ratio:auto}
+  .pg.q>img{max-height:none}.pg.q .tx{padding-block:4px;gap:8px}.ask svg{width:32px;height:32px}
+  .tx{padding:10px 18px;gap:10px}.tx p{font-size:18px;line-height:1.45}.tx p[lang=en]{font-size:16px}
+  #play{width:54px;height:54px}.ctl,.bar{padding-block:2px}.opt{flex-direction:row}
+}
+@media(prefers-reduced-motion:reduce){.book{transition:none}}
+</style>
+</head>
+<body>
+<div id="home">
+  <header class="hero">
+    <img id="heroimg" alt="" fetchpriority="high">
+    <div><h1>Hôm nay mình đọc gì nào?</h1><p id="herotxt"></p><button class="big" id="herobtn"></button></div>
+  </header>
+  <section class="row"><h2>Truyện kể</h2><div class="books" id="story"></div></section>
+  <section class="row"><h2>Khoa học vui</h2><div class="books" id="science"></div></section>
+  <section id="get"><div>
+    <h2>Dành cho bố mẹ</h2>
+    <button class="big" id="install" hidden>Tải app về máy</button>
+    <div id="how" role="status" hidden></div>
+    <button class="big" id="save" hidden>Tải sách để đọc không cần mạng</button>
+    <progress id="bar" max="1" value="0" aria-label="Đã tải" hidden></progress>
+    <p id="savetxt" role="status"></p>
+  </div></section>
+  <p class="note">Truyện viết riêng cho bé. Tranh, ảnh và giọng đọc được tạo bằng AI. Chạm vào một câu trong sách để nghe lại từ câu đó. <a href="https://project.imiu.info/quyen-rieng-tu.html" target="_blank" rel="noopener">Quyền riêng tư và nội dung AI</a></p>
+</div>
+
+<div id="read" hidden>
+  <div class="bar">
+    <button class="ic" id="back" aria-label="Về tủ sách"><svg viewBox="0 0 24 24"><path d="M12 3 2 12h3v8h5v-6h4v6h5v-8h3z"/></svg></button>
+    <h2 id="name"></h2>
+    <div class="seg" id="mode" role="group" aria-label="Ngôn ngữ">
+      <button data-m="vi">Tiếng Việt</button><button data-m="en">English</button><button data-m="both">Cả hai</button>
+    </div>
+  </div>
+  <div id="pages" tabindex="-1"></div>
+  <div class="ctl">
+    <div class="opt"><button class="tog" id="auto">Tự lật trang</button><button class="tog" id="slow">Đọc chậm</button></div>
+    <div class="mid">
+      <button class="ic" id="prev" aria-label="Trang trước"><svg viewBox="0 0 24 24"><path d="M16 4 7 12l9 8z"/></svg></button>
+      <button id="play"></button>
+      <button class="ic" id="next" aria-label="Trang sau"><svg viewBox="0 0 24 24"><path d="m8 4 9 8-9 8z"/></svg></button>
+    </div>
+    <div id="num"></div>
+  </div>
+  <div id="msg" role="status" hidden></div>
+</div>
+<audio id="au" preload="auto"></audio>
+
+<script>
+{
+const BOOKS=/*BOOKS*/[{"id": "anh", "vi": "Mướp Ú làm anh", "en": "Pudge the Big Brother", "kind": "story", "n": 17, "c": "UklGRq4AAABXRUJQVlA4IKIAAACQBQCdASoYABIAPxF8slQsJ6QjKAqpgCIJZgCxHspulCVHTXZyM6Nw3LaYKyXIpo8TFVO3uAD+rqUU/QRV/xnxegKo6DqJKbtJUpNZ0gYgMqLuR/mNerLZ/QkVMycGdzDc+W+gfY9S11lFcS5/L2TSvSaJMLu0ryxYwjJ0Pv7vNWOSAX0f7WUIqJvY2dp46JwghijxVbVw+tuXKLfqLGXLQAA="}, {"id": "vach", "vi": "Cáo Cam và Nhím Tròn: Cái vạch phấn", "en": "Rusty and Roly: The Chalk Line", "kind": "story", "n": 17, "c": "UklGRq4AAABXRUJQVlA4IKIAAABwBACdASoYABIAPxF8s1QsJ6QjKAqpgCIJaACdMwBArljm9GetwpHykH9MTAD6R+R0h+G4mjpLiCPzc34LWp6Mo2WV30wRUkt1b7I00VG8d/GCaQZ8ChlZ+fW2sLFhe18iVzbbR3L5Qpz/nQBjx9hsaMe2Pdkhwn/tkVCATntZo50tx2B8ymeZAT7xKxIde75YRPPCjzA9Gm7nMg3Be7OAAAA="}, {"id": "chua", "vi": "Hiệp sĩ Bọ Dừa và công chúa không cần cứu", "en": "Sir Button and the Princess Who Didn't Need Saving", "kind": "story", "n": 17, "c": "UklGRtIAAABXRUJQVlA4IMYAAABwBQCdASoYABIAPxF6t1MsJ6WiqAqpgCIJbAC0+f/i2Xh/Lx+LvpwK81H2FQL/1usTCnnwAP3stCKT9LxqmC6AMK4lmfnXjsdme0bAi3YDNXd0ZjJ69Q5Vb8mmClVdVkojNncE4OU5z/GY6OR/JdOdH38cpz5MVppbPmLCXRdjUikx27Ne2wH6+TeEHISN27OhvgRMmDUNVkCht7ZUePCBDxaGkEsf9Ta0GCpjvhAO/oDMqEGZYs+enrQeGFLPc6IMLkOSAAA="}, {"id": "coc", "vi": "Ai làm vỡ cái cốc?", "en": "Who Broke the Cup?", "kind": "story", "n": 8, "c": "UklGRoYAAABXRUJQVlA4IHoAAADQBACdASoYABIAPxF0sVKsJqQisBgIAYAiCWwAnTMhgMEPwd1H0zxh8ayLD5wwSADv4eCXjDlGbUQXCq1lvjiGM62WUl7ihfvdNUKHHWrwWWGjxv/aVLxD49SqEyF/4mkye/u+o+ANomAYIDXsML61+bJ9QIYd0oAAAA=="}, {"id": "ma", "vi": "Bạn Ma dưới gầm giường", "en": "The Ghost Under the Bed", "kind": "story", "n": 8, "c": "UklGRp4AAABXRUJQVlA4IJIAAACwBACdASoYABIAPxF6tVOsJ6UiqAqpgCIJYgC1Gy/Bikag1n8lyEVWyaZX/OOgAP5lmSKjfCe8m+7UvkvswBPWR9UaNi1I8r9s9WVGYI45bEcMJvOQLtvV1bk2SsXSqrkSvXqw1CGjNzSugp4AD+HHci0GyhfL381+mRqwdV7XPtZ3iLMwo6BmNrBzYG4zJpAAAA=="}, {"id": "xuc", "vi": "Máy Xúc làm cành cây", "en": "The Digger Who Became a Tree", "kind": "story", "n": 8, "c": "UklGRrwAAABXRUJQVlA4ILAAAACwBACdASoYABIAPxF6tFOsJ6SiqAqpgCIJbACw+iMwEG/BsMMdn7O66sM+MIB4AP5nfrAXonXzmcCxjKwBBZjfRQ9FwAsDzLASG0GzLaAl8Vo0ecFLM1M+HxrdbfaAOweQ6xnHV7ko3lPVBERm4MXRScHLxSaUFPrCmo3F9pIVYy8OCAgOMue0OAEY0dq6idiqyKdB/uSqWSQFaYiJcb421r8daDmd3Pz1BHg3YAAAAA=="}, {"id": "tet", "vi": "Cái bánh chưng méo", "en": "The Wonky Tet Cake", "kind": "story", "n": 8, "c": "UklGRrIAAABXRUJQVlA4IKYAAACQBACdASoYABIAPxGAt1WsJ6UjKAgBgCIJbACsAAvh09Y+Nmr0yelUQNPceugA7+7DkUQjuAOwzWlOJlP5+Esk2FkG/LcEPYC7hnmM7VZ78LoZQfGkrBNNlma/XA8HTzSKLnqG93nqRxBU6b4QPqduixHiGkOzgADSVJzjHfBxX5MdR1qgqker+oRjUCk5AE8B+/X+yQf9tpcgXDLHQQmNZkxcw4AA"}, {"id": "hama", "vi": "Hà Mã Con không biết nói thầm", "en": "Little Hippo Can't Whisper", "kind": "story", "n": 8, "c": "UklGRtgAAABXRUJQVlA4IMwAAACQBQCdASoYABIAPxF6tlOsJ6UiqAqpgCIJbAC1GoKOYHlSI3Ht3uahMzWyg2ehLNI19E7l0ADyiW/Lc/50EGi60eUcNXDvaANB6FSvHQh9hfvWYhk/bDito++7FAtJQb5b6GW4C5ULgZlPfH/u3gAe5tYAL/jekjLl0uZL03gub4/PT1yf5RU2szbI0QNYATILRcgNGB0STJpEf6Ef0qT4A6+7wZcfsrGLM/bHesAybJ8KLQG9O1LJ6gQk0jzFninsSmKKdyZynmfwAAA="}, {"id": "muop", "vi": "Mướp Ú trông nhà", "en": "Pudge Guards the House.", "kind": "story", "n": 16, "c": "UklGRqQAAABXRUJQVlA4IJgAAADwBACdASoYABIAPxF8tFQsJ6SjKAqpgCIJaACxHy/BBwq5hghnErER83EenHg/8FAA4k4Qpu7ogMnjeQcqt0T2XDwXPOF9PT4znK3AKR6qDa2syb+/GOggpd5Jk7OMnRdBHkg3M5UIIvf11/YI3AidCCsFZle5uzTUzIWQ9YAzIbI0Qtsij8wBug9NxgAwThK0dHySAAAAAA=="}, {"id": "tam", "vi": "Mướp Ú nhất định không tắm", "en": "Pudge Will Not Take a Bath", "kind": "story", "n": 17, "c": "UklGRrQAAABXRUJQVlA4IKgAAADwBACdASoYABIAPxF6tlOsJ6UiqAqpgCIJbACdMwnBXOIG9HPD0OHvXXAdmVuOd6wAzdhTG0X1M9/ms/bgVlYP4MvV34WTEwXPHTOZTNF4XYkgH/53GTRyfp04PVRtwzvlqHv6Nr37r2Y9x5Ri3biVE4lJuVnTHaTXBK2WONdndwYjPQjcytzZgWK5S/Sb9iQwnvbWvuTLA9tsxtCobLdDshZ4DiwdKAA="}, {"id": "ca", "vi": "Cá Vàng nhớ ra rồi!", "en": "Goldie Remembers!", "kind": "story", "n": 8, "c": "UklGRqoAAABXRUJQVlA4IJ4AAABwBQCdASoYABIAPxF+slQsKCQjKAqpgCIJZgCdMxgBRl/jbx5Uq9p8A1NncRa5ZkPny49IAN49o1ijgDgIWtTWywm0WfZZoTFGuIFF4BljAV6218WOReODMoDj1cQOe3Rcc6RHFYCJJw9ZxWux0TE19cy+8AFl92nn0WXPi5VFXBljHuon3yTGF25hQXNY6UWsyqE6P249W/FB2fNAAA=="}, {"id": "om", "vi": "Cáo Cam và Nhím Tròn: Muốn ôm mà khó quá!", "en": "Rusty and Roly: The Tricky Hug.", "kind": "story", "n": 16, "c": "UklGRs4AAABXRUJQVlA4IMIAAADwBQCdASoYABIAPxF+slQsKCQjKAqpgCIJbACdMuN+JoLyBbf4B37xempzv+OsTa0dQUAy2m4GAAD+kXL0y7udw9r1x30EwHoyd6o+gOZEu0xC++BzIhgh6OI1liUFVUdcc3BCm04AfiaUhTaBWTAcNNIV4XgyK2rogvW/HbXSqYudsDnbAZMYfnWjRMkDX9ZDFke5VcCEnGTRxSYcx54Fz9LsRHpYpNbrCfk/KGRRFhGHrD+PyTwK3u1hsQFjQAAAAA=="}, {"id": "banh", "vi": "Cáo Cam và Nhím Tròn: Cái bánh cuối cùng", "en": "Rusty and Roly: The Last Pancake.", "kind": "story", "n": 8, "c": "UklGRtoAAABXRUJQVlA4IM4AAABwBQCdASoYABIAPxF+slQsKCQjKAqpgCIJbACdMuOBAEAB9XgqyImWtEyp7Bpo6c7VlSsAAP5lieSR/xWOdNj2y4rgJeNKP46gtEmZzz5cR+kjvTBWUchH1rpGy2LhVmNSq5xX8npmlS3mRwPMX1rzyMoDkYQ+AqhSj/JFpA8IzKZEs65MeefWSQq2U/gMb6gAfCmSfkzCa9+G90blvWLhCzBvn0e1IPseWT4COPfgc26Bi89tRqwqRwD2JxM5X8RJ6DuZb1URWY5vFAQAAA=="}, {"id": "dem", "vi": "Cáo Cam và Nhím Tròn: Tiếng gì trong đêm thế?", "en": "Rusty and Roly: What's That Noise?", "kind": "story", "n": 17, "c": "UklGRr4AAABXRUJQVlA4ILIAAABQBQCdASoYABIAPxF8tFQsJ6SjKAqpgCIJbACdMoR7KBTXatsKTidJLWLGkNueAVvF7nAA/roiCTivJMLacm/GlnRHbtzjopJnvavTDdbhuDfZKGeITwQQ6sNtSdyEaxmUn2vJ0C3gYzgbExe/PxT77dyxQAkLTp+WKBlahXJOQGc3dJag8g2NKhAOiKZRq14OIl82YyR/EXbFPLwMS7/W2+S6WQVbKF8L7UQIMym80wAA"}, {"id": "hiepsi", "vi": "Hiệp sĩ Bọ Dừa và con rồng hắt xì", "en": "Sir Button and the Sneezy Dragon.", "kind": "story", "n": 16, "c": "UklGRsQAAABXRUJQVlA4ILgAAADQBACdASoYABIAPxF6t1MsJ6WiqAqpgCIJagCdMxgAf2B9oKBFWtgpjz7UJGxfAAD6MTDet85CxL4TryYhyLr6zRzX55I5Ly87U+LXdflQfMBlVI2eHOeAjU+YWNdXbLfo+4bzbX4LZUsDDY1qYiH64BiInxC9cJiSNq49dt1fTnqMOChr1JGHOecl4uD+Gsq1DW0rRlTkb0OkfVpIRwtoCTupGp2pk/3VvUoV77uTzVWO4ldFGGgA"}, {"id": "tat", "vi": "Hiệp sĩ Bọ Dừa và vụ án chiếc tất", "en": "Sir Button and the Missing Sock", "kind": "story", "n": 17, "c": "UklGRugAAABXRUJQVlA4INwAAABwBgCdASoYABIAPxF8tVOsJ6UiqAqpgCIJbAC1GoPNPoAu2ZrAp4vewFaj7Iw4Ay20CU/xeT7r42QMloAA4FTDrzWHVj3ofQMb/rk2/fahgAODrjaHS+FiR+0zeQEAIKMIJ4NS76v9PIcoVqVjaM2DxZPMx0pHQqLHiztpiCsuOu07zi0BKt1fJoHT9tSCwvdELjRIN/LMC+LBjvA0nMPEB2zk1+FPRnardKdamvKNTqzcIDPPV5ozf5eAwCRhTowhJLjOJh/To1R49onE9Hl5A8WHoqUl1JmMAAAA"}, {"id": "soi", "vi": "Viên sỏi biết nghe", "en": "The Pebble Who Listened.", "kind": "story", "n": 16, "c": "UklGRqoAAABXRUJQVlA4IJ4AAACQBQCdASoYABIAPxF+sVQsKCQjKAqpgCIJagCdMt7BSBP40YjEl3Hnou3nk9bBE59JuAeuMAD9Kzov+NG0cSh5kTrKTgUETjEYavs70/hSMOCU4I+BTN+iDRoxWRP26IlPONhgeOr1+HNrywxPNcR4OL9aWnQ/n537hY5qtDxYHN5QGN8Xm6+nhYnUivSb8ZQ4Jr9Dk2AynwtBiAAAAA=="}, {"id": "cu", "vi": "Cú Con không chịu đi ngủ", "en": "Little Owl Won't Go to Bed.", "kind": "story", "n": 8, "c": "UklGRqwAAABXRUJQVlA4IKAAAABwBQCdASoYABIAPxGAt1WsKCUjKAgBgCIJYgCdMtpBiNva31LjheNcUxsDIEgmQV17b4uAAPuReIKks5DM4Z963NF77pWO5kC/Oe2CUBJ11aEqK1WR6q4VQdiwYllRHdLpJCNdUFiOXWzN5OFzY4SqxltcVfPv1u1Ok1bMhsf/7fib/xtpTBtpwtSsKEyUQhqmRufc4ikl/7MbkSU+AAAA"}, {"id": "nac", "vi": "Voi Con bị nấc", "en": "Little Elephant Has the Hiccups", "kind": "story", "n": 17, "c": "UklGRsoAAABXRUJQVlA4IL4AAABQBQCdASoYABIAPxF8tVOsJ6UiqAqpgCIJbACxHuN5jxaBI1TT0u1V0J8tA4TFtywq7oAA+/MWryY3IHDLbV9LABhs46avNdYqIsiPHWjhfysEgRG1rmtQbbswO8UXr4t74kTLMARZAHZ/q5rVq7JtZo8R7n9wBLV3gJPdFDmpC048iRQ8Dccv9HFoSUiWH686AWylD4HWGqgLTwci3r6mfbaqLT4KSMef4CBi6b/hYyEz9WMydw+g5eULYi4A"}, {"id": "rua", "vi": "Rùa đi ăn sinh nhật", "en": "Turtle Goes to a Party", "kind": "story", "n": 8, "c": "UklGRpQAAABXRUJQVlA4IIgAAABwBACdASoYABIAPxF8slQsJ6QjKAqpgCIJQAAFOTkwQGfzu68XxxQYC7j68AD3eGEXoO/J4PNZiKixnHPUyXg5IUqn5vuqi0KHz+9cOe0HzCr0C+Qlk9LiF8me8j2OXj7Kv4hgiO62S8azUlndwMU8ZGeU3+0ThNt7xXloiFu51NgdZ65MawAA"}, {"id": "cua", "vi": "Cua Con đi ngang", "en": "Little Crab Goes Sideways", "kind": "story", "n": 8, "c": "UklGRtAAAABXRUJQVlA4IMQAAADwBACdASoYABIAPxF6tlOsJ6UiqAqpgCIJbACdMoRwAAy6fa8ZLTSh3k79T4rH4oAA/ZCodJCoDxAacL7171LaQIHa9L29u+kBDeRRFQdjsI1k+btT6AhiY7jVGYhA+PQ9rNgSz1Ih/v+alMeXDMVISlaPxWHI0EGZh8nRC9eEPLJ302CqDxfsHQzK/s3AF/8UYgVEEHoqGTFa0j9CbhAnzU6DOkV8dQdlDZqqxRrKnTlTx1a1SIe0rRLZLW8DgxPTDAAA"}, {"id": "gau", "vi": "Cái chăn của Gấu Con", "en": "Little Bear's Blanket", "kind": "story", "n": 8, "c": "UklGRsYAAABXRUJQVlA4ILoAAACwBQCdASoYABIAPxF+tlWsJ6SjKAgBgCIJbACdL4BAAFAACG4NUBgDO+BYqWWg917czz7gciAA/fxUYt6l0uOx5xQ6mTnmcpFFKMv4DimjWV8zaBZYxS+hsFoNgKD7h1uAx+sstUtMqbCm9sad8WAcBE+52ecU9zXJN3U1bM3C/AwIQri+WjLtqH/BtQt2OBDhR0dCGgEbVH2clcm5Jmsc31lDhCpfwNUiSIS1h1/j5lwYokkQ1iRQgAA="}, {"id": "odo", "vi": "Chiếc ô đỏ đi lạc", "en": "The Lost Red Umbrella", "kind": "story", "n": 8, "c": "UklGRqAAAABXRUJQVlA4IJQAAAAQBQCdASoYABIAPxF6uFMsJ6WiqAqpgCIJQBg5genhu11U/3WsMOpPxJmQDmHpt1BAAPyw3/pgIhOLQP1GjmZXq9S5vHWjMMJ+LcHodj/z7lkgPhC6+M7If+gmkdYC+SLAGv7Goz0SyPvJPNDsHAU7JIJt0EuO14wz4aZYt9O9dz1+GAi34YnQxakjah/B2ZjAAAAA"}, {"id": "mit", "vi": "Quả mít của bà", "en": "Grandma's Jackfruit", "kind": "story", "n": 8, "c": "UklGRrgAAABXRUJQVlA4IKwAAABwBQCdASoYABIAPxF6tlOsJ6UiqAqpgCIJbACdMxL7KA+9rxlrFSwvXBzFWN3Czj/FQZPAAM0zLh7LnrITzud4V4+X9+j6RrE3RZZ3M6asbO9El7FYa9Mnjp/OffK4VVkzZYP5w4V4cRaAE4lA5EWUJpH+r8LyCuaWxuZwbDzZgmDPEMpjxps1geftzuoYHpQvzWk5ZJBKkMo8TKZeFfEIqDa8iXFe5lvGAAAA"}, {"id": "trang", "vi": "Thư gửi ông Trăng", "en": "A Letter to the Moon", "kind": "story", "n": 8, "c": "UklGRpoAAABXRUJQVlA4II4AAADQBACdASoYABIAPxF6t1MsJ6WiqAqpgCIJQBjPgevOa32aA+bwP6olslLs375XCAD+3IMZEZcjKwR4qsfHs07KhtCx1Iuk2L5OugdxhanU3Z+yj0hcTL0hytrq3XSPOdGXw69t0qdfnR2TabWW8rsLQrmzNxIJlH5el8vOOMhdWSFmN5i71x3xhScLwAAA"}, {"id": "vit", "vi": "Vịt Con hay hỏi", "en": "The Duckling Who Asked Why", "kind": "story", "n": 8, "c": "UklGRrIAAABXRUJQVlA4IKYAAAAQBQCdASoYABIAPxF6tlOsJ6UoKAqpgCIJbACpI13V/AIPb2Kh042NKEuibFjga+sAAPX+X1DThJnCm3OuzyG4T8Ia0GffbKUcbdl4Zip9eTEVipsmUOICo2o/bCS/dOtdgFYOIU0yOU12s96IbiJxjbU3pJQCAe12zQUAU3N7DMhvQ7EbkEEFKVXWyidJM/sIKDO/i7SJm5azCh4gK4C6uIoJAAAA"}, {"id": "ngu", "vi": "Con ngủ rồi, ai còn thức?", "en": "Who Stays Awake While You Sleep?", "kind": "science", "n": 8, "c": "UklGRqoAAABXRUJQVlA4IJ4AAAAwBQCdASoYABIAPxF8s1QsJ6QjKAqpgCIJbACxHzLsdCXdUzYAP/6JMsERLmSKUou2AAD+fdv5gYa8iG5OVFAKeFQiqWKTGaEOv8TpUZEYS1mliErfu1k9x96ulqSdgoo+hdZZfuTXrRD5Wu18pgmVfDwYqQeEBW0sZAQzRVJNWtlk3VfnA6gP2nMYVdebjH4viNpJuL2NBuq0cdaAAA=="}, {"id": "sam", "vi": "Ầm ầm! Sấm ở đâu ra?", "en": "Boom! Where Does Thunder Come From?", "kind": "science", "n": 8, "c": "UklGRrgAAABXRUJQVlA4IKwAAADwBACdASoYABIAPxF6tlMsJ6UiqAqpgCIJaACpFSAAfF7kcDFerWbPwsbE9IoADAAA/ScBSbQxiHl5JrHer6NxRR4VxtzLtrP+zF/K3N2nzhehvvBUk/8l96aQYrYaPXAfiF8aeXeQ601V3kfC73U/Z8CcO2Miq8gqxWvJVeFfYQhM1vLPbPf3LyYKx4E6f4jJPMRNN5iJyvIhOCC6ieyrOIYvYXQS7wAQAAAA"}, {"id": "bung", "vi": "Ọt ọt! Ai ở trong bụng thế?", "en": "Grumble! Who's in My Tummy?", "kind": "science", "n": 8, "c": "UklGRtAAAABXRUJQVlA4IMQAAABQBQCdASoYABIAPxF4sFKsJyQiqA1RgCIJbACdMoMzGCNqUlw5L5MMRl0nIhMeSOl++cAA/pa/o8GeNllS+knxB8fNUqs2SRsfV3laAoSQhkIo506d/iJBqAeNggO4FQODMsxr1fbn7MVdSU6k4p5szRGuZlUQIJJW2t/2GGWavzjyQyZvhwSiSrH+whiMVAqJoDvTmhkKGNuW56iBk3i7wXFV1Tk6GOmWnhFTXNfHLEfKF9UL29GPZJMRrQouk+dCz4AA"}, {"id": "rang", "vi": "Ôi, răng con lung lay!", "en": "Oh No, My Tooth Is Wobbly!", "kind": "science", "n": 8, "c": "UklGRtQAAABXRUJQVlA4IMgAAAAwBQCdASoYABIAPxF4tlOsJyUiqAqpgCIJbACw7BI3/tkQi2NmZ5rpbLkRcqT6k/gtgAD+Z82ApMiMEpvJtZUleNPm7BUlfplCnqIHr9+1g3xGfpyVMC1tDXbNLetjQLU9vmCZuVVl2LQHMwPdssN/ZRPhtE/08t6VDPnTJipSkVirimYl0leTd0i3NLBZH+SV+/0lRGv2JvRORNlhjffTrpR0CIMAdLPdceEKfdcfaJJLW7+wXiRyj/RiYBOsOZhCB0c2kkoAAA=="}, {"id": "tim", "vi": "Thình thịch! Trái tim chăm chỉ", "en": "Thump-Thump! The Hardworking Heart", "kind": "science", "n": 8, "c": "UklGRrwAAABXRUJQVlA4ILAAAABwBQCdASoYABIAPxF6tFQsJySjKAqpgCIJbACxHzQ6aswAUxqDmM2eGWlnsL0zMGbYZKAAAPzO0wS7t7w1wXQoWqgllJSsunSWCtDOaG8nz3SjQgsJTY8zbn/xPWNqx/Hh1a+KGcFu4IevC3VCGXTWm/28booCcxkuk/BLrr4W3c1uj/tmiJqgoro+Yc3NvNlDO8c6w8n/rKgX8tjkTpiKXiOZzbJu5VyCAACXh9sAAA=="}, {"id": "mua", "vi": "Giọt nước Tí Tách đi chơi", "en": "Drip's Big Trip.", "kind": "science", "n": 8, "c": "UklGRsoAAABXRUJQVlA4IL4AAADQBQCdASoYABIAPxF8tFQsJ6SjKAqpgCIJbACdMoSBXfgAHrCfShLFuGOVqvBSeY6fUEgLR9KAAP7F839daq2ECaL2ViQ68sosfm2qoK3hDQ5rBnTn6sEDZoPteSvf5EdpBxBUAzpSfgZ/jAxdoLnR+x0YJroV2VBctKhx28oG4XBYsElkui1xDlfKO9+z3hbeM2gDPOmZJ596g7R6TQDmTk2X6Z7HAnnWrENJG7y4YkfhiO+Qzw4IQjIIvAAA"}, {"id": "vong", "vi": "Đi bắt cầu vồng", "en": "Catching a Rainbow", "kind": "science", "n": 8, "c": "UklGRsIAAABXRUJQVlA4ILYAAABwBQCdASoYABIAPxF6s1QsJ6QjKAqpgCIJZgCdMuusEmqAPQX9ydSeUWLuZ0Pprs+2nVUAAP7fB/mL3AMgOMp34moVOyehMR7Fl/tb/W9g3XfuZdqjOO23QLXtwLgcSDtIn7u221JlBPJkFALnV0liELWuvzy6ha4z2bl4GP/yhZauVcrygx6Ur1Oak3mGo8r2P7ixlSIWcBBhfizN2I8KjNdwj4T+f8irPLWqXG5fTWj1xgAAAA=="}, {"id": "dau", "vi": "Hạt đậu ơi, dậy đi!", "en": "Wake Up, Little Bean!", "kind": "science", "n": 8, "c": "UklGRrwAAABXRUJQVlA4ILAAAAAQBQCdASoYABIAPxF6tVOsJ6UiqAqpgCIJbACdMt18qCJ/I5407R8pkXGhTfsKKUuAAM2SpMAVKIaU1mlQrNX+zkqGjAz/VahmZ3tKcxXOGA6RsGrlavnXRS/mtGoipOo7WZiIOFNsGzlyd1DpNgYKqlqKj+xCI6Sx2QrTaGNrJjENwIBeTR7hnqMEwxLXuGanIwair6jgVXBCHj10Nxu/B129rQIJgG4CjiTMoQAAAA=="}, {"id": "buom", "vi": "Sâu Béo thay áo", "en": "Chubby Caterpillar Changes Clothes", "kind": "science", "n": 8, "c": "UklGRr4AAABXRUJQVlA4ILIAAAAwBQCdASoYABIAPxF8tFQsJ6SjKAqpgCIJagC7MxgBCAZ0OQJm9owwa58OgI9pG/JywADhwwjCiBraJQnAeRr4AuhkS82sHc/AZ0iaS/Lhskex8O2/Nr06gfalCvBjDjvXubHqiz7ucCHVgtOR/lBphx1iS+j9MRn7vN2vdThbNNqBQzf6FA20TJSg+QAQfMqSPk0oYJ3JNqIvgSOK3d54Jr/3v8+zSczJ0urTRI9roAAA"}, {"id": "ong", "vi": "Ong Vàng đi làm", "en": "Goldie Bee Goes to Work", "kind": "science", "n": 8, "c": "UklGRswAAABXRUJQVlA4IMAAAAAQBQCdASoYABIAPxF6tFOsJ6SiqAqpgCIJbACdMt1ulCd+3lthpc4uNO+SkdEhuTkAAP6U5kj4RU+aYgDw6DHHMmidwX5l8Hz0KZPL0ibC5+Yk7zfOEcmYM5U+VC3JEtUPDc0Lf2vtWXM4siVo41xGlJyxXeTa1hBxjWCqGZfInFsck5wmR6DEFqlkaDSgox0B7V/WjQot4gDU2bLJIjgukLkBQj57pgcydeSsL5HS1l6pi+AUTgOJxyAxFgIeAAA="}, {"id": "long", "vi": "Khủng long đi đâu hết rồi?", "en": "Where Did the Dinosaurs Go?", "kind": "science", "n": 8, "c": "UklGRqwAAABXRUJQVlA4IKAAAADQBACdASoYABIAPxF+tVWsJ6SjKAgBgCIJYgC7AAmWVMwwfjjxt7S75wL4P/BkAAD9ajr7b2zX8w4QgfZCpWAJK0kevPHksPdg376H8Sv1pEhjVGdOQ7xe0gu9OPl85MDg3QaHDPIeCQdlsQBk9KopMFoyp6GjKjShbejIW/BMjIWj7uXszYr27xeopkVgABmYlPlDEdMLQ7Z+dU7C6AAA"}, {"id": "ngay", "vi": "Mặt Trời ngủ ở đâu?", "en": "Where Does the Sun Sleep?", "kind": "science", "n": 8, "c": "UklGRpgAAABXRUJQVlA4IIwAAAAwBQCdASoYABIAPxF4t1MsJyWiqAqpgCIJaACdMxgBKCoHh2RztJ6+vv00OlGpj/4kgAD+6O5PQla3sUOJ+LTbcDCaKF1c+Eh49EvdookdT53hCMRGJ7RHwF7H0QfRF+EUj5O4qszyzt2JfdyaJgVahDaHor+BoLCbcEV3WYeglqmVXCk19aQy4x2AAA=="}, {"id": "bong", "vi": "Cái bóng hay bắt chước", "en": "The Copycat Shadow", "kind": "science", "n": 8, "c": "UklGRq4AAABXRUJQVlA4IKIAAABQBQCdASoYABIAPxF+t1WsJ6UjKAgBgCIJaACdMyLWAAJPsv5HbNcrz+qLN09HXYcuBrAA/r2cp6S2gqp9Y7Ia5zr82feGyVLdyhNIdjPuKgY8vlf9KpCaPHOr+HHzVvZFQ3jBEpO/D3Nv4sAQ0CqhdmG4a5EPF/wcwGL8zhU8bGznlrOsP2ZDsopvvoMUStnBQjpjr4UJOB0cJS1SidgAAAA="}, {"id": "noi", "vi": "Chìm hay nổi?", "en": "Sink or Float?", "kind": "science", "n": 8, "c": "UklGRsYAAABXRUJQVlA4ILoAAACQBQCdASoYABIAPxF8tFQsJ6SjKAqpgCIJaACdMtPygbQAUKE1/wEZ8eNwZDhgogVI0/eqAADhlR6J63p0SlDxrkSiUvOeAv0nQBEHUShTSbPQkhnN0Ahqn/KHzsB9uaFammqHjko5cyaywsh048sGQ4DeDnrBXvguo/JA37DcWsQd0W5zvqEYFOsyiPA9kFuuGqpnN4nrl9dqCEQXD0213iMm0afdkKIm3EVuHnNXW/BBWjINcJEKoAA="}];
+const $=i=>document.getElementById(i), au=$('au');
+const PLAY='<svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>', PAUSE='<svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>',
+      CHAT='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-8l-6 5v-5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm3 6a1.500 1.500 0 1 0 0 3 1.500 1.500 0 0 0 0-3zm5 0a1.500 1.500 0 1 0 0 3 1.500 1.500 0 0 0 0-3zm5 0a1.500 1.500 0 1 0 0 3 1.500 1.500 0 0 0 0-3z"/></svg>',
+      STAR='<svg viewBox="0 0 24 24"><path d="m12 2 3 6.6 7 .8-5.200 4.800L18.200 21 12 17.500 5.800 21l1.400-6.800L2 9.400l7-.8z"/></svg>';
+let S={mode:'both',auto:true,slow:false,done:{},at:{}};
+try{Object.assign(S,JSON.parse(localStorage.getItem('bedocsach')||'{}'))}catch{}
+const save=()=>{try{localStorage.setItem('bedocsach',JSON.stringify(S))}catch{}};
+const say=t=>{$('msg').textContent=t||'';$('msg').hidden=!t};
+
+/* ---------- tủ sách ---------- */
+function home(){
+  seq++;stop();drop();book=null;
+  $('read').hidden=true;$('home').hidden=false;document.title='Bé đọc sách';
+  const half=BOOKS.find(b=>S.at[b.id]>0), pick=half||BOOKS.find(b=>!S.done[b.id])||BOOKS[0];
+  tint($('heroimg'),pick);$('heroimg').src=`img/${pick.id}-0.webp`;$('heroimg').alt=pick.vi;
+  $('herotxt').textContent=half?`Con đang đọc dở “${pick.vi}”.`:pick.vi;
+  $('herobtn').innerHTML=PLAY+(half?'Đọc tiếp':'Mở sách');$('herobtn').onclick=()=>go(pick.id);
+  for(const k of['story','science'])$(k).innerHTML=BOOKS.filter(b=>b.kind===k).map((b,i)=>
+    `<button class="book" data-id="${b.id}"><i class="cov" aria-hidden="true" style="background-image:url(data:image/webp;base64,${b.c})"><img data-src="covers/${k}-${i/5|0}.webp" style="--k:${i%5}" alt="" decoding="async"></i><span><b>${b.vi}</b><i lang="en">${b.en}</i><em>${S.done[b.id]?STAR+'Đã đọc':(FIRST.has(b.id)?'':'<u>Mới</u>')+b.n+' trang'}</em></span></button>`).join('');
+  near.disconnect();document.querySelectorAll('.cov').forEach(e=>near.observe(e));
+}
+// covers load as they come near the screen, a little ahead of the finger
+const near=new IntersectionObserver(L=>{for(const e of L)if(e.isIntersecting){near.unobserve(e.target);const m=e.target.firstChild;m.src=m.dataset.src}},{rootMargin:'500px 0px'});
+const FIRST=new Set('muop tam ca om banh dem hiepsi tat soi cu nac rua cua gau odo mit trang vit bung rang tim mua vong dau buom ong long ngay bong noi'.split(' '));
+/* a tiny copy of the cover travels inside the page and stands in until the real picture arrives */
+const tint=(im,b)=>{im.style.background=`center/cover url(data:image/webp;base64,${b.c})`};
+const go=id=>{if(location.hash.slice(1)===id)route();else location.hash=id};
+$('home').addEventListener('click',e=>{const b=e.target.closest('.book');if(b)go(b.dataset.id)});
+function route(){const b=BOOKS.find(b=>b.id===location.hash.slice(1));b?open(b):home()}
+addEventListener('hashchange',route);
+$('back').onclick=()=>{location.hash='';if(!$('read').hidden)home()};
+
+/* ---------- mở sách ---------- */
+let book=null,blob=null,page=0,li=0,seg=null,playing=false,ready=false,timer=0,seq=0,words=[];
+const firstQ=()=>{const i=book.pages.findIndex(p=>p.q);return i<0?last():i};
+const langs=()=>S.mode==='both'?['vi','en']:[S.mode];
+const last=()=>book.pages.length-1;
+let lib={};
+const books=id=>lib[id]??=fetch(`books/${id}.json`).then(r=>{if(!r.ok)throw 0;return r.json()}).catch(e=>{lib[id]=null;throw e});
+async function open(b){
+  const my=++seq;stop();drop();ready=false;book=null;
+  $('home').hidden=true;$('read').hidden=false;$('name').textContent=b.vi;document.title=b.vi;
+  $('pages').innerHTML='';$('num').textContent='';busy(true);say('Đang mở sách…');
+  try{
+    const get=fetch(`audio/${b.id}.mp3`);get.catch(()=>{});
+    const d=(await books(b.id))[b.id];if(my!==seq)return;
+    book=d;page=Math.min(S.at[b.id]||0,firstQ());draw();tint($('pages').firstChild.firstChild,b);modes();
+    $('pages').scrollLeft=page*$('pages').clientWidth;turned();say('');
+    const a=await get;if(!a.ok)throw 0;
+    snd=new Uint8Array(d.bytes);got=0;
+    const add=v=>{if(got+v.length>snd.length)throw 0;snd.set(v,got);got+=v.length;arrived()};
+    if(a.body?.getReader){
+      const rd=a.body.getReader();
+      for(;;){const {done,value}=await rd.read();if(my!==seq){rd.cancel().catch(()=>{});return}if(done)break;add(value)}
+    }else{const v=new Uint8Array(await a.arrayBuffer());if(my!==seq)return;add(v)}
+    if(got<snd.length)throw 0;
+  }catch{if(my===seq){if(due){due=null;stop()}say(book?'Chưa tải được giọng đọc. Kiểm tra mạng rồi mở lại sách nhé.':'Chưa mở được sách. Kiểm tra mạng rồi thử lại nhé.')}}
+}
+/* The recording is an MP3 of equal, independent frames (48 kbit/s, 24 kHz: 144 bytes = 0.024 s),
+   so any stretch of it can be cut out and played while the rest is still on its way. */
+const FB=144,FS=.024; // base: this encoder starts 21 ms later than the one the times were taken from
+let snd=null,got=0,base=0,end=0,due=null;
+const pageEnd=p=>Math.max(book.pages[p].vi.e,book.pages[p].en.e);
+const here=t=>snd&&(got===snd.length||got/FB*FS>=t+.2);
+const T=()=>base+au.currentTime;
+function drop(){due=null;snd=null;got=0;base=end=0;au.removeAttribute('src');if(blob){URL.revokeObjectURL(blob);blob=null}}
+function clip(t,e){
+  const a=Math.max(0,Math.floor(t/FS)-2),z=Math.min(snd.length/FB,Math.ceil(e/FS)+4);
+  const old=blob;blob=URL.createObjectURL(new Blob([snd.subarray(a*FB,z*FB)],{type:'audio/mpeg'}));
+  au.src=blob;base=a*FS-.021;end=z*FS;if(old)URL.revokeObjectURL(old);
+}
+/* iPhone and iPad allow sound only from a tap: when the page is still on its way, that tap plays a blink of silence */
+let free=false;
+function unlock(){
+  if(free)return;free=true;end=0;
+  au.src='data:audio/wav;base64,'+btoa('RIFF\xa4\0\0\0WAVEfmt \x10\0\0\0\x01\0\x01\0\x40\x1f\0\0\x40\x1f\0\0\x01\0\x08\0data\x80\0\0\0'+'\x80'.repeat(128));
+  au.play().catch(()=>{});
+}
+function arrived(){
+  if(!ready&&here(pageEnd(page))){ready=true;busy(false);turned()}
+  if(due&&here(pageEnd(page))){const [i,f]=due;due=null;busy(false);read(i,f)}
+}
+function busy(b){$('play').setAttribute('aria-busy',b);icon()}
+function icon(){$('play').innerHTML=playing?PAUSE:PLAY;$('play').setAttribute('aria-label',playing?'Tạm dừng':'Đọc cho con nghe')}
+function text(tag,lang,s){
+  const p=document.createElement(tag);p.lang=lang;p.dataset.l=lang;
+  s.t.split(' ').forEach((w,i)=>{if(i)p.append(' ');const e=document.createElement('span');e.className='w';e.dataset.i=i;e.textContent=w;p.append(e)});
+  return p;
+}
+function draw(){
+  book.pages.forEach((p,i)=>{
+    const s=document.createElement('section');s.className=p.q?'pg q':'pg';s.dataset.p=i;
+    const im=new Image();im.alt='';im.decoding='async';im.dataset.src=`img/${book.id}-${p.img}.webp`;
+    const t=document.createElement('div');t.className='tx';
+    if(p.q){const h=document.createElement('div');h.className='ask';
+      h.innerHTML=CHAT+'<div><span lang="vi">Con nghĩ sao nhỉ?'+(p.q>1?'':'<small>Con trả lời thế nào cũng được!</small>')+'</span><span lang="en">What do you think?'+(p.q>1?'':'<small>There are no wrong answers!</small>')+'</span></div>';t.append(h)}
+    for(const l of['vi','en'])t.append(text(i?'p':'h1',l,p[l]));
+    if(p.q&&i<last()){const d=document.createElement('div');d.className='end';
+      d.innerHTML='<button class="big" data-a="nextq"></button>';t.append(d)}
+    if(i===last()){const d=document.createElement('div');d.className='end';
+      d.innerHTML='<button data-a="again">Đọc lại từ đầu</button><button data-a="more">Chọn cuốn khác</button>';t.append(d)}
+    s.append(im,t);$('pages').append(s);
+  });
+}
+function modes(){
+  $('read').className='m-'+S.mode;
+  for(const b of $('mode').children)b.setAttribute('aria-pressed',b.dataset.m===S.mode);
+  $('auto').setAttribute('aria-pressed',S.auto);$('slow').setAttribute('aria-pressed',S.slow);
+  document.querySelectorAll('[data-a=nextq]').forEach(b=>b.textContent=S.mode==='en'?'Next question':'Câu tiếp theo');
+  if(book)$('name').textContent=S.mode==='en'?book.en:book.vi;
+}
+function turned(){
+  const c=$('pages').children;
+  // until the first words can be heard, only the open page may use the line
+  for(const i of ready?[page,page+1,page+2,page-1]:[page]){const m=c[i]?.firstChild;if(m&&!m.getAttribute('src')){m.fetchPriority=i-page>1?'auto':'high';m.src=m.dataset.src}}
+  for(let i=0;i<c.length;i++)if(Math.abs(i-page)>4)c[i].firstChild.removeAttribute('src');
+  $('num').textContent=book.pages[page].q?`Câu ${book.pages[page].q}/${last()-firstQ()+1}`:page?`${page} / ${firstQ()-1}`:'Bìa';
+  $('prev').style.visibility=page?'':'hidden';$('next').style.visibility=page<last()?'':'hidden';
+  if(page>=firstQ()){S.done[book.id]=1;S.at[book.id]=0}else S.at[book.id]=page;
+  save();mark(-1);
+}
+function turn(p){
+  if(!book||p<0||p>last()||p===page)return;
+  const was=playing||wait;halt();page=p;turned();
+  const el=$('pages'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  el.scrollTo({left:p*el.clientWidth,behavior:calm?'auto':'smooth'});
+  if(was)read(0);
+}
+let sc=0;
+$('pages').addEventListener('scroll',()=>{clearTimeout(sc);sc=setTimeout(()=>{
+  if(!book)return;const p=Math.round($('pages').scrollLeft/$('pages').clientWidth);
+  if(p!==page&&p>=0&&p<=last()){const was=playing||wait;halt();page=p;turned();if(was)read(0)}
+},140)});
+new ResizeObserver(()=>{if(book)$('pages').scrollLeft=page*$('pages').clientWidth}).observe($('pages'));
+
+/* ---------- giọng đọc ---------- */
+let wait=false; // auto-read stops after a question and goes on when the child turns the page
+function halt(){wait=false;clearTimeout(timer);au.pause();seg=null;if(due){due=null;busy(false)}}
+function stop(){halt();playing=false;icon();mark(-1)}
+function read(i,from){
+  if(!snd)return;
+  if(!here(pageEnd(page))){due=[i,from];playing=true;busy(true);unlock();return} // plays by itself when this page has arrived
+  li=i;const l=langs()[li];seg=book.pages[page][l];
+  words=[...$('pages').children[page].querySelectorAll(`[data-l=${l}] .w`)];cur=-1;
+  if(from!=null||!blob||end<seg.e||Math.abs(T()-seg.s)>.35)clip(from??seg.s,pageEnd(page));
+  au.playbackRate=S.slow?.8:1;playing=true;icon();
+  free=true;au.play().catch(e=>{if(e.name!=='AbortError')stop()});
+  requestAnimationFrame(tick);
+}
+let cur=-1,live=false;
+function mark(i){
+  if(i===cur)return;document.querySelectorAll('.w.on').forEach(e=>e.classList.remove('on'));cur=i;
+  const w=words[i];if(!w)return;w.classList.add('on');
+  const b=w.closest('.tx'),r=w.getBoundingClientRect(),q=b.getBoundingClientRect();
+  if(r.bottom>q.bottom-20||r.top<q.top+10)b.scrollTop+=r.top-q.top-q.height*.3;
+}
+function tick(){
+  if(live)return;live=true;
+  const f=()=>{
+    if(!playing||!seg){live=false;return}
+    step();requestAnimationFrame(f)};
+  f();
+}
+function step(){
+  if(!playing||!seg)return;
+  const t=T();
+  if(t>=seg.e||au.ended)return after();
+  if(t<seg.s-.5)return;
+  let i=-1;while(i+1<seg.w.length&&seg.s+seg.w[i+1]/100<=t+.04)i++;
+  mark(i);
+}
+au.addEventListener('timeupdate',step);au.addEventListener('ended',step);
+function after(){
+  if(li+1<langs().length)return read(li+1);
+  const p=page;
+  if(book.pages[p].q){stop();wait=S.auto&&p<last();return}
+  if(S.auto&&page<last()){au.pause();seg=null;mark(-1);timer=setTimeout(()=>{if(playing&&page===p)turn(p+1)},S.slow?1100:600)}
+  else stop();
+}
+$('play').onclick=()=>{
+  if(!ready&&!due)return;
+  if(playing){clearTimeout(timer);due=null;busy(false);au.pause();playing=false;icon();return}
+  if(seg&&T()>seg.s+.1&&T()<seg.e){playing=true;icon();au.playbackRate=S.slow?.8:1;au.play().catch(stop);requestAnimationFrame(tick)}
+  else read(0);
+};
+$('prev').onclick=()=>turn(page-1);$('next').onclick=()=>turn(page+1);
+$('mode').onclick=e=>{const m=e.target.dataset.m;if(!m)return;const was=playing;halt();S.mode=m;save();modes();mark(-1);if(was)read(0)};
+$('auto').onclick=()=>{S.auto=!S.auto;save();modes()};
+$('slow').onclick=()=>{S.slow=!S.slow;save();modes();au.playbackRate=S.slow?.8:1};
+$('pages').addEventListener('click',e=>{
+  const a=e.target.dataset.a;if(a==='nextq'){wait=true;return turn(page+1)}if(a==='again')return turn(0);if(a==='more')return $('back').click();
+  const w=e.target.closest('.w');if(!w||!ready)return;
+  const l=w.closest('[data-l]').dataset.l,s=book.pages[page][l],ws=s.t.split(' ');
+  let i=+w.dataset.i;while(i>0&&!/[.!?…][”"]?$/.test(ws[i-1]))i--;
+  halt();read(langs().indexOf(l),s.s+s.w[i]/100-.03);
+});
+addEventListener('keydown',e=>{if(!book)return;
+  if(e.key==='ArrowRight')turn(page+1);else if(e.key==='ArrowLeft')turn(page-1);
+  else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$('play').click()}
+  else if(e.key==='Escape')$('back').click()});
+addEventListener('visibilitychange',()=>{if(!document.hidden&&playing)requestAnimationFrame(tick)});
+
+modes();icon();
+route();
+
+/* ---------- tải app, đọc không cần mạng ---------- */
+const alone=matchMedia('(display-mode:standalone)').matches||navigator.standalone===true;
+const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+const inapp=/FBAN|FBAV|Zalo|Instagram|Line\//i.test(navigator.userAgent);
+let ask=null;
+$('install').hidden=alone;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e});
+addEventListener('appinstalled',()=>{$('install').hidden=true;$('how').hidden=false;$('how').textContent='Đã cài xong. Bạn mở app từ màn hình chính nhé.'});
+$('install').onclick=async()=>{
+  if(ask){const a=ask;ask=null;a.prompt();await a.userChoice;return}
+  $('how').innerHTML=inapp?'Trang đang mở trong một ứng dụng khác nên chưa cài được. Bạn mở lại link này bằng '+(ios?'Safari':'Chrome')+' rồi bấm nút này nhé.'
+    :ios?'<ol><li>Bấm nút Chia sẻ của Safari (hình ô vuông có mũi tên đi lên).</li><li>Chọn “Thêm vào MH chính”, rồi bấm “Thêm”.</li><li>Mở app từ màn hình chính, kéo xuống cuối và bấm “Tải sách để đọc không cần mạng”.</li></ol>'
+    :'<ol><li>Bấm nút menu của trình duyệt (dấu ba chấm).</li><li>Chọn “Cài đặt ứng dụng” hoặc “Thêm vào màn hình chính”.</li></ol>';
+  $('how').hidden=false;
+};
+const mb=n=>Math.max(1,Math.round(n/1e6))+' MB';
+let files=null;
+async function missing(){
+  files??=await (await fetch('files.json')).json();
+  const c=await caches.open('be-doc-sach'),have=new Set((await c.keys()).map(q=>q.url));
+  return Object.entries(files).filter(([p,[k]])=>!have.has(new URL(p+'?h='+k,location.href.split('#')[0]).href));
+}
+async function saved(){
+  const m=await missing(),n=m.reduce((s,x)=>s+x[1][1],0);
+  // trên iPhone, iPad bản Safari và bản ngoài màn hình chính lưu riêng, nên chỉ tải trong bản đã cài
+  $('save').hidden=!m.length||(ios&&!alone);
+  $('savetxt').textContent=m.length?(ios&&!alone?'':`Cả ${BOOKS.length} cuốn cần tải khoảng ${mb(n)}, nên dùng Wi-Fi.`):`Đã tải đủ ${BOOKS.length} cuốn. Tắt mạng bé vẫn đọc được.`;
+}
+$('save').onclick=async()=>{
+  $('save').disabled=true;$('save').hidden=true;$('bar').hidden=false;$('bar').value=0;
+  try{
+    navigator.storage?.persist?.();
+    const m=await missing(),all=m.reduce((s,x)=>s+x[1][1],0);let got=0,bad=0;
+    const step=()=>{$('bar').value=got/all;$('savetxt').textContent=`Đang tải ${mb(got)} / ${mb(all)}. Bạn giữ app mở nhé.`};step();
+    await Promise.all([0,1,2,3].map(async()=>{for(let x;x=m.shift();){
+      try{const q=await fetch(x[0]);if(!q.ok)throw 0;await q.arrayBuffer();got+=x[1][1]}catch{bad++}step()}}));
+    for(let i=0;i<20&&!bad&&(await missing()).length;i++)await new Promise(q=>setTimeout(q,250)); // the last files are still being stored
+    await saved();
+    if(bad||(await missing()).length)$('savetxt').textContent='Chưa tải hết. Bạn kiểm tra mạng và bộ nhớ của máy rồi bấm tải tiếp nhé, phần đã tải vẫn còn.';
+  }catch{$('save').hidden=false;$('savetxt').textContent='Chưa tải được. Bạn kiểm tra mạng rồi thử lại nhé.'}
+  $('save').disabled=false;$('bar').hidden=true;
+};
+// storing the app for offline use starts only after the shelf is on screen and the line is quiet
+const calm=async()=>{
+  if(document.readyState!=='complete')await new Promise(q=>addEventListener('load',q,{once:true}));
+  await new Promise(q=>setTimeout(q,1500));
+  while(!$('read').hidden&&!(snd&&got===snd.length))await new Promise(q=>setTimeout(q,1000));
+};
+if('serviceWorker'in navigator&&isSecureContext)
+  (navigator.serviceWorker.controller?Promise.resolve():calm()).then(()=>navigator.serviceWorker.register('sw.js')).then(()=>navigator.serviceWorker.ready).then(async()=>{
+    if(!navigator.serviceWorker.controller)await new Promise(q=>navigator.serviceWorker.addEventListener('controllerchange',q,{once:true}));
+    await saved()}).catch(()=>{});
+
+}
+</script>
+<script>/* Đếm lượt mở, cộng dồn, không cookie, không nhận dạng ai: tên trang, đến từ đâu, loại máy, tỉnh (ước đoán theo địa chỉ mạng, hỏi ipwho.is, chỉ đếm tên tỉnh), chơi quá 1, 5, 15 phút. Mỗi lần mở cửa sổ tính một lượt, mất mạng thì bỏ qua. */
+(()=>{try{const p='sach',k='dem-luot-'+p,S=sessionStorage,U=navigator.userAgent;if(location.hostname!=='project.imiu.info'||navigator.webdriver)return;
+const hit=x=>fetch('https://abacus.jasoncameron.dev/hit/goc-choi-cua-be-7k2m/'+x,{credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',keepalive:true});
+if(!S.getItem(k)){S.setItem(k,'1');hit(p).catch(()=>{try{S.removeItem(k)}catch{}});
+let h='';try{h=new URL(document.referrer).hostname}catch{}if(h==='trungdoanhong.github.io')h=S.getItem('nguon-cu')||'';
+const n=h==='project.imiu.info'?'hub':/instagram/i.test(h+U)?'ig':/facebook|FBAN|FBAV|messenger/i.test(h+U)||/[?&]fbclid=/.test(location.search)?'fb':/zalo/i.test(h+U)?'zalo':/tiktok|musical_ly|bytedance/i.test(h+U)?'tiktok':/(^|\.)(google|bing|coccoc|duckduckgo|yahoo)\./.test(h)?'tim':h?'khac':matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches||navigator.standalone?'cai':'thang';
+const m=/iPad|Tablet/i.test(U)||/Macintosh/.test(U)&&navigator.maxTouchPoints>1||/Android/.test(U)&&!/Mobile/.test(U)?'bang':/Mobi|iPhone|Android/i.test(U)?'thoai':'tinh';
+hit('nguon-'+p+'-'+n).catch(()=>{});hit('may-'+p+'-'+m).catch(()=>{});
+/* tỉnh cũ đổi sang tỉnh sau sáp nhập 2025; nn = nước ngoài, kr = không rõ */
+const O={'03':'07','06':'02',53:'69',70:'68',14:'68',54:'56',20:'66',63:'18',67:'18',61:'HP',24:'25',27:'DN',28:'29',31:'30',36:'34',72:'35',40:'35',32:'33',43:'SG',57:'SG',58:'39',41:'37',50:'49',51:'49',46:'45',52:'CT',73:'CT',55:'59',47:'44'};
+const L='HN HP DN SG CT 26 04 71 01 05 09 13 21 22 23 07 02 69 68 56 66 18 25 29 30 34 35 33 39 37 49 45 59 44'.split(' '),g='tinh-'+(p==='trang-chung'?'hub':'app')+'-',z=S.getItem('dem-tinh');
+if(z)hit(g+z).catch(()=>{});else{const A=new AbortController();setTimeout(()=>A.abort(),8000);
+fetch('https://ipwho.is/?fields=success,country_code,region_code',{credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',signal:A.signal}).then(r=>r.json()).then(d=>{if(!d.success||!d.country_code)return'kr';if(d.country_code!=='VN')return'nn';const c=O[d.region_code]||d.region_code;return L.includes(c)?c:'kr'}).catch(()=>'kr').then(c=>{if(c!=='kr')try{S.setItem('dem-tinh',c)}catch{}hit(g+c).catch(()=>{})})}}
+if(p!=='trang-chung'){const q='choi-'+p;let s=+S.getItem(q)||0;const t=setInterval(()=>{if(document.visibilityState!=='visible')return;s+=10;try{S.setItem(q,s)}catch{}if(s===60||s===300||s===900)hit(q+'-'+s/60).catch(()=>{});if(s>=900)clearInterval(t)},10000);if(s>=900)clearInterval(t)}}catch{}})()</script>
+<!--GOC-CHUNG--><script>/* Phần dùng chung cho mọi trò trong Góc chơi của bé. cong-cu/gom.mjs chép vào cuối index.html của từng trò, đừng sửa ở đó.
+   1. Vuốt hoặc bấm quay lại: lùi một màn trong trò; đang ở màn đầu thì về trang chung, không văng khỏi web.
+   2. Nút tròn: mở bảng chọn trò khác.
+   Cách làm: mỗi màn sâu thêm một bậc thì ghi thêm một mục vào lịch sử trình duyệt. Mỗi trò chỉ khai báo sau() = đang sâu mấy bậc, len() = lùi một bậc. */
+(() => {
+  if (window.top !== window) return;
+  const $ = q => document.querySelector(q), seen = q => { const e = $(q); return !!e && !e.hidden; }, app = location.pathname.split('/').filter(Boolean).at(-1) || '', bam = q => { const e = $(q); e?.click(); return !!e; };
+
+  /* ---------- từng trò ---------- */
+  const vuon = { // loài kiến, loài ong
+    sau: () => (document.body.dataset.mode !== 'feed') + !!$('#screen .reader') + seen('#follow') + !!$('#parents')?.open,
+    len: () => { if ($('#parents')?.open) $('#parents').close(); else if (seen('#follow')) bam('#unfollow'); else if (!bam('#screen .reader button.round')) bam('#nav [data-m=feed]'); },
+    css: '#gc-nut{left:calc(12px + env(safe-area-inset-left,0px));top:calc(11px + env(safe-area-inset-top,0px))}#bar{padding-left:calc(66px + env(safe-area-inset-left,0px))}@media(max-width:430px){#bar{gap:4px;padding-left:54px;padding-right:6px}#gc-nut{left:6px;width:43px;height:43px}#lang button{padding-left:6px;padding-right:6px;font-size:13px}#stats{gap:4px}}@media(max-height:560px) and (orientation:landscape){body.in #gc-nut{left:calc(94px + env(safe-area-inset-left,0px))}#bar{padding-left:calc(149px + env(safe-area-inset-left,0px))}}',
+  };
+  const TRO = {
+    'the-gioi-loai-kien': vuon, 'the-gioi-loai-ong': vuon,
+    'tu-do-lap-lanh': {
+      sau: () => { const s = window.G?.E.screen, d = { stories: 1, songs: 1, games: 1, album: 1, parents: 1, photo: 2, story: 2, sing: 2, quiz: 2, pairs: 2 }[s] ?? 0; return s === 'studio' ? ($('.tools [aria-label^="Bộ đồ"]') || !$('.tools') ? 1 : 2) : d + (s === 'album' && !!$('.shown')); },
+      len: () => { if (window.G.E.screen === 'album' && bam('.shown [aria-label="Đóng"]')) return; if (!bam('.top [aria-label="Về"]')) window.G.go(window.G.home); },
+      dau: () => ['start', 'home'].includes(window.G?.E.screen),
+      css: '#gc-nut{right:calc(1rem + env(safe-area-inset-right,0px));top:calc(.95rem + env(safe-area-inset-top,0px))}body.gc-dau .top{padding-right:calc(1rem + 58px)}',
+    },
+    'be-doc-sach': {
+      goc: () => +!!location.hash.slice(1), sau: () => +!!location.hash.slice(1),
+      len: () => { history.replaceState({ d: 0 }, '', location.pathname + location.search); dispatchEvent(new HashChangeEvent('hashchange')); },
+      css: '#gc-nut{position:absolute;right:calc(14px + env(safe-area-inset-right,0px));top:calc(14px + env(safe-area-inset-top,0px))}',
+    },
+    'tiem-banh': {
+      sau: () => (!$('#app > :not(.boot)') || $('.world.vil') || $('.home.tiles') ? 0 : $('.play') ? 2 : 1) + !!$('.shade'),
+      len: () => { if ($('.shade')) dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', cancelable: true })); else if (!bam('#hm') && !bam('button#bk')) window.home?.(); },
+      css: '#gc-nut{right:calc(14px + env(safe-area-inset-right,0px));top:calc(70px + env(safe-area-inset-top,0px))}',
+    },
+  };
+  const T = TRO[app]; if (!T) return;
+
+  /* ---------- nút tròn và bảng chọn trò ---------- */
+  const GAME = [['/the-gioi-loai-ong/', 'ong', 'Loài ong'], ['/the-gioi-loai-kien/', 'kien', 'Loài kiến'], ['/tu-do-lap-lanh/', 'vay', 'Tủ đồ lấp lánh'], ['/be-doc-sach/', 'sach', 'Bé đọc sách'], ['/tiem-banh/', 'tiem-banh', 'Tiệm bánh Toán học']];
+  const KHOA = [['https://sinh-vat-tren-trai-dat.deltaxrobotics.workers.dev/', 'sinh-vat', 'Sinh vật trên Trái Đất'], ['https://co-the-cua-be.deltaxrobotics.workers.dev/', 'co-the-ngang', 'Thành phố bên trong bé'], ['https://vu-tru-cua-chung-ta.deltaxrobotics.workers.dev/', 'vu-tru', 'Vũ trụ của chúng ta']];
+  const css = document.createElement('style'); css.textContent = `
+#gc-nut{position:fixed;z-index:15;width:46px;height:46px;margin:0;padding:0;border:0;border-radius:50%;display:grid;place-items:center;background:#1763d6;color:#fff;box-shadow:0 3px 0 #0d428f,0 5px 12px #0003;cursor:pointer;touch-action:manipulation}
+#gc-nut[hidden]{display:none}#gc-nut svg{width:26px;height:26px;display:block}#gc-nut:active{transform:translateY(2px);box-shadow:0 1px 0 #0d428f}
+#gc-nut:focus-visible,#gc-bang :focus-visible{outline:4px solid #ffc42e;outline-offset:2px}
+#gc-bang{position:fixed;inset:0;margin:auto;width:min(760px,calc(100vw - 20px));max-width:none;height:fit-content;max-height:calc(100dvh - 20px);overflow:auto;overscroll-behavior:contain;touch-action:pan-y;box-sizing:border-box;padding:14px;border:0;border-radius:26px;background:#fff6dc;color:#4a2410;font-family:"Baloo 2",system-ui,sans-serif;text-align:left}
+#gc-bang::backdrop{background:#1b0d04b3}
+#gc-bang h2{margin:0;font:800 23px/1.2 "Baloo 2",system-ui,sans-serif;color:inherit}#gc-bang h3{margin:14px 0 6px;font:800 18px/1.2 "Baloo 2",system-ui,sans-serif;color:inherit}
+#gc-bang .d{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#gc-bang .x{flex:none;width:46px;height:46px;padding:0;border:0;border-radius:50%;display:grid;place-items:center;background:#4a2410;color:#fff;cursor:pointer}#gc-bang .x svg{width:24px;height:24px}
+#gc-bang .l{display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:10px}
+#gc-bang a{display:block;overflow:hidden;border-radius:18px;background:#fff;color:#4a2410;text-decoration:none;font:700 16px/1.2 "Baloo 2",system-ui,sans-serif;box-shadow:0 3px 0 #e2c79a}
+#gc-bang a img{position:static;display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;background:#e9d3a8;border-radius:0}#gc-bang a b{display:block;padding:7px 10px 5px;font-weight:700}
+#gc-bang a[aria-current]{outline:4px solid #1763d6;outline-offset:-4px}
+#gc-bang .h{margin-top:14px;padding:12px;text-align:center;background:#1763d6;color:#fff;font-size:19px;box-shadow:0 3px 0 #0d428f}` + T.css; document.head.append(css);
+  const nut = document.createElement('button'); nut.type = 'button'; nut.id = 'gc-nut'; nut.setAttribute('aria-label', 'Chọn trò khác'); nut.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2.4"/><rect x="13" y="3" width="8" height="8" rx="2.4"/><rect x="3" y="13" width="8" height="8" rx="2.4"/><rect x="13" y="13" width="8" height="8" rx="2.4"/></svg>';
+  let bang = null;
+  const o = ([u, i, t]) => `<a href="${u}"${u === `/${app}/` ? ' aria-current="page"' : ''}><img src="/img/nho/${i}.webp" alt="" width="360" height="240"><b>${t}</b></a>`;
+  nut.onclick = () => {
+    if (!bang) {
+      bang = document.createElement('dialog'); bang.id = 'gc-bang'; bang.setAttribute('aria-label', 'Chọn trò khác');
+      bang.innerHTML = `<div class="d"><h2>Bé muốn chơi gì?</h2><button type="button" class="x" aria-label="Đóng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><h3>Game cho bé</h3><div class="l">${GAME.map(o).join('')}</div><h3>Li kì khoa học</h3><div class="l">${KHOA.map(o).join('')}</div><a class="h" href="/">Về trang Góc chơi của bé</a>`;
+      bang.onclick = e => {
+        if (e.target === bang || e.target.closest('.x')) return bang.close(); const a = e.target.closest('a'); if (!a || e.ctrlKey || e.metaKey) return;
+        e.preventDefault(); if (a.hasAttribute('aria-current')) return bang.close(); location.replace(a.href); // thay luôn mục của bảng này, để bấm lùi thì về lại đúng trò đang chơi
+      };
+      document.body.append(bang);
+    }
+    bang.showModal(); xem();
+  };
+  document.body.append(nut);
+  // Chạm lên nút hay lên bảng thì trò ở dưới không được nhận theo
+  for (const t of ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'mousedown', 'keydown']) nut.addEventListener(t, e => e.stopPropagation());
+
+  /* ---------- quay lại ---------- */
+  const sau = () => T.sau() + !!bang?.open, len = () => bang?.open ? bang.close() : T.len(), bac = s => s?.d ?? (T.goc ? T.goc() : 0);
+  // Mở thẳng từ Facebook, Zalo hay link cũ thì dưới trò không có trang nào của mình: lót trang chung vào đó. App cài riêng thì để máy tự lo.
+  let nha = false; try { nha = new URL(document.referrer).origin === location.origin && history.length > 1; } catch { /* không rõ từ đâu tới */ }
+  const cai = matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone === true;
+  let lot = !nha && !cai && !history.state, dich = null, luc = 0, cho = 0;
+  if (history.state?.goc) location.replace('/');
+  // Trình duyệt bỏ qua những mục lịch sử được thêm khi chưa có ai chạm vào trang, nên chờ lần chạm đầu tiên rồi mới lót.
+  addEventListener('click', () => { if (lot) { lot = false; const d = bac(null); history.replaceState({ goc: 1 }, ''); history.pushState({ d }, ''); } setTimeout(xem, 0); }, true);
+  addEventListener('popstate', e => { cho = 0; if (e.state?.goc) { location.replace('/'); return; } dich = bac(e.state); luc = 0; xem(); });
+  function xem() {
+    nut.hidden = T.dau ? !T.dau() : app === 'tiem-banh' || app === 'be-doc-sach' ? T.sau() > 0 : false; document.body.classList.toggle('gc-dau', !nut.hidden);
+    const now = performance.now(), n = sau();
+    if (dich !== null) { if (n <= dich) dich = null; else { if (now - luc > 900) { luc = now; len(); if (sau() <= dich) dich = null; } return; } } // có màn đổi chậm: chờ rồi mới lùi tiếp
+    if (history.state?.goc || now < cho) return; const co = bac(history.state), m = sau();
+    if (m > co) { if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return; for (let i = co + 1; i <= m; i++) history.pushState({ d: i }, ''); }
+    else if (m < co) { cho = now + 1000; history.go(m - co); } // bé về bằng nút trong trò: lịch sử lùi theo
+  }
+  setInterval(xem, 250); addEventListener('pageshow', e => { if (e.persisted) { bang?.close(); cho = 0; xem(); } }); xem();
+  // Sách: nút về tủ sách lùi đúng một mục, thay vì chồng thêm mục mới
+  if (app === 'be-doc-sach') {
+    let tuKe = false; addEventListener('hashchange', e => { tuKe = !!location.hash.slice(1) && !new URL(e.oldURL || location.href).hash.slice(1); });
+    document.addEventListener('click', e => { if (!e.target.closest?.('#back')) return; e.stopImmediatePropagation(); e.preventDefault(); if (tuKe) { tuKe = false; history.back(); } else T.len(); }, true);
+  }
+})();</script><!--/GOC-CHUNG-->
+</body>
+</html>
