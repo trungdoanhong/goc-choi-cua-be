@@ -1,4 +1,9 @@
-/* Nhận tiến độ chơi từ địa chỉ cũ (trungdoanhong.github.io) khi trang cũ chuyển bé sang đây. Chỉ nhận khi đúng là trang cũ gửi, và không ghi đè những gì đã có ở đây. */
-(() => { const m = /^#chuyen=([^&]*)/.exec(location.hash); if (!m) return; let d = {};
-  try { if (document.referrer.startsWith('https://trungdoanhong.github.io/')) { d = JSON.parse(decodeURIComponent(m[1])); for (const [k, v] of Object.entries(d.s || {})) if (/^(the-gioi-loai-(kien|ong)|tu-do-lap-lanh|bedocsach)/.test(k) && typeof v === 'string' && localStorage.getItem(k) === null) localStorage.setItem(k, v); if (d.n) sessionStorage.setItem('nguon-cu', d.n); } } catch { /* máy chặn lưu */ }
+/* Nhận tiến độ chơi từ địa chỉ cũ (trungdoanhong.github.io). Trang cũ chuyển bé sang đây thì nhận luôn. Bé vào thẳng đây (từ trang chung, nút chọn trò) mà máy này chưa có gì của trò thì ghé trang cũ đúng một lần để lấy, trang cũ tự chuyển về lại. Chỉ nhận khi đúng là trang cũ gửi, và không ghi đè những gì đã có ở đây. */
+(() => { const tro = location.pathname.split('/').filter(Boolean)[0], dau = 'goc-da-hoi-' + tro, m = /^#chuyen=([^&]*)/.exec(location.hash), cua = /^(the-gioi-loai-(kien|ong)|tu-do-lap-lanh|bedocsach)/; let d = {};
+  if (!m) { try { if (location.hostname !== 'project.imiu.info' || window.top !== window || !navigator.onLine || localStorage.getItem(dau) || Object.keys(localStorage).some(k => k.startsWith(tro === 'be-doc-sach' ? 'bedocsach' : tro))) return;
+      localStorage.setItem(dau, '0'); localStorage.removeItem(dau); // máy chặn lưu thì dừng ở đây, không ghé vòng
+      try { const h = new URL(document.referrer).hostname; if (h !== location.hostname) sessionStorage.setItem('nguon-cu', h); } catch { /* vào thẳng */ }
+      document.documentElement.style.visibility = 'hidden'; setTimeout(() => { document.documentElement.style.visibility = ''; }, 6000);
+      location.replace('https://trungdoanhong.github.io/' + tro + '/' + location.search + location.hash); } catch { /* máy chặn lưu */ } return; }
+  try { localStorage.setItem(dau, '1'); if (document.referrer.startsWith('https://trungdoanhong.github.io/')) { d = JSON.parse(decodeURIComponent(m[1])); for (const [k, v] of Object.entries(d.s || {})) if (cua.test(k) && typeof v === 'string' && localStorage.getItem(k) === null) localStorage.setItem(k, v); if (d.n && d.n !== location.hostname) sessionStorage.setItem('nguon-cu', d.n); } } catch { /* máy chặn lưu */ }
   history.replaceState(null, '', location.pathname + location.search + (typeof d.h === 'string' && /^#[\w-]+$/.test(d.h) ? d.h : '')); })();
