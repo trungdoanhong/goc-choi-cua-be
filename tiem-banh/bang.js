@@ -44,7 +44,7 @@ function bcMoi(lv,ep){
 }
 const bcVt=(x,y,w,h,them='')=>`style="--x:${+x.toFixed(2)};--y:${+y.toFixed(2)};--w:${+w.toFixed(2)};--h:${+h.toFixed(2)}${them}"`;
 const bcDat=(e,x,y)=>{e.style.setProperty('--x',+x.toFixed(2));e.style.setProperty('--y',+y.toFixed(2))};
-const bcKhung=cd=>{frame(4,0,bakery);$('.play').classList.add('bc','bcd');return cd.R={stage:$('.stage'),foot:$('.foot'),miss(){cd.bad++}}};
+const bcKhung=cd=>{frame(4,0,bakery);$('.play').classList.add('bc','bcd','bcxp');return cd.R={stage:$('.stage'),foot:$('.foot'),miss(){cd.bad++}}};
 const bcBuoc=i=>$$('.play .steps i').forEach((e,k)=>e.className=k<i?'on':k==i?'now':'');
 // Các thẻ đang nằm trong cột i, từ dưới lên
 const bcThe=i=>$$(`.bck.in[data-i="${i}"]`).sort((a,b)=>a.dataset.r-b.dataset.r);
@@ -61,7 +61,7 @@ const bcTat=cd=>{cd.luot++;const v=$('#bv');if(v)v.hidden=true;$$('.bck').forEac
 // Dựng bảng: bên trái là các cột kẻ ô (dưới chân cột là hình loại bánh), bên phải là khay thẻ của hôm nay. Mọi thứ đặt theo ô.
 function bcBan(cd){
  const{lv,ks,qua,bai,tong}=cd,H=BC_R[lv],ax=lv>2?.6:0,xc=i=>ax+i*BC_BU,x1=ax+ks.length*BC_BU-(BC_BU-1)+.8,rk=3*BC_CU-(BC_CU-1),hk=Math.ceil(bai.length/3),hinh=ks.map(bcHinh);
- Object.assign(cd,{hang:H,xc,hinh});
+ Object.assign(cd,{hang:H,xc,hinh,gon:lv<4?+(x1-.8+(lv==3?.35:0)).toFixed(2):0});
  const cot=ks.map((k,i)=>`<button class="bca bcc" data-i="${i}" ${bcVt(xc(i),0,1,H+BC_CH,`;--c:${BC_K[k][1]};--r:${H}`)} disabled aria-label="${U('Cột','Column:')} ${bcTen(k)}"><span class="bco">${rep(H,()=>'<i></i>')}</span><i class="bcl">${hinh[i]}</i></button><div class="bca bcn" data-i="${i}" ${bcVt(xc(i),H-tong[i]-.8,1,.8)} hidden><b>${tong[i]}</b></div>`).join('');
  const truc=lv>2?rep(H,r=>`<b class="bca bcx" ${bcVt(0,H-1-r,ax,1)}>${r+1}</b>`):'';
  const cu=qua.map((v,i)=>rep(v,r=>`<div class="bca bck in qua" data-i="${i}" data-r="${r}" ${bcVt(xc(i),H-1-r,1,1)} role="img" aria-label="${bcTen(ks[i])}, ${U('hôm qua','yesterday')}">${hinh[i]}<em hidden>${r+1}</em></div>`)).join('');
@@ -88,9 +88,11 @@ function bcXep(cd){
  const{R:Rr,lv,qua,bai}=cd,who=BC_THO,dem=qua.slice();let con=bai.length;
  const bam=b=>{if(b.classList.contains('in'))return;const i=+b.dataset.i,r=dem[i]++;b.classList.add('in','bay');b.disabled=true;b.dataset.r=r;b.style.setProperty('--g','0deg');bcDat(b,cd.xc(i),cd.hang-1-r);$('em',b).textContent=r+1;
   snd.pop(dem[i]);say(num(dem[i]),true);setTimeout(()=>b.classList.remove('bay'),W3.calm()?0:420);
-  if(--con)return;$('#bp').classList.add('het');
-  setTimeout(()=>{if(Rr.stage.isConnected)datOk(who,lv>2?L('Xếp xong rồi! Bên cạnh bảng có các số. Cột cao tới số nào thì bánh đó bán được bấy nhiêu cái.','All sorted! The numbers beside the chart tell you how many cakes: just see how high each column reaches.')
-   :L('Xếp xong rồi! Giờ nhìn bảng là biết ngay: cột nào cao hơn thì bánh đó bán được nhiều hơn.','All sorted! Now the chart shows it at a glance: the taller the column, the more of that cake we sold.'),'',()=>{bcBuoc(2);bcHoi(cd)})},W3.calm()?200:650)};
+  if(--con)return;$('#bp').classList.add('het');const nhanh=W3.calm();
+  // thẻ cuối đã vào cột: khay thẻ biến hẳn, tấm bảng thu gọn quanh các cột rồi Thỏ mới nói
+  setTimeout(()=>{if(!Rr.stage.isConnected)return;$('#bp').hidden=true;if(cd.gon)$('#bt').style.setProperty('--C',cd.gon)},nhanh?0:400);
+  setTimeout(()=>{if(Rr.stage.isConnected){$('.play').classList.remove('bcxp');datOk(who,lv>2?L('Xếp xong rồi! Bên cạnh bảng có các số. Cột cao tới số nào thì bánh đó bán được bấy nhiêu cái.','All sorted! The numbers beside the chart tell you how many cakes: just see how high each column reaches.')
+   :L('Xếp xong rồi! Giờ nhìn bảng là biết ngay: cột nào cao hơn thì bánh đó bán được nhiều hơn.','All sorted! Now the chart shows it at a glance: the taller the column, the more of that cake we sold.'),'',()=>{bcBuoc(2);bcHoi(cd)});fit(1.8)}},nhanh?200:900)};
  tell(who,lv==1?L('Thẻ nằm lộn xộn thế này thì khó biết bánh nào bán được nhiều hơn. Bé chạm vào từng thẻ nhé! Thẻ sẽ bay lên cột của mình, mỗi ô một thẻ.','With the cards all mixed up, it is hard to tell which cake sold more. Tap each card! It will fly up to its own column, one card in each square.')
   :lv==4?L('Thẻ viền xanh là bánh bán hôm qua. Bé chạm vào từng thẻ của hôm nay, thẻ sẽ xếp chồng lên trên nhé!','The cards with a blue edge are yesterday’s cakes. Tap each of today’s cards and it will stack on top!')
   :L('Bé chạm vào từng thẻ để xếp lên bảng nhé! Mỗi loại bánh một cột, mỗi ô một thẻ.','Tap each card to put it on the chart! One column for each kind of cake, one card in each square.'));

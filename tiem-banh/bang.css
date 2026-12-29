@@ -3,7 +3,7 @@
 /* flex:none: khung không được co hẹp hơn tấm bảng, kẻo phần tự thu phóng (fit) đo sai bề ngang */
 .bcw{display:flex;align-items:center;justify-content:center;flex:none;margin:auto;padding:8px 8px 12px}
 /* Tấm bảng: mọi thứ đặt theo ô (--x, --y, --w, --h), một ô rộng --u */
-.bct{--u:44px;--p:calc(var(--u)*.24);position:relative;width:calc(var(--u)*var(--C) + var(--p)*2);height:calc(var(--u)*var(--R) + var(--p)*2);flex:none;border-radius:20px;background:#fffdf4;box-shadow:0 0 0 5px #f6dcae,0 6px 0 5px #dba95f}
+.bct{--u:44px;--p:calc(var(--u)*.24);position:relative;width:calc(var(--u)*var(--C) + var(--p)*2);height:calc(var(--u)*var(--R) + var(--p)*2);flex:none;border-radius:20px;background:#fffdf4;box-shadow:0 0 0 5px #f6dcae,0 6px 0 5px #dba95f;transition:width .38s ease}
 .bca{position:absolute;left:calc(var(--p) + var(--x)*var(--u));top:calc(var(--p) + var(--y)*var(--u));width:calc(var(--w)*var(--u));height:calc(var(--h)*var(--u))}
 .bca[hidden]{display:none}
 /* Một cột: các ô kẻ sẵn, dưới chân là hình loại bánh. Cả cột là một nút (chỉ bấm được khi Thỏ hỏi về cột) */
@@ -66,6 +66,6 @@
  .bcd .foot .eq{font-size:30px}
 }
 @media(min-width:600px) and (max-width:759px) and (max-height:740px){.bcd .foot .eq{font-size:25px;padding:8px 10px 5px}.bcd .foot .big{padding:8px 14px;font-size:20px}}
-/* Màn hẹp mà thấp (điện thoại nhỏ): hàng nút thấp lại để tấm bảng đủ to; lúc bé chạm vào thẻ hay vào cột (khung nút trống) thì khung nút ẩn đi, nhường chỗ cho tấm bảng */
-@media(max-width:599px) and (max-height:700px){.bc .foot:empty{display:none}.bcw{padding:4px 6px 9px}.bc .foot{min-height:78px;padding:8px 10px 10px}.bc .foot .opt{min-height:70px;min-width:78px;font-size:38px}.bcm .opt{min-height:74px}.bcm .opt span{width:40px}}
-@media(prefers-reduced-motion:reduce){.bcc:not(:disabled) .bcl,.bck.du::before{animation:none}.bck,.bck::before,.bck>:is(svg,.i3){transition:none}}
+/* Màn hẹp mà thấp (điện thoại nhỏ): hàng nút thấp lại để tấm bảng đủ to; lúc bé xếp thẻ (khung nút trống) thì khung nút ẩn đi, nhường chỗ cho tấm bảng còn rộng vì có khay thẻ */
+@media(max-width:599px) and (max-height:700px){.bcxp .foot:empty{display:none}.bcw{padding:4px 6px 9px}.bc .foot{min-height:78px;padding:8px 10px 10px}.bc .foot .opt{min-height:70px;min-width:78px;font-size:38px}.bcm .opt{min-height:74px}.bcm .opt span{width:40px}}
+@media(prefers-reduced-motion:reduce){.bcc:not(:disabled) .bcl,.bck.du::before{animation:none}.bck,.bck::before,.bck>:is(svg,.i3),.bct{transition:none}}
