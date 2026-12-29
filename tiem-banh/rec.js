@@ -54,7 +54,7 @@ const VX={
 // (câu "Bay tới … nào!", mảnh nhiều nước cùng dùng), còn lại mỗi nước một nhóm (jp, cn, kr, gb, fr), xếp theo thứ tự bé gặp khi chơi nước đó.
 // Câu nào không phủ được bằng clip, hoặc gói tiếng không về kịp, thì say() đọc bằng đường cũ (giọng của máy, giọng của Claude).
 const Rec={
- MAN:{vi:'vi-dad37f7b.json',en:'en-0b5f8758.json'},DIR:'v/',
+ MAN:{vi:'vi-caa68ab9.json',en:'en-ee61263b.json'},DIR:'v/',
  // Gói có nhóm (phần đi các nước) chỉ tải dần khi nhóm đó được gọi; câu nào cần đọc ngay thì gói của câu đó vẫn được tải riêng.
  // go[nhóm]: 1 là nước bé đã từng tới (trip.js báo qua Rec.trav; tải sau các gói thường); từ 2 trở lên là bé vừa mở sân bay (nhóm x) hoặc vừa bay tới nước đó
  // (Rec.want; tải trước các gói thường, nhóm gọi sau cùng đi trước).

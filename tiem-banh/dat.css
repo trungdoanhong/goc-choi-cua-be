@@ -1,0 +1,115 @@
+/* Đặt bánh sinh nhật (dat.js). Lớp riêng đều bắt đầu bằng "od"; màn chơi mang lớp .play.dat (đi lấy thêm ở nông trại: .dnt).
+   Nút thứ ba ở đáy tiệm bánh: .dock.three */
+.play.dat{background:repeating-linear-gradient(90deg,#fff3f7 0 38px,#ffe4ed 38px 76px)}
+.play.dat.dnt{background:repeating-linear-gradient(90deg,#ecfbe6 0 38px,#d9f5d3 38px 76px)}
+/* Hình nặn 3D nhỏ so với ô: phóng lên */
+.dat img.i3.odfl{transform:scale(1.5)}.dat img.i3.odeg{transform:scale(1.2)}
+/* Tờ giấy đặt bánh ghim trên bảng */
+.odw{display:flex;flex-wrap:wrap;gap:18px 24px;justify-content:center;align-items:flex-start;padding:12px 6px 6px}
+.odn{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:20px 14px 10px;min-width:150px;max-width:236px;background:#fff7b8;border-radius:6px 6px 20px 6px;box-shadow:0 6px 0 #e8cf6a,0 12px 14px #4a352622;transform:rotate(-2deg)}
+.odn+.odn{transform:rotate(2deg);background:#d9f3ff;box-shadow:0 6px 0 #9fd2ee,0 12px 14px #4a352622}
+.odn::before{content:"";position:absolute;top:-9px;left:50%;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:#ff5a8a;box-shadow:inset -3px -3px 0 #d83c6c,0 3px 0 #4a352633}
+.odf{width:58px;display:block}
+.odk{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;max-width:200px}
+.odm{display:flex;align-items:center;gap:4px;font-size:15px;font-weight:800;line-height:1.5;color:#7a5200;background:#fff;border-radius:12px;padding:1px 10px 0 5px}
+.odm svg{width:22px;height:22px;flex:none}
+/* Sổ công thức cho một cái bánh, và từng cái bánh chờ đủ món */
+.odc{gap:12px}
+.odr{padding-top:8px;padding-bottom:8px}
+.odr .ln{gap:8px;justify-content:center;flex-wrap:nowrap}
+.ods{display:flex;gap:3px;align-items:center;justify-content:center}
+.ods .tok{width:34px;height:34px}.ods .tok :is(svg,.i3){width:34px;height:34px}
+.odg{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;max-width:520px}
+.odb{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 10px 10px;min-width:98px;border-radius:20px;background:var(--paper);box-shadow:0 6px 0 #e5d0a2;transition:transform .1s}
+.odb:active{transform:translateY(3px)}
+.odb.full{background:#dff7e8;box-shadow:0 6px 0 #a9dfc0}
+.odb>.tok{width:54px;height:54px}.odb>.tok :is(svg,.i3){width:54px;height:54px}
+.odrw{display:grid;grid-template-columns:repeat(var(--c,1),auto);gap:3px 22px;justify-content:center;background:var(--paper);border-radius:18px;padding:8px 14px;box-shadow:0 5px 0 #e5d0a2}
+.odl{gap:8px;flex-wrap:nowrap}
+.odl>.tok{width:38px;height:38px}.odl>.tok :is(svg,.i3){width:38px;height:38px}
+@media(min-width:700px){.odrw{--c:2}}
+/* Khay đủ số ô cần, và tủ bếp */
+.odt{gap:16px;align-items:flex-start}
+.odto{display:grid;grid-template-columns:repeat(var(--n,5),34px);gap:4px;justify-content:center}
+.odto .tok{width:34px;height:34px}.odto .tok :is(svg,.i3){width:34px;height:34px}
+.odto .tok.v{visibility:hidden}
+.odto .tok.e.qt{font-size:22px;font-weight:800;line-height:34px;padding:0;text-align:center}
+.odkh{background:#eef4fb;border:4px solid #8fa3b8;box-shadow:0 5px 0 #6f859c}
+.odkh h3 b,.odu h3 b{font-size:25px;line-height:1;vertical-align:-2px}
+.odkh h3{display:flex;gap:6px 12px;justify-content:center;align-items:center;flex-wrap:wrap}
+.odco{background:#fff;border-radius:12px;padding:1px 10px 0;box-shadow:inset 0 0 0 2px #8fa3b8;animation:pop .35s}.odco[hidden]{display:none}
+.odu{background:#fbe3bd;border:5px solid #c98d4f;border-radius:14px;box-shadow:0 6px 0 #a56e37;min-width:150px}
+.odu.hint{animation:odring 1.5s ease-in-out infinite}
+@keyframes odring{50%{box-shadow:0 6px 0 #a56e37,0 0 0 8px #ffd648cc}}
+/* Tờ giấy đi lấy thêm, giỏ, và chỗ lấy ở nông trại */
+.odly{gap:14px 18px}
+.odly>.col{gap:10px}
+.odj{min-width:132px}
+.odjr{display:flex;flex-wrap:wrap;gap:2px 10px;justify-content:center}
+.odi{display:flex;align-items:center;gap:8px;justify-content:center;position:relative;padding:1px 28px 1px 4px}
+.odi .tok{width:36px;height:36px}.odi .tok :is(svg,.i3){width:36px;height:36px}
+.odi b{font-size:30px;line-height:1;min-width:24px;text-align:left}
+.odi.ok::after{content:"";position:absolute;right:8px;top:50%;width:8px;height:15px;border:solid #389367;border-width:0 5px 5px 0;transform:translateY(-65%) rotate(42deg)}
+.odq{background:#ffedc2;border:4px solid #e5b45c;box-shadow:0 5px 0 #c9953c;width:262px;min-height:96px}
+.odq .odto{min-height:36px;grid-template-columns:repeat(var(--n,6),36px);gap:2px}
+.odq .odto .tok{width:36px;height:36px}.odq .odto .tok :is(svg,.i3){width:36px;height:36px}
+.osr{min-width:104px;min-height:104px}.osr :is(svg,.i3){width:62px;height:62px}
+/* Nướng qua đêm: trời tối rồi sáng */
+.odz{position:relative;width:min(320px,84vw);padding:72px 0 10px;border-radius:26px;overflow:hidden;background:linear-gradient(#bfe8ff,#fff3d6 70%);display:flex;flex-direction:column;align-items:center;gap:6px;isolation:isolate;box-shadow:0 6px 0 #4a352626}
+.odz::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#141b5c,#2a3a8a 60%,#4254ad);transition:opacity 1.2s}
+.odz.sang::before{opacity:0}
+.odsk{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.odmn{position:absolute;right:30px;top:12px;width:46px;transition:transform 1.2s,opacity 1.2s}
+.odz.sang .odmn{transform:translateY(-70px);opacity:0}
+.odsn{position:absolute;left:28px;top:60px;width:56px;opacity:0;transition:transform 1.2s,opacity 1.2s}.odsn svg{width:100%;display:block}
+.odz.sang .odsn{transform:translateY(-52px);opacity:1}
+.odsk i{position:absolute;background:#fff3b0;clip-path:polygon(50% 0,61% 38%,100% 38%,69% 60%,80% 100%,50% 76%,20% 100%,31% 60%,0 38%,39% 38%);animation:twk 1.4s ease-in-out infinite alternate;transition:opacity .8s}
+.odz.sang .odsk i{opacity:0}
+.odov{width:184px}.odov .oven{width:100%}
+.odct{display:flex;flex-wrap:wrap;gap:2px;justify-content:center;max-width:290px;min-height:40px;opacity:0;transition:opacity .8s .5s}
+.odz.sang .odct{opacity:1}
+.odct .tok{width:38px;height:38px}.odct .tok :is(svg,.i3){width:38px;height:38px}
+@media(prefers-reduced-motion:reduce){.odsk i,.odu.hint,.ode .odec .odbl{animation:none}}
+/* Khay bánh và hộp của từng bạn */
+.odv{gap:14px 20px}
+.odtr{min-width:150px}
+.odtr .odto{grid-template-columns:repeat(var(--n,3),44px)}
+.odtr .odto .tok,.odhb .tok{width:44px;height:44px}.odtr .odto .tok :is(svg,.i3),.odhb .tok :is(svg,.i3){width:44px;height:44px}
+.odbx{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}
+.odh{display:flex;flex-direction:column;align-items:center;gap:3px}
+.odhh{display:flex;align-items:center;gap:6px}.odhh i{width:46px;display:block}
+.odhh b{font-size:32px;font-weight:800;line-height:1;background:var(--yel);border-radius:12px;padding:5px 10px 0;min-width:40px;text-align:center}
+.odhb{width:166px;min-height:110px;border-radius:12px;background:#fff0f4;border:5px solid #ff8fab;border-top-width:12px;box-shadow:0 6px 0 #f96a8d;display:flex;flex-wrap:wrap;gap:3px;justify-content:center;align-content:center;padding:6px;cursor:pointer}
+.odhb:focus-visible{outline:4px solid #0067c1;outline-offset:2px}
+.odh+.odh .odhb{background:#eef7ff;border-color:#7cc4f0;box-shadow:0 6px 0 #57b4e9}
+/* Bạn trả tiền: mỗi cái bánh một tờ hai nghìn */
+.odpy{gap:10px}
+.odpf{display:flex;gap:6px;justify-content:center}.odpf i{width:58px;display:block}
+.odpg{display:grid;grid-template-columns:repeat(var(--n,3),auto);gap:8px 10px;justify-content:center}
+.odpc{display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 6px 8px;border-radius:16px;background:var(--paper);box-shadow:0 5px 0 #e5d0a2}
+button.odpc:active{transform:translateY(3px)}
+.odpc.on{background:#ffe5a2;box-shadow:0 5px 0 #e0a800}
+.odpc .nt{display:block}
+/* Màn kết: bánh có bóng bay, các bạn cùng vui */
+.ode .odec{position:relative;isolation:isolate}
+.ode .odec .odbl{position:absolute;left:-8%;top:-30%;width:58%;z-index:-1;pointer-events:none;transform-origin:50% 100%;animation:odbay 2.6s ease-in-out infinite alternate}
+@keyframes odbay{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+.odew{display:flex;justify-content:center}.odew :is(svg,.i3){flex:1 1 0;min-width:0;width:auto;max-width:100%}
+.end.e2 .odew.two{width:min(210px,46vw)}
+/* Điện thoại nhỏ: thu gọn màn đi lấy thêm để hình không phải co lại */
+@media(max-width:699px) and (max-height:700px){.odly{gap:8px}.odly>.col{gap:8px}.odj{padding-top:6px;padding-bottom:8px}
+ .odq{min-height:0;padding:6px 12px 8px;gap:3px}.odq h3{font-size:14px}
+ .osr{min-width:92px;min-height:78px;padding:4px 10px}.osr :is(svg,.i3){width:46px;height:46px}}
+/* Màn rộng mà thấp (khung trên máy tính, điện thoại xoay ngang): xếp ngang cho hình to hơn */
+@media(min-width:700px) and (max-height:720px){.col.odc{flex-direction:row;gap:22px;align-items:center}.odly>.col{flex-direction:row;align-items:center;gap:16px}.odpg{grid-template-columns:repeat(var(--w,6),auto)}}
+/* Đáy tiệm bánh có ba nút: màn hẹp thì hình ở trên, chữ ở dưới cho vừa một hàng */
+.dock .big.locked{background:#efe8d5;color:#7d6c5c;box-shadow:0 6px 0 #d3c6a8}
+.dock .big.locked i{opacity:.5}
+.dock .big{position:relative}
+.dock .big .lk{position:absolute;right:-6px;top:-10px;width:28px}
+@media(max-width:720px){.dock.three{gap:6px;padding:8px 6px 12px;align-items:stretch}
+ .dock.three .big{flex:1 1 0;min-width:0;max-width:150px;flex-direction:column;gap:0;padding:4px 3px 6px;font-size:15px;line-height:1.1;min-height:0;border-radius:22px;text-align:center;white-space:nowrap}
+ .dock.three .big i{width:36px;height:36px}}
+@media(max-width:380px){.dock.three .big{font-size:14px}}
+/* Màn làng phẳng: thêm ô Đặt bánh thì đủ mười bốn ô, ô cuối không cần nằm riêng một hàng nữa */
+@media(max-width:700px){.menu.od14>:last-child{grid-column:auto}}
