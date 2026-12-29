@@ -109,7 +109,7 @@ let gjPhim=null;   // hàm nghe bàn phím của lượt chỉ đường đang c
 // Bé chỉ đường cho xe. o: dich (ô phải tới), mau (màu số đếm và ô ghi số), goi (màn 1: nhắc ở chỗ rẽ, gợi ý ngay),
 //    cam(ô) (lời nói nếu không được đi vào ô đó: lối dài ở màn 3), toi(n) (tới nơi sau n ô)
 function gjLai(cd,o){
- const R=cd.R,m=cd.m,xe=cd.xe,who=GJ_THO;let n=0,lock=false,sai=0,bam=0;   // bam: số lần bé đã bấm, để lời nhắc hẹn giờ không đè lên lời vừa nói
+ const R=cd.R,m=cd.m,xe=cd.xe,who=GJ_THO,dan=Voice.last;let n=0,lock=false,sai=0,bam=0,nhac=false;   // bam: số lần bé đã bấm, để lời nhắc hẹn giờ không đè lên lời vừa nói
  R.foot.innerHTML=`<div class="gjb"><button class="big gjt tr" id="gl">${GJ_MUI[0]}<span>${U('Rẽ trái','Turn left')}</span></button><button class="big gjt th" id="gf">${GJ_MUI[1]}<span>${U('Đi thẳng','Go straight')}</span></button><button class="big gjt ph" id="gr">${GJ_MUI[2]}<span>${U('Rẽ phải','Turn right')}</span></button></div>`;
  fit(1.8);   // khung nút vừa đổi chiều cao: đo lại để bản đồ to hết mức (fit chỉ tự thu nhỏ, không tự to lại)
  gjChip(o.mau,0);
@@ -117,20 +117,22 @@ function gjLai(cd,o){
  const di=d=>{const c=ke2(d);return c&&!o.cam?.(c)?c:null};                                // ô đó có đi vào được không
  const xoa=()=>$$('.gjt').forEach(e=>e.classList.remove('hint'));
  const goiY=()=>{xoa();$(di(xe.d)?'#gf':di((xe.d+3)%4)?'#gl':'#gr').classList.add('hint')};
- const hong=(loi,ngay)=>{bam++;sai++;cd.bad++;snd.no();shake($('#gx'));tell(who,loi);if(ngay||o.goi||sai>1)goiY()};
+ const hong=(loi,ngay)=>{bam++;sai++;cd.bad++;snd.no();shake($('#gx'));nhac=true;tell(who,loi);if(ngay||o.goi||sai>1)goiY()};
+ // bé bấm đúng rồi thì khung lời trở về lời dặn chỉ đường (dan: câu vừa nói ngay trước khi lái), lặng lẽ, không đọc lại
+ const traLoi=()=>{if(!nhac||!dan)return;nhac=false;hush();tell(who,dan,0,true)};
  const re=k=>{if(lock)return;const d=(xe.d+k+4)%4,c=ke2(d),bi=c&&o.cam?.(c);
   if(bi)return hong(bi);
   if(!c)return hong(di(xe.d)?L('Bên đó không có đường. Đường vẫn đi thẳng mà!','There is no road on that side. The road goes straight on!')
    :L(`Bên ${k<0?'trái':'phải'} của mình không có đường đâu. Bé nhìn găng tay của mình nhé: găng hồng là tay trái, găng xanh là tay phải.`,`There is no road on my ${k<0?'left':'right'}. Look at my mittens: pink is my left hand, and blue is my right hand.`));
-  bam++;sai=0;xoa();xe.d=d;xe.ang+=k*90;gjXeDat(cd);snd.pop(1);say(k<0?L('Rẽ trái','Turn left'):L('Rẽ phải','Turn right'),true)};
+  bam++;sai=0;xoa();traLoi();xe.d=d;xe.ang+=k*90;gjXeDat(cd);snd.pop(1);say(k<0?L('Rẽ trái','Turn left'):L('Rẽ phải','Turn right'),true)};
  const thang=()=>{if(lock)return;const c=ke2(xe.d),bi=c&&o.cam?.(c);
   if(bi)return hong(bi);
   if(!c)return hong(m.vong&&xe.p+''==m.S0+''?L('Phía trước là ao nước, không đi thẳng được. Mình phải rẽ thôi!','That is the pond ahead, so we cannot go straight. We have to turn!'):L('Phía trước hết đường rồi. Bé xem đường rẽ sang bên nào nhé!','The road ends ahead. Which way does the road turn?'));
-  const b0=++bam;sai=0;xoa();lock=true;xe.p=c;n++;gjXeDat(cd);gjSo(c,n,o.mau);gjChip(o.mau,n);snd.pop(n);say(num(n),true);
+  const b0=++bam;sai=0;xoa();traLoi();lock=true;xe.p=c;n++;gjXeDat(cd);gjSo(c,n,o.mau);gjChip(o.mau,n);snd.pop(n);say(num(n),true);
   setTimeout(()=>{if(!R.stage.isConnected)return;lock=false;
    if(c+''==o.dich+''){R.foot.innerHTML='';return o.toi(n)}
    // màn 1: tới chỗ rẽ thì nhắc, sau khi số đếm đã đọc xong; bé rẽ rồi thì thôi
-   if(o.goi&&!di(xe.d))setTimeout(()=>{if(R.stage.isConnected&&bam==b0&&$('#gf'))tell(who,L('Tới chỗ rẽ rồi! Bé xem đường rẽ sang bên nào nhé!','Here is the turn! Which way does the road turn?'))},W3.calm()?200:650)},W3.calm()?140:430)};
+   if(o.goi&&!di(xe.d))setTimeout(()=>{if(R.stage.isConnected&&bam==b0&&$('#gf')){nhac=true;tell(who,L('Tới chỗ rẽ rồi! Bé xem đường rẽ sang bên nào nhé!','Here is the turn! Which way does the road turn?'))}},W3.calm()?200:650)},W3.calm()?140:430)};
  $('#gl').onclick=()=>re(-1);$('#gr').onclick=()=>re(1);$('#gf').onclick=thang;
  // Máy có bàn phím: mũi tên trái, lên, phải cũng là ba nút này (trái phải vẫn tính theo tay của Thỏ)
  const phim=e=>{if(!R.stage.isConnected||!$('#gf'))return removeEventListener('keydown',phim);
