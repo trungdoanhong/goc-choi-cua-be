@@ -1,0 +1,26 @@
+# Lấy bản mới nhất của các trò ở kho riêng về chung web này, mỗi giờ một lần. Muốn có ngay thì vào Actions, chọn "Gom các trò", bấm Run workflow.
+name: Gom các trò
+on:
+  schedule: [{ cron: '17 * * * *' }]
+  workflow_dispatch:
+  push: { branches: [main], paths: ['cong-cu/**', 'tiem-banh/**', '.github/workflows/gom.yml'] }
+permissions: { contents: write, pages: write }
+concurrency: gom
+jobs:
+  gom:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Lấy các kho
+        run: |
+          mkdir -p "$RUNNER_TEMP/kho"; cd "$RUNNER_TEMP/kho"
+          for r in the-gioi-loai-kien the-gioi-loai-ong tu-do-lap-lanh be-doc-sach; do git clone -q --depth 1 "https://github.com/${{ github.repository_owner }}/$r"; done
+      - run: node cong-cu/gom.mjs "$RUNNER_TEMP/kho"
+      - name: Đưa lên nếu có gì đổi
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          git add -A; if git diff --cached --quiet; then echo "Không có gì mới"; exit 0; fi
+          git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -qm "Gom bản mới của các trò"; git pull -q --rebase origin main; git push -q origin HEAD:main
+          gh api -X POST "repos/${{ github.repository }}/pages/builds" || echo "Trang sẽ tự dựng lại"

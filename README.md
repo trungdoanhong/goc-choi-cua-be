@@ -4,3 +4,7 @@ Trang project.imiu.info, chia hai phần:
 
 - Game cho bé: Thế giới loài ong, Thế giới loài kiến, Tủ đồ lấp lánh, Bé đọc sách (mỗi trò một kho riêng) và Tiệm bánh Toán học (thư mục `tiem-banh/` trong kho này, tạo bằng lệnh đóng gói, đừng sửa tay).
 - Li kì khoa học: Sinh vật trên Trái Đất, Thành phố bên trong bé, Vũ trụ của chúng ta (đặt trên Cloudflare Workers).
+
+## Các trò nằm chung ở đây
+
+Mỗi thư mục trò (`the-gioi-loai-kien`, `the-gioi-loai-ong`, `tu-do-lap-lanh`, `be-doc-sach`) là bản chép từ kho cùng tên. Đừng sửa ở đây: sửa ở kho riêng, GitHub tự chép sang mỗi giờ (`.github/workflows/gom.yml`). Phần dùng chung (vuốt quay lại, nút tròn chọn trò) nằm trong `cong-cu/chung.js`.

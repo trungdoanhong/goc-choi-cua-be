@@ -1,0 +1,4 @@
+/* Nhận tiến độ chơi từ địa chỉ cũ (trungdoanhong.github.io) khi trang cũ chuyển bé sang đây. Chỉ nhận khi đúng là trang cũ gửi, và không ghi đè những gì đã có ở đây. */
+(() => { const m = /^#chuyen=([^&]*)/.exec(location.hash); if (!m) return; let d = {};
+  try { if (document.referrer.startsWith('https://trungdoanhong.github.io/')) { d = JSON.parse(decodeURIComponent(m[1])); for (const [k, v] of Object.entries(d.s || {})) if (/^(the-gioi-loai-(kien|ong)|tu-do-lap-lanh|bedocsach)/.test(k) && typeof v === 'string' && localStorage.getItem(k) === null) localStorage.setItem(k, v); if (d.n) sessionStorage.setItem('nguon-cu', d.n); } } catch { /* máy chặn lưu */ }
+  history.replaceState(null, '', location.pathname + location.search + (typeof d.h === 'string' && /^#[\w-]+$/.test(d.h) ? d.h : '')); })();
