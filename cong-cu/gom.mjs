@@ -29,7 +29,7 @@ function gan(d, tro) {
 }
 for (const t of kho ? KHO : []) {
   const tu = join(kho, t), tam = join(goc, '.tam-' + t); phai(existsSync(join(tu, 'index.html')), `${t}: không có index.html`); rmSync(tam, { recursive: true, force: true });
-  cpSync(tu, tam, { recursive: true, filter: p => !/^(\.git|\.github|\.nojekyll|CNAME|README\.md|_headers|tools-.*)$/.test(p.slice(tu.length + 1).split('/')[0]) });
+  cpSync(tu, tam, { recursive: true, filter: p => !/^(\.git|\.github|\.nojekyll|CNAME|README\.md|_headers|tools-.*|chuyen\.html)$/.test(p.slice(tu.length + 1).split('/')[0]) });
   gan(tam, t); rmSync(join(goc, t), { recursive: true, force: true }); renameSync(tam, join(goc, t)); console.log('xong', t);
 }
 gan(join(goc, 'tiem-banh'), 'tiem-banh'); console.log('xong tiem-banh');

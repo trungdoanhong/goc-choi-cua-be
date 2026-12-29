@@ -73,6 +73,7 @@
   const sau = () => T.sau() + !!bang?.open, len = () => bang?.open ? bang.close() : T.len(), bac = s => s?.d ?? (T.goc ? T.goc() : 0);
   // Mở thẳng từ Facebook, Zalo hay link cũ thì dưới trò không có trang nào của mình: lót trang chung vào đó. App cài riêng thì để máy tự lo.
   let nha = false; try { nha = new URL(document.referrer).origin === location.origin && history.length > 1; } catch { /* không rõ từ đâu tới */ }
+  try { nha ||= sessionStorage.getItem('gc-nha') === app && history.length > 1; } catch { /* máy chặn lưu */ } // vừa ghé trang cũ lấy tiến độ về, trước đó là từ trang chung
   const cai = matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone === true;
   let lot = !nha && !cai && !history.state, dich = null, luc = 0, cho = 0;
   if (history.state?.goc) location.replace('/');
