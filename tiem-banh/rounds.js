@@ -606,13 +606,78 @@ let HDM='to',HDK=null;try{const m=localStorage.getItem('tiem-banh-hd');if(['to',
 const HDMODE=[['to','Tô theo mẫu','Trace','<path d="M7 5h10l-6 7c5-1 7 6 1 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="1 4.4"/>'],
  ['tu','Tự viết','Write','<path d="M4 20l3-1L19 7l-2-2L5 17Z" fill="currentColor"/><path d="M4 21h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'],
  ['so','Chạm số','Keys','<g fill="currentColor"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></g>']];
+/* Ô viết tay một chữ số, dùng chung cho tờ hóa đơn và góc học. P: khung chứa ô viết.
+   o: {e: chữ số phải viết, guide: có nét mẫu để tô theo, who: bạn thú đang nói, clue(): lời gợi ý khi bé viết sai số,
+       fill(nét): bé viết xong, over(): cả tờ đã xong (không nhận nét nữa), stuck(lời): bé loay hoay mãi, nơi gọi chỉ cho bé lối dễ hơn,
+       under(): (tuỳ chọn) HTML các nút đặt cạnh nút tẩy dưới ô viết, bind(): gắn việc cho các nút ấy sau mỗi lần vẽ lại ô,
+       bg: (tuỳ chọn) hình SVG lót dưới ô viết (góc học kẻ ô li), missed(n): (tuỳ chọn) bé vừa viết hỏng lần thứ n ở ô này}.
+   Trả về {stop()}: dừng nét chạy và hẹn giờ khi rời ô. */
+function oViet(P,o){
+ const e=o.e,who=o.who;let S=[],cov=null,tm=0,raf=0,miss=0,taps=0,help=false;
+ const stop=()=>{clearTimeout(tm);cancelAnimationFrame(raf)},fin=k=>{stop();o.fill(k)};
+ const pad=()=>{stop();S=[];
+  // CP: các điểm mốc dọc nét mẫu, cách nhau 5 đơn vị (lo, hi: mốc đầu và mốc cuối của từng nét); bé tô tới đâu thì mốc ở đó được tính
+  const G=(o.guide||help)?NET[e].map(netPts):null,CP=[],lo=[],hi=[];if(G)G.forEach((s,si)=>netRai([s],Math.max(2,Math.round(netLen([s])/5))).forEach(c=>{if(lo[si]==null)lo[si]=CP.length;hi[si]=CP.length;CP.push([c[0],c[1],si])}));cov=new Uint8Array(CP.length);
+  const HX=`<button class="hx" id="hx" disabled aria-label="${U('Viết lại','Write it again')}">${ic('undo')}</button>`;
+  P.innerHTML=`<div class="hsw"><svg class="hsv" id="hsv" viewBox="0 0 100 140" role="img" aria-label="${U('Ô viết số','Writing box')}">${o.bg||''}<path class="nl" d="M8 14H92M8 126H92"/>${G?`<path class="ng" d="${NET[e].join('')}"/><path class="nk" id="hgk" d=""/><path class="nt" id="htr" d=""/><path class="nc" d="${NET[e].join('')}"/>${G.map((s,si)=>`<circle class="ns" cx="${s[0][0]}" cy="${s[0][1]}" r="${G.length>1?7.5:6}"/>${G.length>1?`<text class="nn" x="${s[0][0]}" y="${s[0][1]+3.2}">${si+1}</text>`:''}`).join('')}<circle class="np" id="hpn" r="6.5" cx="-20" cy="-20"/>`:''}<path class="ni" id="hik" d=""/></svg>${o.under?`<div class="hxr">${HX}${o.under()}</div>`:HX}</div>`;o.bind?.();
+  const sv=$('#hsv'),ik=$('#hik'),hx=$('#hx');let drawing=false,pid=0,idle=performance.now(),t0=0,stall=0,seen=0,r2=196;
+  const clear=()=>{S=[];cov.fill(0);ik.setAttribute('d','');if(G)$('#hgk').setAttribute('d','');hx.disabled=true;seen=0;idle=performance.now()};hx.onclick=()=>{clearTimeout(tm);snd.back();clear()};
+  const pt=ev=>{const r=sv.getBoundingClientRect();return[Math.max(0,Math.min(100,(ev.clientX-r.left)/r.width*100)),Math.max(0,Math.min(140,(ev.clientY-r.top)/r.height*140))]};
+  /* Tô theo mẫu là đi dọc theo nét: một mốc chỉ được tính khi ngón tay tới gần nó VÀ nó nằm sát đầu nét hoặc sát một mốc đã tính.
+     Nhờ vậy vẽ nguệch ngoạc qua lại không được tính là tô, còn tô ngược chiều hay nhấc tay giữa chừng thì vẫn được.
+     Độ gần tính theo ngón tay thật (khoảng 24 điểm ảnh), đổi ra đơn vị của ô: ô nhỏ thì rộng rãi hơn. Các ngưỡng chọn bằng bài thử giả lập bé tô gọn, tô ẩu, và vẽ bậy. */
+  const near=i=>{const s=CP[i][2];if(i-lo[s]<3||hi[s]-i<3)return true;for(let j=Math.max(lo[s],i-3);j<=Math.min(hi[s],i+3);j++)if(cov[j])return true;return false};
+  const mark=a=>{let any=false,ch=true;while(ch){ch=false;for(let i=0;i<CP.length;i++)if(!cov[i]&&(CP[i][0]-a[0])**2+(CP[i][1]-a[1])**2<r2&&near(i)){cov[i]=1;ch=any=true}}return any};
+  const green=()=>{let d='',on=false;for(let i=0;i<CP.length;i++){if(cov[i]){d+=on&&CP[i-1][2]==CP[i][2]?`L${CP[i][0].toFixed(1)} ${CP[i][1].toFixed(1)}`:`M${CP[i][0].toFixed(1)} ${CP[i][1].toFixed(1)}l.1 0`;on=true}else on=false}$('#hgk').setAttribute('d',d)};
+  const seg=(l,a)=>{if(!G)return;const k=Math.max(1,Math.ceil(Math.hypot(a[0]-l[0],a[1]-l[1])/3));let any=false;for(let i=1;i<=k;i++)if(mark([l[0]+(a[0]-l[0])*i/k,l[1]+(a[1]-l[1])*i/k]))any=true;if(any)green()};
+  const keysHint=t=>o.stuck(t);
+  const judge=()=>{const last=S[S.length-1];
+   // Chỉ chạm mà không kéo: nhắc cách viết và chỉ cho bé nút phím số. Khi tô theo mẫu thì chấm ấy vẫn được tính, nên chạm lần lượt dọc theo nét cũng tô được.
+   if(last.length<3&&netLen([last])<6){if(!G){S.pop();ik.setAttribute('d',netD(S));if(!S.length)hx.disabled=true}
+    if(++taps==2)keysHint(G?L('Bé giữ ngón tay rồi kéo theo nét mờ nhé! ','Keep your finger down and slide it along the dotted line! '):L('Bé giữ ngón tay rồi kéo để viết số nhé! ','Keep your finger down and slide it to write the number! '));
+    if(!G)return}else taps=0;
+   if(!S.length)return;
+   if(G){const D=S.map(s=>s.length>1?netRai([s],Math.max(2,Math.round(netLen([s])/3))):s);
+    // xét lại mọi nét bé đã vẽ, xuôi rồi ngược, để nét bắt đầu từ giữa cũng được nối vào
+    let ch=true,g=0;while(ch&&g++<6){ch=false;for(const s of D){for(let i=0;i<s.length;i++)if(mark(s[i]))ch=true;for(let i=s.length-1;i>=0;i--)if(mark(s[i]))ch=true}}green();
+    const now=cov.reduce((a,b)=>a+b,0),c=now/CP.length,mn=Math.min(...lo.map((l,s)=>{let k=0;for(let i=l;i<=hi[s];i++)k+=cov[i];return k/(hi[s]-l+1)})),ink=D.flat();
+    let far=0;for(const q of ink){let m=1e9;for(const b of CP){const d=(q[0]-b[0])**2+(q[1]-b[1])**2;if(d<m)m=d}if(m>r2)far++}
+    const fr=far/ink.length,long=netLen(S)>netLen(G)*2.2,full=c>=.85&&mn>=.6;
+    if(full&&fr<=.2&&!long)return fin(S);
+    // Vẽ lung tung khắp ô, hoặc tô đủ nét nhưng lem ra ngoài nhiều: xoá để bé tô lại
+    if(long||fr>.45||full){miss++;o.missed?.(miss);snd.no();clear();return tell(who,full&&!long&&fr<=.45?L('Gần được rồi! Bé tô gọn trong nét mờ nhé!','Almost! Keep your line inside the dotted path!'):L('Bé tô theo nét mờ nhé! Bắt đầu từ chấm xanh.','Trace along the dotted line! Start at the green dot.'))}
+    // Mấy lần liền không tô thêm được đoạn nào: nhắc cách tô và chỉ cho bé nút phím số
+    if(now>seen)stall=0;else if(++stall==3){stall=0;keysHint(L('Bé bắt đầu từ chấm xanh rồi đi dọc theo nét mờ nhé! ','Start at the green dot and follow the dotted line! '))}
+    seen=now;return}
+   // Tự viết: chờ bé nhấc bút một lúc rồi mới đọc. Số 4, 5, 7 có khi viết hai nét: mới một nét mà chưa đọc ra thì chờ thêm.
+   const read=end=>{if(!sv.isConnected||o.over()||drawing||!S.length)return;let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const[x,y]of S.flat()){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
+    if(Math.max(x1-x0,y1-y0)<30){snd.no();clear();return tell(who,L('Nhỏ quá, mình chưa đọc được. Bé viết thật to nhé!','That is too small for me to read. Please write it nice and big!'))}
+    const r=netDoc(S,e);if(r.ok)return fin(S);
+    if(!end&&S.length<2&&[4,5,7].includes(e)){tm=setTimeout(()=>read(true),1500);return}
+    miss++;o.missed?.(miss);snd.no();
+    if(r.mir||miss>1){help=true;pad();return tell(who,r.mir?L(`Số ${ch(e)} bị quay ngược rồi. Bé nhìn nét mẫu rồi tô theo nhé!`,`That ${en(e)} is the wrong way round. Look at the dotted line and trace it!`):L(`Mình cùng tô theo mẫu nhé! Đây là số ${ch(e)}.`,`Let us trace it together! This is the number ${en(e)}.`))}
+    clear();tell(who,r.k!=null?L(`Hình như bé viết số ${ch(r.k)}. `,`That looks like a ${en(r.k)}. `)+o.clue():L('Mình chưa đọc ra số này. Bé viết lại thật to và rõ nhé!','I cannot read this number yet. Please write it again, nice and big!'))};
+   tm=setTimeout(()=>read(false),1100)};
+  sv.onpointerdown=ev=>{if(o.over()||drawing||ev.button>0)return;ev.preventDefault();clearTimeout(tm);try{sv.setPointerCapture(ev.pointerId)}catch(x){}drawing=true;pid=ev.pointerId;
+   const w=sv.getBoundingClientRect().width/100,r=Math.max(12,Math.min(16,24/(w||1.5)));r2=r*r;const a=pt(ev);S.push([a]);if(G&&mark(a))green();ik.setAttribute('d',netD(S));hx.disabled=false};
+  sv.onpointermove=ev=>{if(!drawing||ev.pointerId!=pid)return;const a=pt(ev),s=S[S.length-1],l=s[s.length-1];if((a[0]-l[0])**2+(a[1]-l[1])**2<2.2)return;s.push(a);seg(l,a);ik.setAttribute('d',netD(S))};
+  sv.onpointerup=sv.onpointercancel=ev=>{if(!drawing||ev.pointerId!=pid)return;drawing=false;idle=performance.now();judge()};
+  sv.oncontextmenu=ev=>ev.preventDefault();
+  // Nét chạy: một chấm hồng đi dọc nét mẫu và để lại vệt, chỉ cho bé đường đi của ngón tay; bé đang vẽ thì nét chạy nghỉ
+  if(G&&!W3.calm()){const pen=$('#hpn'),tr=$('#htr'),LN=CP.length,run=t=>{if(!sv.isConnected)return;raf=requestAnimationFrame(run);
+    if(drawing||S.length&&t-idle<2600){if(t0){t0=0;tr.setAttribute('d','');pen.setAttribute('cx',-20)}return}
+    if(!t0)t0=t;const u=((t-t0)/1000*11)%(LN+9),i=Math.min(LN-1,Math.floor(u)),f=Math.min(1,u-i),a=CP[i],b=CP[Math.min(LN-1,i+1)],same=b[2]==a[2],x=a[0]+(same?(b[0]-a[0])*f:0),y=a[1]+(same?(b[1]-a[1])*f:0);
+    let d='';for(let k=0;k<=i;k++)d+=(k&&CP[k-1][2]==CP[k][2]?'L':'M')+CP[k][0].toFixed(1)+' '+CP[k][1].toFixed(1);
+    tr.setAttribute('d',d+'L'+x.toFixed(1)+' '+y.toFixed(1));pen.setAttribute('cx',x.toFixed(1));pen.setAttribute('cy',y.toFixed(1));pen.style.opacity=u>LN?0:1};raf=requestAnimationFrame(run)}};
+ pad();return{stop};
+}
 function hoaDon(R,then){
  const q=R.q,who=R.who,n=q.n,p=q.p,T=q.T;
  // Ba dòng: số bánh, giá một bánh, tất cả. Chỉ một bánh thì dòng "tất cả" tự điền, bé khỏi viết lại cùng một số.
  const FS=[{v:n,vi:'Số bánh',en:'Cakes',u:['cái','']},{v:p,vi:'Giá một bánh',en:'One cake',u:['nghìn','thousand']}];if(n>1)FS.push({v:T,vi:'Tất cả',en:'Total',u:['nghìn','thousand']});
  FS.forEach(f=>{f.d=String(f.v).split('').map(Number);f.ink=f.d.map(()=>null)});
- let fi=0,di=0,miss=0,taps=0,help=false,S=[],cov=null,tm=0,raf=0,over=false;
- const cur=()=>FS[fi].d[di],guided=()=>HDM=='to'||(HDM=='tu'&&help);
+ let fi=0,di=0,miss=0,over=false,PAD=null;
+ const cur=()=>FS[fi].d[di];
  R.stage.classList.add('hds');
  R.stage.innerHTML=`<div class="hdw"><div class="hdp" id="hdp"></div><div class="hpd" id="hpd"></div></div>`;
  // Ô đã viết hiện đúng nét của bé (hoặc chữ số, nếu bé chạm phím); chạm vào ô ấy để viết lại
@@ -635,73 +700,22 @@ function hoaDon(R,then){
  // Sai ở dòng nào thì gợi ý cách tìm ra số của dòng ấy
  const clue=()=>fi==0?L('Bé đếm lại số bánh trên hóa đơn nhé!','Count the cakes on the bill again!'):fi==1?L('Bé nhìn số trên bảng giá nhé!','Look at the number on the price tag!')
   :T<=30?L('Bé nhìn dải ô màu ở dưới: ô cuối cùng là số mấy?','Look at the coloured boxes below: what number is on the last one?'):L(`Bé cộng ${Array(n).fill(ch(p)).join(' với ')} nhé!`,`Add ${Array(n).fill(en(p)).join(' and ')}!`);
- const fill=k=>{clearTimeout(tm);const was=fi,d=cur();FS[fi].ink[di]=k;snd.pop(3);
+ const fill=k=>{PAD?.stop();const was=fi,d=cur();FS[fi].ink[di]=k;snd.pop(3);
   // sang ô còn trống đầu tiên; hết dòng thì khách hỏi dòng kế
   for(let i=0;i<FS.length;i++)for(let j=0;j<FS[i].d.length;j++)if(!FS[i].ink[j]){if(i==was)say(num(d),true);return go(i,j,i==was?undefined:FS[was].ink.every(Boolean)?was:-1)}
   done()};
- const done=()=>{over=true;cancelAnimationFrame(raf);paper();$('#hpd').innerHTML=`<div class="hok">${cake(R.cake)}</div>`;snd.good();
+ const done=()=>{over=true;PAD?.stop();paper();$('#hpd').innerHTML=`<div class="hok">${cake(R.cake)}</div>`;snd.good();
   tell(who,L(`Hóa đơn xong rồi! ${n>1?`${ch(n)} cái bánh, tất cả`:'Một cái bánh, giá'} ${kv(T)}.`,`The bill is ready! ${n>1?`${E(n,'cake')}, ${ke(T)} altogether`:`One cake, ${ke(T)}`}.`),1);
   R.foot.innerHTML=`<button class="big pk" id="nx">${U('Đưa hóa đơn','Give the bill')}${ic('go')}</button>`;$('#nx').onclick=()=>{hush();R.stage.classList.remove('hds');then()}};
- const go=(i,j,prev)=>{fi=i;di=j;miss=0;taps=0;help=false;paper();pad();if(prev!==undefined)ask(prev)};
+ const go=(i,j,prev)=>{fi=i;di=j;miss=0;paper();pad();if(prev!==undefined)ask(prev)};
  const modes=()=>{R.foot.innerHTML=`<div class="hmd" role="group" aria-label="${U('Cách viết số','How to write the number')}">${HDMODE.map(m=>`<button data-m="${m[0]}" class="${m[0]==HDM?'hon':''}" aria-pressed="${m[0]==HDM}"><svg viewBox="0 0 24 24" aria-hidden="true">${m[3]}</svg>${U(m[1],m[2])}</button>`).join('')}</div>`;
-  $$('.hmd button').forEach(b=>b.onclick=()=>{if(over||b.dataset.m==HDM)return;HDM=b.dataset.m;try{localStorage.setItem('tiem-banh-hd',HDM)}catch(e){}snd.pop(2);miss=0;taps=0;help=false;modes();pad();tell(who,how())})};
+  $$('.hmd button').forEach(b=>b.onclick=()=>{if(over||b.dataset.m==HDM)return;HDM=b.dataset.m;try{localStorage.setItem('tiem-banh-hd',HDM)}catch(e){}snd.pop(2);miss=0;modes();pad();tell(who,how())})};
  // Phím số trên màn và phím số của bàn phím máy tính dùng chung một đường
  const tap=(k,b)=>{if(over)return;if(k==cur())return fill(1);miss++;snd.no();shake(b);tell(who,L('Chưa đúng. ','Not quite. ')+clue());if(miss>1)$(`.hky [data-k="${cur()}"]`)?.classList.add('hht')};
  if(HDK)document.removeEventListener('keydown',HDK);HDK=ev=>{if($('#hdp')&&/^[0-9]$/.test(ev.key)&&!ev.ctrlKey&&!ev.metaKey&&!ev.altKey)tap(+ev.key,$(`.hky [data-k="${ev.key}"]`))};document.addEventListener('keydown',HDK);
- // Ô viết: nét mẫu (khi tô), nét bé vẽ, hoặc bàn phím số
- const pad=()=>{clearTimeout(tm);cancelAnimationFrame(raf);S=[];const P=$('#hpd'),e=cur();
+ // Ô viết: bàn phím số, hoặc ô viết tay dùng chung (oViet): tô theo nét mẫu hay tự viết
+ const pad=()=>{PAD?.stop();PAD=null;const P=$('#hpd'),e=cur();
   if(HDM=='so'){P.innerHTML=`<div class="hky">${[1,2,3,4,5,6,7,8,9,0].map(k=>`<button data-k="${k}" aria-label="${U('Số','Number')} ${k}">${k}</button>`).join('')}</div>`;$$('.hky button').forEach(b=>b.onclick=()=>tap(+b.dataset.k,b));return}
-  // CP: các điểm mốc dọc nét mẫu, cách nhau 5 đơn vị (lo, hi: mốc đầu và mốc cuối của từng nét); bé tô tới đâu thì mốc ở đó được tính
-  const G=guided()?NET[e].map(netPts):null,CP=[],lo=[],hi=[];if(G)G.forEach((s,si)=>netRai([s],Math.max(2,Math.round(netLen([s])/5))).forEach(c=>{if(lo[si]==null)lo[si]=CP.length;hi[si]=CP.length;CP.push([c[0],c[1],si])}));cov=new Uint8Array(CP.length);
-  P.innerHTML=`<div class="hsw"><svg class="hsv" id="hsv" viewBox="0 0 100 140" role="img" aria-label="${U('Ô viết số','Writing box')}"><path class="nl" d="M8 14H92M8 126H92"/>${G?`<path class="ng" d="${NET[e].join('')}"/><path class="nk" id="hgk" d=""/><path class="nt" id="htr" d=""/><path class="nc" d="${NET[e].join('')}"/>${G.map((s,si)=>`<circle class="ns" cx="${s[0][0]}" cy="${s[0][1]}" r="${G.length>1?7.5:6}"/>${G.length>1?`<text class="nn" x="${s[0][0]}" y="${s[0][1]+3.2}">${si+1}</text>`:''}`).join('')}<circle class="np" id="hpn" r="6.5" cx="-20" cy="-20"/>`:''}<path class="ni" id="hik" d=""/></svg><button class="hx" id="hx" disabled aria-label="${U('Viết lại','Write it again')}">${ic('undo')}</button></div>`;
-  const sv=$('#hsv'),ik=$('#hik'),hx=$('#hx');let drawing=false,pid=0,idle=performance.now(),t0=0,stall=0,seen=0,r2=196;
-  const clear=()=>{S=[];cov.fill(0);ik.setAttribute('d','');if(G)$('#hgk').setAttribute('d','');hx.disabled=true;seen=0;idle=performance.now()};hx.onclick=()=>{clearTimeout(tm);snd.back();clear()};
-  const pt=ev=>{const r=sv.getBoundingClientRect();return[Math.max(0,Math.min(100,(ev.clientX-r.left)/r.width*100)),Math.max(0,Math.min(140,(ev.clientY-r.top)/r.height*140))]};
-  /* Tô theo mẫu là đi dọc theo nét: một mốc chỉ được tính khi ngón tay tới gần nó VÀ nó nằm sát đầu nét hoặc sát một mốc đã tính.
-     Nhờ vậy vẽ nguệch ngoạc qua lại không được tính là tô, còn tô ngược chiều hay nhấc tay giữa chừng thì vẫn được.
-     Độ gần tính theo ngón tay thật (khoảng 24 điểm ảnh), đổi ra đơn vị của ô: ô nhỏ thì rộng rãi hơn. Các ngưỡng chọn bằng bài thử giả lập bé tô gọn, tô ẩu, và vẽ bậy. */
-  const near=i=>{const s=CP[i][2];if(i-lo[s]<3||hi[s]-i<3)return true;for(let j=Math.max(lo[s],i-3);j<=Math.min(hi[s],i+3);j++)if(cov[j])return true;return false};
-  const mark=a=>{let any=false,ch=true;while(ch){ch=false;for(let i=0;i<CP.length;i++)if(!cov[i]&&(CP[i][0]-a[0])**2+(CP[i][1]-a[1])**2<r2&&near(i)){cov[i]=1;ch=any=true}}return any};
-  const green=()=>{let d='',on=false;for(let i=0;i<CP.length;i++){if(cov[i]){d+=on&&CP[i-1][2]==CP[i][2]?`L${CP[i][0].toFixed(1)} ${CP[i][1].toFixed(1)}`:`M${CP[i][0].toFixed(1)} ${CP[i][1].toFixed(1)}l.1 0`;on=true}else on=false}$('#hgk').setAttribute('d',d)};
-  const seg=(l,a)=>{if(!G)return;const k=Math.max(1,Math.ceil(Math.hypot(a[0]-l[0],a[1]-l[1])/3));let any=false;for(let i=1;i<=k;i++)if(mark([l[0]+(a[0]-l[0])*i/k,l[1]+(a[1]-l[1])*i/k]))any=true;if(any)green()};
-  const keysHint=t=>{$('.hmd [data-m="so"]')?.classList.add('hht');tell(who,t+L('Khó quá thì chạm nút Chạm số ở dưới.','If that is hard, tap Keys below.'))};
-  const judge=()=>{const last=S[S.length-1];
-   // Chỉ chạm mà không kéo: nhắc cách viết và chỉ cho bé nút phím số. Khi tô theo mẫu thì chấm ấy vẫn được tính, nên chạm lần lượt dọc theo nét cũng tô được.
-   if(last.length<3&&netLen([last])<6){if(!G){S.pop();ik.setAttribute('d',netD(S));if(!S.length)hx.disabled=true}
-    if(++taps==2)keysHint(G?L('Bé giữ ngón tay rồi kéo theo nét mờ nhé! ','Keep your finger down and slide it along the dotted line! '):L('Bé giữ ngón tay rồi kéo để viết số nhé! ','Keep your finger down and slide it to write the number! '));
-    if(!G)return}else taps=0;
-   if(!S.length)return;
-   if(G){const D=S.map(s=>s.length>1?netRai([s],Math.max(2,Math.round(netLen([s])/3))):s);
-    // xét lại mọi nét bé đã vẽ, xuôi rồi ngược, để nét bắt đầu từ giữa cũng được nối vào
-    let ch=true,g=0;while(ch&&g++<6){ch=false;for(const s of D){for(let i=0;i<s.length;i++)if(mark(s[i]))ch=true;for(let i=s.length-1;i>=0;i--)if(mark(s[i]))ch=true}}green();
-    const now=cov.reduce((a,b)=>a+b,0),c=now/CP.length,mn=Math.min(...lo.map((l,s)=>{let k=0;for(let i=l;i<=hi[s];i++)k+=cov[i];return k/(hi[s]-l+1)})),ink=D.flat();
-    let far=0;for(const q of ink){let m=1e9;for(const b of CP){const d=(q[0]-b[0])**2+(q[1]-b[1])**2;if(d<m)m=d}if(m>r2)far++}
-    const fr=far/ink.length,long=netLen(S)>netLen(G)*2.2,full=c>=.85&&mn>=.6;
-    if(full&&fr<=.2&&!long)return fill(S);
-    // Vẽ lung tung khắp ô, hoặc tô đủ nét nhưng lem ra ngoài nhiều: xoá để bé tô lại
-    if(long||fr>.45||full){miss++;snd.no();clear();return tell(who,full&&!long&&fr<=.45?L('Gần được rồi! Bé tô gọn trong nét mờ nhé!','Almost! Keep your line inside the dotted path!'):L('Bé tô theo nét mờ nhé! Bắt đầu từ chấm xanh.','Trace along the dotted line! Start at the green dot.'))}
-    // Mấy lần liền không tô thêm được đoạn nào: nhắc cách tô và chỉ cho bé nút phím số
-    if(now>seen)stall=0;else if(++stall==3){stall=0;keysHint(L('Bé bắt đầu từ chấm xanh rồi đi dọc theo nét mờ nhé! ','Start at the green dot and follow the dotted line! '))}
-    seen=now;return}
-   // Tự viết: chờ bé nhấc bút một lúc rồi mới đọc. Số 4, 5, 7 có khi viết hai nét: mới một nét mà chưa đọc ra thì chờ thêm.
-   const read=end=>{if(!sv.isConnected||over||drawing||!S.length)return;let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const[x,y]of S.flat()){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
-    if(Math.max(x1-x0,y1-y0)<30){snd.no();clear();return tell(who,L('Nhỏ quá, mình chưa đọc được. Bé viết thật to nhé!','That is too small for me to read. Please write it nice and big!'))}
-    const r=netDoc(S,cur());if(r.ok)return fill(S);
-    if(!end&&S.length<2&&[4,5,7].includes(cur())){tm=setTimeout(()=>read(true),1500);return}
-    miss++;snd.no();
-    if(r.mir||miss>1){help=true;pad();return tell(who,r.mir?L(`Số ${ch(cur())} bị quay ngược rồi. Bé nhìn nét mẫu rồi tô theo nhé!`,`That ${en(cur())} is the wrong way round. Look at the dotted line and trace it!`):L(`Mình cùng tô theo mẫu nhé! Đây là số ${ch(cur())}.`,`Let us trace it together! This is the number ${en(cur())}.`))}
-    clear();tell(who,r.k!=null?L(`Hình như bé viết số ${ch(r.k)}. `,`That looks like a ${en(r.k)}. `)+clue():L('Mình chưa đọc ra số này. Bé viết lại thật to và rõ nhé!','I cannot read this number yet. Please write it again, nice and big!'))};
-   tm=setTimeout(()=>read(false),1100)};
-  sv.onpointerdown=ev=>{if(over||drawing||ev.button>0)return;ev.preventDefault();clearTimeout(tm);try{sv.setPointerCapture(ev.pointerId)}catch(x){}drawing=true;pid=ev.pointerId;
-   const w=sv.getBoundingClientRect().width/100,r=Math.max(12,Math.min(16,24/(w||1.5)));r2=r*r;const a=pt(ev);S.push([a]);if(G&&mark(a))green();ik.setAttribute('d',netD(S));hx.disabled=false};
-  sv.onpointermove=ev=>{if(!drawing||ev.pointerId!=pid)return;const a=pt(ev),s=S[S.length-1],l=s[s.length-1];if((a[0]-l[0])**2+(a[1]-l[1])**2<2.2)return;s.push(a);seg(l,a);ik.setAttribute('d',netD(S))};
-  sv.onpointerup=sv.onpointercancel=ev=>{if(!drawing||ev.pointerId!=pid)return;drawing=false;idle=performance.now();judge()};
-  sv.oncontextmenu=ev=>ev.preventDefault();
-  // Nét chạy: một chấm hồng đi dọc nét mẫu và để lại vệt, chỉ cho bé đường đi của ngón tay; bé đang vẽ thì nét chạy nghỉ
-  if(G&&!W3.calm()){const pen=$('#hpn'),tr=$('#htr'),LN=CP.length,run=t=>{if(!sv.isConnected)return;raf=requestAnimationFrame(run);
-    if(drawing||S.length&&t-idle<2600){if(t0){t0=0;tr.setAttribute('d','');pen.setAttribute('cx',-20)}return}
-    if(!t0)t0=t;const u=((t-t0)/1000*11)%(LN+9),i=Math.min(LN-1,Math.floor(u)),f=Math.min(1,u-i),a=CP[i],b=CP[Math.min(LN-1,i+1)],same=b[2]==a[2],x=a[0]+(same?(b[0]-a[0])*f:0),y=a[1]+(same?(b[1]-a[1])*f:0);
-    let d='';for(let k=0;k<=i;k++)d+=(k&&CP[k-1][2]==CP[k][2]?'L':'M')+CP[k][0].toFixed(1)+' '+CP[k][1].toFixed(1);
-    tr.setAttribute('d',d+'L'+x.toFixed(1)+' '+y.toFixed(1));pen.setAttribute('cx',x.toFixed(1));pen.setAttribute('cy',y.toFixed(1));pen.style.opacity=u>LN?0:1};raf=requestAnimationFrame(run)}};
+  PAD=oViet(P,{e,guide:HDM=='to',who,clue,fill,over:()=>over,stuck:t=>{$('.hmd [data-m="so"]')?.classList.add('hht');tell(who,t+L('Khó quá thì chạm nút Chạm số ở dưới.','If that is hard, tap Keys below.'))}})};
  paper();modes();pad();ask();fit(innerWidth<600?1:1.2,'#hdp');
 }

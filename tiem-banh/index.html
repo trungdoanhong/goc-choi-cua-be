@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Tiệm bánh Toán học</title>
-<meta name="claude:search" content="Tiệm bánh Toán học là game tiệm bánh 3D vẽ kiểu sách tranh màu tươi cho trẻ mẫu giáo, có phụ đề và giọng đọc tiếng Việt, tiếng Anh. Bé làm bánh từng bước qua các bài đong, cân, gộp, bớt, chia phần và mười sáu màn đố tư duy, rồi viết hóa đơn, bán bánh, thối tiền bằng các tờ nghìn đồng và xem tiền lời. Bé còn làm nông trại, đi chợ, dùng tiền để mở rộng tiệm hoặc sắm đồ cho nhà mình, và bay tới Nhật Bản, Trung Quốc, Hàn Quốc, Anh, Pháp làm quen bạn mới, giao bánh, đổi tiền, mua quà. A bilingual Vietnamese and English preschool math bakery, farm, market and travel game in bright low-poly 3D.">
+<meta name="claude:search" content="Tiệm bánh Toán học là game tiệm bánh 3D vẽ kiểu sách tranh màu tươi cho trẻ mẫu giáo, có phụ đề và giọng đọc tiếng Việt, tiếng Anh. Bé làm bánh từng bước qua các bài đong, cân, gộp, bớt, chia phần và mười sáu màn đố tư duy, rồi viết hóa đơn, bán bánh, thối tiền bằng các tờ nghìn đồng và xem tiền lời. Bé còn làm nông trại, đi chợ, dùng tiền để mở rộng tiệm hoặc sắm đồ cho nhà mình, tập viết số, làm phép cộng trừ và viết nhật kí làm bánh ở góc học, và bay tới Nhật Bản, Trung Quốc, Hàn Quốc, Anh, Pháp làm quen bạn mới, giao bánh, đổi tiền, mua quà. A bilingual Vietnamese and English preschool math bakery, farm, market and travel game in bright low-poly 3D.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="fonts.css?h=d14ca00adf3f">
 <link rel="preload" as="script" href="lib/three.min.js?h=9274bbcec8d9">
@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="trip-kr.css?h=28574a9abd26">
 <link rel="stylesheet" href="trip-uk.css?h=80073e3307bf">
 <link rel="stylesheet" href="trip-fr.css?h=5c2c152785a3">
+<link rel="stylesheet" href="hoc.css?h=710e55c32ab1">
 </head>
 <body>
 <main id="app"><div class="boot"><h1>Tiệm bánh Toán học</h1><p>Đang mở cửa tiệm…<br><span lang="en">Opening the bakery…</span></p></div></main>
@@ -24,11 +25,11 @@
 <script src="world.js?h=fcdcca0342f1"></script>
 <script src="sound.js?h=31f30ab462ea"></script>
 <script src="rec.js?h=55fe39dcb192"></script>
-<script src="store.js?h=eb7881098ae3"></script>
+<script src="store.js?h=119fe7aac343"></script>
 <script src="mang.js?h=5d0243f548d5"></script>
-<script src="rounds.js?h=53c0dd67c2a3"></script>
+<script src="rounds.js?h=112078238199"></script>
 <script src="puzzle.js?h=1132797aad9a"></script>
-<script src="shop.js?h=a7ca68c28e66"></script>
+<script src="shop.js?h=6db886783814"></script>
 <script src="farm.js?h=2f7bafe632b7"></script>
 <script src="trip.js?h=50f38ef81b87"></script>
 <script src="trip-cn.js?h=9f87c174519a"></script>
@@ -36,7 +37,8 @@
 <script src="trip-uk.js?h=ca8141d532b9"></script>
 <script src="trip-fr.js?h=2a08e8951584"></script>
 <script src="bake.js?h=8144fea5d61d"></script>
-<script src="game.js?h=81064957649d"></script>
+<script src="hoc.js?h=579f61dda2c9"></script>
+<script src="game.js?h=37519bb60324"></script>
 <script>if('serviceWorker'in navigator&&/^https:|localhost/.test(location.origin))addEventListener('load',()=>setTimeout(()=>navigator.serviceWorker.register('sw.js').catch(()=>{}),2500))</script>
 <!--GOC-CHUNG--><script>/* Phần dùng chung cho mọi trò trong Góc chơi của bé. cong-cu/gom.mjs chép vào cuối index.html của từng trò, đừng sửa ở đó.
    1. Vuốt hoặc bấm quay lại: lùi một màn trong trò; đang ở màn đầu thì về trang chung, không văng khỏi web.

@@ -86,7 +86,7 @@ const Shop={
  sale(q){
   const F=S.fin,{n,used,paid,cost,share,sad,low,joy,thu,loi,free}=q,total=thu-share;
   F.stock=Math.max(0,F.stock-n);used.forEach(k=>F.ex[k]=Math.max(0,F.ex[k]-n));for(const k in paid)F.buy[k]=Math.max(0,(F.buy[k]||0)-paid[k]);
-  F.money+=total;S.sold++;S.sold%2?Shop.feel(-1,0):F.up.may||Shop.feel(0,-1);F.nap=false;F.at=Date.now();
+  F.money+=total;S.sold++;S.sold%2?Shop.feel(-1,0):F.up.may||Shop.feel(0,-1);F.nap=false;F.at=Date.now();SoNK.them(q);
   // Lời tổng kết phải ngắn để bé còn nhìn thẻ tiền lời: mỗi lần chỉ nhắc một điều. Đang buồn hay mệt thì luôn nhắc điều ấy (bé sửa được); còn lại thì nhắc điều bé ít được nghe nhất.
   const why=[sad&&['sad',L(`Bé đang ${low?'buồn':'mệt'} nên bánh kém ngon, mỗi bánh bớt một nghìn. `,`You are ${low?'sad':'tired'}, so each cake is not as tasty and sells for one thousand less. `)],
    joy&&['joy',L('Bé vui khoẻ nên khách tặng thêm một nghìn. ','You are happy and healthy, so the customer gives one thousand more. ')],
