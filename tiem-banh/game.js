@@ -226,7 +226,12 @@ const loiRows=e=>{const row=(c,vi,en,v,sg='')=>`<p class="${c}"><span>${U(vi,en)
 function finish(c,who,earned,next){
  S.shelf=[c,...S.shelf.filter(x=>x.id!=c.id)].slice(0,12);Store.save();
  frame(1,1);snd.win();confetti();tell(who,earned?earned.text:L('Oa, bánh đẹp quá! Mình bày vào tủ kính nhé.','Wow, what a lovely cake! Let us put it in the window.'),1);
- $('.stage').innerHTML=`<div class="end${earned?' e2':''}"><div class="c pop">${cake(c,'',512)}</div><div class="w hop">${pal(who,1)}</div>${earned?`<div class="card jarc"><div class="jl"><h3>${U('Hũ tiền của tiệm','The bakery jar')}</h3>${has3()?`<div class="jar">${SPR.jar(S.fin.money,'',280)}</div>`:''}<div class="num">${S.fin.money}</div><h3>${U('nghìn đồng','thousand dong')}</h3></div>${loiRows(earned)}</div>`:''}</div>`;fit(1.3);
+ // Bánh to ở màn kết: có 3D thì vẽ thẳng vào một khung vẽ như lúc trang trí, khỏi nén thành ảnh PNG cỡ 512 rồi giải nén lại (máy tính khựng khoảng 50 ms đúng lúc pháo giấy bay,
+ // điện thoại lâu hơn). Máy không vẽ được kiểu này thì dùng ảnh như cũ.
+ const ve=has3()&&!!CAKE3[c.t];
+ $('.stage').innerHTML=`<div class="end${earned?' e2':''}"><div class="c pop">${ve?'<canvas class="i3 ck3" width="512" height="512" aria-hidden="true"></canvas>':cake(c,'',512)}</div><div class="w hop">${pal(who,1)}</div>${earned?`<div class="card jarc"><div class="jl"><h3>${U('Hũ tiền của tiệm','The bakery jar')}</h3>${has3()?`<div class="jar">${SPR.jar(S.fin.money,'',280)}</div>`:''}<div class="num">${S.fin.money}</div><h3>${U('nghìn đồng','thousand dong')}</h3></div>${loiRows(earned)}</div>`:''}</div>`;
+ if(ve)try{W3.paint($('.end .c canvas'),cake3(c),CAKEVIEW)}catch(e){$('.end .c').innerHTML=cake(c,'',512)}
+ fit(1.3);
  $('.foot').innerHTML=`<button class="big wt" id="bk">${ic('home')}${U('Về tiệm','To the bakery')}</button><button class="big pk" id="nx">${U('Làm tiếp','Bake again')}${ic('go')}</button>`;$('#bk').onclick=()=>{hush();bakery()};$('#nx').onclick=()=>{const t=TABS.find(t=>t[2]&&t[2]==S.sold);if(!earned)return next();if(!Shop.ready())return hetBot(next);if(t){shopTab=t[0];return shop(next)}next()};
 }
 function confetti(){$('#fx').innerHTML=rep(44,()=>`<span class="bit" style="left:${rnd(0,100)}%;background:${any(CREAM)};animation-delay:${rnd(0,900)}ms"></span>`);setTimeout(()=>$('#fx').innerHTML='',4000)}
@@ -309,4 +314,6 @@ function parents(){
 window.claude?.hot?.snapshot?.(()=>cur&&{s:cur.s,lv:cur.lv});
 const boot=d=>{home();if(d&&ST[d.s-1]&&d.lv>=1&&d.lv<=4)start(d.s,d.lv);Store.sync(()=>{if(($('.home')||$('.world.vil:not(.go)'))&&!$('.shade'))home()})};
 const fontsUp=Promise.race([Promise.all(['700 40px Fraunces','800 40px "Baloo 2"'].map(f=>document.fonts?.load?.(f,'Tiệm bánh ộ'))).catch(()=>0),wait(1500)]);
-T3.then(async()=>{await fontsUp;W3.init();window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data)});
+// Kho hình của máy (w3.js): mở song song với phông chữ và thư viện 3D. Chờ nó tối đa 300 ms; chậm hơn thì game cứ mở, kho về sau vẫn dùng được cho các màn tiếp theo.
+const picUp=Promise.race([W3.picUp().catch(()=>0),wait(300)]);
+T3.then(async()=>{await fontsUp;await picUp;W3.init();window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data)});

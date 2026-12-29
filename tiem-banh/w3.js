@@ -90,24 +90,34 @@ W3.rig=(scene,sh=0)=>{const h=new T.HemisphereLight(0xfff7ea,0xb9c2a6,.64),s=new
  if(sh){s.castShadow=true;s.shadow.mapSize.set(1024,1024);const c=s.shadow.camera;c.left=c.bottom=-sh;c.right=c.top=sh;c.near=1;c.far=70;s.shadow.bias=-.0008;s.shadow.normalBias=.04;s.shadow.radius=2.2}
  scene.add(h,s,s.target);return{h,s}};
 // Chữ số vẽ lên tấm ảnh trong suốt
-W3.text=(s,{fg='#4a3526',bg='',ring='',font='800 150px "Baloo 2",sans-serif',px=256,ar=1}={})=>{const k=[s,fg,bg,ring,font,ar].join('|');let m=texs.get(k);if(m)return m;
+// Phông của game đã về chưa (cho đúng chữ s)? Chưa về thì chữ vẽ bằng phông thay thế của máy: hình có chữ ấy không được giữ vào kho hình (W3.miss đếm số lần như vậy).
+const fontOk=(font,s)=>{try{const fam=(/px\s+"?([^",]+)/.exec(font)||[])[1];if(!document.fonts||!fam)return true;let has=false;for(const f of document.fonts)if(f.family.replace(/["']/g,'')==fam&&f.status=='loaded'){has=true;break}
+ return has&&document.fonts.check(font,s)}catch(e){return true}};
+W3.text=(s,{fg='#4a3526',bg='',ring='',font='800 150px "Baloo 2",sans-serif',px=256,ar=1}={})=>{const k=[s,fg,bg,ring,font,ar].join('|');let m=texs.get(k);if(m){if(m.miss)W3.miss++;return m}
  const c=document.createElement('canvas'),w=Math.round(px*ar);c.width=w;c.height=px;const x=c.getContext('2d');
  if(bg){x.fillStyle=bg;x.beginPath();x.arc(w/2,px/2,px*.46,0,7);x.fill()}if(ring){x.strokeStyle=ring;x.lineWidth=px*.05;x.beginPath();x.arc(w/2,px/2,px*.43,0,7);x.stroke()}
  x.fillStyle=fg;x.font=font;x.textAlign='center';x.textBaseline='middle';
  // ar > 1 là tấm bảng dài (bảng tên tiệm): chữ dài quá thì thu lại cho vừa bề ngang
  const tw=x.measureText(s).width,f=tw>w*.94?w*.94/tw:1;x.translate(w/2,px*.54);x.scale(f,f);x.fillText(s,0,0);
- const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=4;m=new T.MeshBasicMaterial({map:t,transparent:true,depthWrite:false});texs.set(k,m);return m};
+ const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=4;m=new T.MeshBasicMaterial({map:t,transparent:true,depthWrite:false});if(!fontOk(font,s)){m.miss=1;W3.miss++}texs.set(k,m);return m};
 
 // Chụp một vật thành ảnh: dựng trong phòng chụp riêng, nhìn chếch từ trên xuống
 function studio(){
+ // Máy chụp từng mất bộ xử lý hình (máy thiếu bộ nhớ, thẻ nằm nền lâu): đã lấy lại được thì dựng máy chụp mới cho sạch; quá hai giây chưa lấy lại cũng dựng mới
+ if(bake&&bake.gone&&(bake.again||(performance.now()-bake.gone>2000&&lostGL(bake)))){try{bake.r.dispose()}catch(e){}bake=null}
  if(bake)return bake;const c=document.createElement('canvas'),r=new T.WebGLRenderer({canvas:c,antialias:true,alpha:true});r.outputEncoding=T.sRGBEncoding;r.setClearColor(0,0);
+ c.addEventListener('webglcontextlost',e=>{e.preventDefault();if(bake&&bake.c==c)bake.gone=performance.now()});c.addEventListener('webglcontextrestored',()=>{if(bake&&bake.c==c)bake.again=1});
  const scene=new T.Scene();W3.rig(scene);const cam=new T.OrthographicCamera(-1,1,1,-1,.1,100),out=document.createElement('canvas');
  const sg=new T.CanvasTexture(Object.assign(document.createElement('canvas'),{width:64,height:64}));{const x=sg.image.getContext('2d'),g=x.createRadialGradient(32,32,2,32,32,31);g.addColorStop(0,'rgba(74,53,38,.34)');g.addColorStop(1,'rgba(74,53,38,0)');x.fillStyle=g;x.fillRect(0,0,64,64)}
  const blob=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:sg,transparent:true,depthWrite:false}));blob.rotation.x=-Math.PI/2;scene.add(blob);
  return bake={r,c,scene,cam,out,blob}}
 // snap dựng vật trong phòng chụp và vẽ ra khung của máy chụp (cạnh R điểm ảnh, trả về R); shot nén khung ấy thành ảnh PNG; paint vẽ thẳng sang một khung vẽ trên trang
+const lostGL=S=>{try{return S.r.getContext().isContextLost()}catch(e){return true}};
 function snap(obj,{px=160,yaw=16,pitch=24,pad=.06,shadow=true,box=null,keep=false,frame=null}={}){
- const S=studio(),R=Math.min(1024,px*2);if(S.c.width!=R){S.r.setSize(R,R,false)}
+ const S=studio(),R=Math.min(1024,px*2);
+ // Máy chụp đang mất bộ xử lý hình thì không chụp (ảnh sẽ trống): báo lỗi để nơi gọi dùng hình phẳng, lần sau gọi lại sẽ thử chụp tiếp
+ if(lostGL(S)){if(!S.gone)S.gone=performance.now();if(!keep)W3.free(obj);throw new Error('lost')}
+ if(S.c.width!=R){S.r.setSize(R,R,false)}
  S.scene.add(obj);obj.updateMatrixWorld(true);const b=box||new T.Box3().setFromObject(obj),ctr=b.getCenter(new T.Vector3());
  S.blob.visible=shadow;if(shadow){const w=Math.max(b.max.x-b.min.x,b.max.z-b.min.z)*1.25;S.blob.scale.set(w,w,1);S.blob.position.set(ctr.x,b.min.y+.004,ctr.z)}
  const dir=new T.Vector3(Math.sin(yaw*D)*Math.cos(pitch*D),Math.sin(pitch*D),Math.cos(yaw*D)*Math.cos(pitch*D));
@@ -118,20 +128,93 @@ function snap(obj,{px=160,yaw=16,pitch=24,pad=.06,shadow=true,box=null,keep=fals
  for(let i=0;i<8;i++){p.set(i&1?bb.max.x:bb.min.x,i&2?bb.max.y:bb.min.y,i&4?bb.max.z:bb.min.z).applyMatrix4(inv);x0=Math.min(x0,p.x);x1=Math.max(x1,p.x);y0=Math.min(y0,p.y);y1=Math.max(y1,p.y)}
  let h=Math.max(x1-x0,y1-y0)*(.5+pad),cx=(x0+x1)/2,cy=(y0+y1)/2;if(frame){p.set(...frame.at).applyMatrix4(inv);cx=p.x;cy=p.y;h=frame.h}S.cam.left=cx-h;S.cam.right=cx+h;S.cam.top=cy+h;S.cam.bottom=cy-h;S.cam.updateProjectionMatrix();
  S.r.render(S.scene,S.cam);S.scene.remove(obj);if(!keep)W3.free(obj);return R}
-W3.shot=(obj,o={})=>{const R=snap(obj,o),S=bake,{px=160}=o;
+const shotBytes=(obj,o={})=>{const R=snap(obj,o),S=bake,{px=160}=o;
  S.out.width=S.out.height=px;const x=S.out.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(S.c,0,0,R,R,0,0,px,px);
  const d=S.out.toDataURL('image/png'),bin=atob(d.slice(d.indexOf(',')+1)),u=new Uint8Array(bin.length);for(let i=0;i<u.length;i++)u[i]=bin.charCodeAt(i);
- return URL.createObjectURL(new Blob([u],{type:'image/png'}))};
+ if(lostGL(S))throw new Error('lost');return u};
+const pngUrl=b=>URL.createObjectURL(new Blob([b],{type:'image/png'}));
+W3.shot=(obj,o)=>pngUrl(shotBytes(obj,o));
 // Vẽ thẳng vật vào khung vẽ cv đang hiện trên trang (cái bánh bé đang trang trí): không phải nén thành ảnh PNG rồi giải nén lại sau mỗi lần chạm.
 // Vẽ xong thì nhả lưới khỏi máy chụp; vật vẫn dùng lại được cho lần vẽ sau.
 W3.paint=(cv,obj,o={})=>{const R=snap(obj,{...o,px:cv.width}),x=cv.getContext('2d');x.clearRect(0,0,cv.width,cv.height);x.imageSmoothingQuality='high';x.drawImage(bake.c,0,0,R,R,0,0,cv.width,cv.height)};
 // Tia đi từ máy chụp qua điểm (nx, ny) trong khung cố định, nx và ny từ -1 đến 1
 W3.frameRay=(frame,nx,ny,yaw=0,pitch=24)=>{const dir=new T.Vector3(Math.sin(yaw*D)*Math.cos(pitch*D),Math.sin(pitch*D),Math.cos(yaw*D)*Math.cos(pitch*D)),right=new T.Vector3(Math.cos(yaw*D),0,-Math.sin(yaw*D)),up=new T.Vector3().crossVectors(dir,right);
  const o=new T.Vector3(...frame.at).addScaledVector(right,nx*frame.h).addScaledVector(up,ny*frame.h).addScaledVector(dir,30);ray.set(o,dir.clone().negate());return ray};
+// ===== Kho hình của máy =====
+// Nặn một hình nhỏ lần đầu mất vài tới vài chục mili giây (máy phải đọc ảnh từ bộ xử lý hình về rồi nén PNG), và trước đây lần mở game nào cũng nặn lại từ đầu.
+// Giờ hình đã nặn được giữ trong máy (IndexedDB "tiem-banh-hinh") dưới dạng byte PNG; lần mở sau đọc cả kho một lượt rồi dùng lại, không nặn nữa.
+// Hình chỉ đúng với đúng bộ mã đã nặn ra nó, nên kho mang "dấu bản": dấu khác là bỏ cả kho rồi giữ lại từ đầu. Dấu lấy từ mã ?h= trên các thẻ script (bản web),
+// thiếu mã đó thì lấy sha256 nội dung từng file script, đọc lại từ bộ nhớ đệm của trình duyệt chứ không tải thêm gì.
+// Không lấy được dấu (khung của Claude: máy chủ ở đó không cho trình duyệt giữ file mã, đo ngày 29/12/2026), máy không cho dùng IndexedDB,
+// hay kho lỗi giữa chừng thì kho tắt và game nặn hình như cũ.
+const KHO={st:'',db:null,rd:false,wr:false,busy:false,up:null,wipe:false,timer:0,mem:new Map(),put:new Map(),del:[],hit:0,made:0,skip:0,size:0,
+ MAXN:700,MAXB:12e6,OLD:60,
+ day:()=>Math.floor(Date.now()/864e5),
+ key:k=>(typeof LANG=='string'?LANG:'')+'|'+k,
+ // Các file script của chính game: từ boot.js tới game.js theo thứ tự trong trang (trang chứa game có thể chèn thêm script của nó ở ngoài khoảng này)
+ mine(){const ss=[...document.scripts].filter(s=>s.src).map(s=>new URL(s.src,location.href)),nm=u=>u.pathname.split('/').pop(),a=ss.findIndex(u=>nm(u)=='boot.js'),b=ss.findIndex(u=>nm(u)=='game.js');
+  return a<0||b<a?[]:ss.slice(a,b+1)},
+ async stamp(){const ss=KHO.mine(),nm=u=>u.pathname.split('/').pop(),own=ss.filter(u=>u.origin==location.origin);if(own.length<10)return'';
+  const hs=own.map(u=>(/^[0-9a-f]{8,64}$/.exec(u.searchParams.get('h')||'')||[])[0]);let parts;
+  if(hs.every(Boolean))parts=own.map((u,i)=>nm(u)+':'+hs[i]);
+  else{if(!window.crypto||!crypto.subtle)return'';const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+   const one=async u=>{const r=await fetch(u.href,{cache:'only-if-cached',mode:'same-origin'});if(!r.ok)throw new Error('cache');
+    return nm(u)+':'+hex(await crypto.subtle.digest('SHA-256',await r.arrayBuffer())).slice(0,20)};
+   // hỏi thử một file trước: nơi nào bộ nhớ đệm không giữ file mã thì dừng luôn, khỏi hỏi hỏng cả loạt
+   const first=await one(own[0]);parts=[first,...await Promise.all(own.slice(1).map(one))]}
+  // thư viện 3D và phông chữ lấy từ nơi khác thì ghi địa chỉ (trong địa chỉ có số bản)
+  const css=[...document.querySelectorAll('link[rel=stylesheet][href]')].map(l=>new URL(l.href,location.href)).filter(u=>u.origin!=location.origin||nm(u)=='fonts.css').map(u=>u.origin!=location.origin?u.href:nm(u)+':'+(u.searchParams.get('h')||''));
+  return[...parts,...ss.filter(u=>u.origin!=location.origin).map(u=>u.href),...css].join('|')},
+ open(){return new Promise(res=>{let done=false;const fin=d=>{if(!done){done=true;res(d)}else if(d)try{d.close()}catch(e){}};setTimeout(()=>fin(null),2500);
+  try{const q=indexedDB.open('tiem-banh-hinh',1);q.onupgradeneeded=()=>{try{q.result.createObjectStore('h')}catch(e){}};q.onsuccess=()=>{const d=q.result;
+   // kho có mà thiếu ngăn chứa (hỏng dở): bỏ đi, lần mở sau dựng lại
+   if(!d.objectStoreNames.contains('h')){try{d.close();indexedDB.deleteDatabase('tiem-banh-hinh')}catch(e){}return fin(null)}
+   d.onversionchange=()=>{try{d.close()}catch(e){}KHO.wr=false};fin(d)};q.onerror=q.onblocked=()=>fin(null)}catch(e){fin(null)}})},
+ load(db){return new Promise(res=>{try{const tx=db.transaction('h'),s=tx.objectStore('h'),a=s.getAllKeys(),b=s.getAll();tx.oncomplete=()=>res(a.result&&b.result?[a.result,b.result]:null);tx.onerror=tx.onabort=()=>res(null)}catch(e){res(null)}})},
+ // Mở kho: gọi một lần lúc mở game. Xong (dù được hay không) thì lời hứa trả về; không bao giờ báo lỗi ra ngoài.
+ start(){return KHO.up||(KHO.up=(async()=>{const ok=await KHO.begin();KHO.busy=false;if(!ok)KHO.put.clear();return ok})())},
+ async begin(){KHO.busy=true;try{if(typeof indexedDB=='undefined')return false;
+   const[st,got]=await Promise.all([KHO.stamp().catch(()=>''),KHO.open().then(db=>db?KHO.load(db).then(r=>[db,r]):null)]);
+   if(!st||!got||!got[1]){if(got&&got[0])try{got[0].close()}catch(e){}return false}
+   const[db,[keys,vals]]=got,day=KHO.day(),at=keys.indexOf('@'),meta=at<0?null:vals[at],all=[];let tot=0;
+   KHO.st=st;KHO.db=db;
+   if(meta&&meta.st===st){
+    for(let i=0;i<keys.length;i++){const k=keys[i],v=vals[i];if(i==at)continue;
+     if(typeof k!='string'||!v||!(v.b instanceof ArrayBuffer)||v.b.byteLength<120||!(v.d>day-KHO.OLD)){KHO.del.push(k);continue}all.push([k,v]);tot+=v.b.byteLength}
+    // kho đầy: bỏ bớt những hình lâu chưa dùng nhất
+    if(all.length>KHO.MAXN||tot>KHO.MAXB){all.sort((p,q)=>q[1].d-p[1].d);while(all.length>KHO.MAXN||tot>KHO.MAXB){const[k,v]=all.pop();tot-=v.b.byteLength;KHO.del.push(k)}}
+    for(const[k,v]of all)KHO.mem.set(k,{b:v.b,d:v.d})}
+   else KHO.wipe=true;
+   for(const k of[...KHO.put.keys()])if(KHO.mem.has(k))KHO.put.delete(k);   // hình vừa nặn trong lúc chờ mà kho đã có sẵn: khỏi ghi lại
+   KHO.size=tot;KHO.rd=KHO.wr=true;if(KHO.put.size||KHO.del.length||KHO.wipe)KHO.kick();return true}catch(e){return false}},
+ // Lấy hình kho đang giữ; không có thì trả về ''. again = hình còn có thể bị hỏi lại (ảnh dùng tạm) nên giữ byte trong bộ nhớ
+ take(key,again){if(!KHO.rd)return'';const k=KHO.key(key),r=KHO.mem.get(k);if(!r||!r.b)return'';const u=pngUrl(r.b),day=KHO.day();KHO.hit++;
+  if(r.d<day-6){r.d=day;if(KHO.wr){KHO.put.set(k,{b:r.b,d:day});KHO.kick()}}   // ghi lại ngày dùng, mỗi tuần một lần là đủ để biết hình nào còn dùng
+  if(!again)r.b=null;return u},
+ // Nặn hình thật, rồi xếp hàng chờ ghi vào kho. Không giữ: ảnh trống (máy chụp trục trặc), ảnh có chữ vẽ lúc phông chưa về, ảnh nặn lúc trang đang ẩn
+ // (có máy vẽ sai khi thẻ nằm nền), ảnh nơi gọi bảo không giữ.
+ make(key,f,o,nokeep){const m0=W3.miss,px=(o&&o.px)||160,b=shotBytes(f(),o);KHO.made++;
+  if(!nokeep&&(KHO.wr||KHO.busy)&&W3.miss==m0&&b.length>=px*px/50+150&&!document.hidden){KHO.put.set(KHO.key(key),{b:b.buffer,d:KHO.day()});KHO.kick()}else if(!nokeep)KHO.skip++;
+  return pngUrl(b)},
+ kick(){if(KHO.timer||!KHO.wr)return;KHO.timer=1;const run=()=>{KHO.timer=0;KHO.flush()};window.requestIdleCallback?requestIdleCallback(run,{timeout:4000}):setTimeout(run,900)},
+ // Ghi các hình đang chờ, mỗi đợt tối đa 24 hình để không làm giật cảnh đang chuyển động (all: ghi hết, dùng lúc trang bị ẩn).
+ // Trong cùng một giao dịch: xem dấu bản của kho, khác dấu của mình (kho của bản khác, hay thẻ khác vừa đổi) thì bỏ hết rồi mới ghi.
+ flush(all){if(!KHO.wr||!KHO.db||(!KHO.put.size&&!KHO.del.length&&!KHO.wipe))return;const put=[],del=KHO.del.splice(0);
+  for(const e of KHO.put){put.push(e);KHO.put.delete(e[0]);if(!all&&put.length>=24)break}
+  const stop=()=>{KHO.wr=false;KHO.put.clear()};
+  try{const tx=KHO.db.transaction('h','readwrite'),s=tx.objectStore('h'),g=s.get('@');tx.onabort=tx.onerror=stop;
+   g.onsuccess=()=>{try{const m=g.result;if(!m||m.st!==KHO.st||KHO.wipe){s.clear();s.put({st:KHO.st,at:Date.now()},'@');KHO.wipe=false}else for(const k of del)s.delete(k);
+    for(const[k,v]of put)s.put(v,k)}catch(e){try{tx.abort()}catch(e2){}}};
+   if(KHO.put.size)KHO.kick()}catch(e){stop()}}};
+try{document.addEventListener('visibilitychange',()=>{if(document.hidden)KHO.flush(true)})}catch(e){}
+W3.miss=0;
+W3.picUp=()=>KHO.start();
+// Số liệu của kho hình, cho bài thử và lúc cần xem trên máy thật (gõ W3.pic() ở bảng lệnh của trình duyệt)
+W3.pic=()=>({on:KHO.rd,wr:KHO.wr,st:KHO.st,kept:KHO.mem.size,bytes:KHO.size,hit:KHO.hit,made:KHO.made,skip:KHO.skip,wait:KHO.put.size});
 // Ảnh của một món có tên; chụp một lần rồi dùng lại
-W3.url=(key,f,o)=>{let u=urls.get(key);if(!u){try{u=W3.shot(f(),o)}catch(e){u=''}urls.set(key,u)}return u};
-// Ảnh dùng tạm (bánh đang trang trí): chỉ giữ một số ảnh mới nhất, ảnh cũ thì nhả bộ nhớ
-W3.tmp=(key,f,o)=>{let u=tmps.get(key);if(u){tmps.delete(key);tmps.set(key,u);return u}try{u=W3.shot(f(),o)}catch(e){u=''}tmps.set(key,u);
+W3.url=(key,f,o)=>{let u=urls.get(key);if(!u){u=KHO.take(key,0);if(!u)try{u=KHO.make(key,f,o)}catch(e){u=''}urls.set(key,u)}return u};
+// Ảnh dùng tạm (bánh đang trang trí): chỉ giữ một số ảnh mới nhất, ảnh cũ thì nhả bộ nhớ. keep = hình này đáng giữ trong kho của máy (bánh trên kệ)
+W3.tmp=(key,f,o,keep)=>{let u=tmps.get(key);if(u){tmps.delete(key);tmps.set(key,u);return u}u=keep?KHO.take(key,1):'';if(!u)try{u=KHO.make(key,f,o,!keep)}catch(e){u=''}tmps.set(key,u);
  if(tmps.size>90){const[k,old]=tmps.entries().next().value;tmps.delete(k);if(old)setTimeout(()=>URL.revokeObjectURL(old),9000)}return u};
 // Nhả bộ nhớ của một vật hay cả cảnh: lưới và bản đồ bóng đổ của đèn
 W3.free=o=>o.traverse(m=>{if(m.geometry&&!m.userData.keep)m.geometry.dispose();if(m.isLight&&m.shadow){m.shadow.dispose();m.shadow.map=null}});

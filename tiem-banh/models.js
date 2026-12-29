@@ -281,7 +281,8 @@ const pic3=(u,c,alt='')=>u?`<img class="i3 ${c||''}" src="${u}" alt="${alt}" dra
 const cakeKey=o=>[o.t,o.f,o.c,o.face,o.hat||'',(o.tops||[]).map(t=>t.join(',')).join(';')].join('|');
 const SPR={
  ic(n,c){const f=M[n];return f&&!NOPIC[n]?pic3(W3.url('i'+n,()=>W3.make(f),{px:160,...f.view}),c):''},
- cake(o,c,px=256){return CAKE3[o.t]?pic3(W3.tmp(px+'c'+cakeKey(o),()=>cake3(o),{px,...CAKEVIEW}),'ck3 '+c):''},
+ // Ảnh bánh cỡ thường (bánh trên kệ, bánh bé hay làm) thì máy giữ lại cho lần mở sau; ảnh cỡ lớn chỉ dùng một lần nên không giữ
+ cake(o,c,px=256){return CAKE3[o.t]?pic3(W3.tmp(px+'c'+cakeKey(o),()=>cake3(o),{px,...CAKEVIEW},px<=256),'ck3 '+c):''},
  pal(i,mood,c){const x=PALX[i];if(x&&!x.m3)return'';return pic3(W3.url('p'+i+mood,()=>W3.make(M.pal,i,mood),{px:200,...M.pal.view,...(x&&x.view)}),c)},
  // Món trong sổ tiền: lo2, lo3 có số trên lò
  up(k,c){const n=k.replace(/\d/,''),f=M[n];return f?pic3(W3.url('u'+k,()=>W3.make(f,+k[2]||0),{px:176,...f.view}),c):''},
