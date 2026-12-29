@@ -1,0 +1,120 @@
+/* Một ngày ở tiệm (ngay.js): xem đồng hồ. Lớp riêng đều bắt đầu bằng "dh"; màn chơi mang lớp .play.dh.
+   Bảng "Việc ở tiệm" (game.js): lớp bắt đầu bằng "vt". */
+.play.dh{background:repeating-linear-gradient(90deg,#f2f9ff 0 38px,#e0f0ff 38px 76px)}
+/* Bố cục: đồng hồ treo tường và cảnh (ô trời, cửa tiệm hoặc lò nướng). Màn hẹp xếp dọc, màn rộng xếp ngang */
+.dhw{display:flex;flex-direction:column;align-items:center;gap:10px}
+.dhs{display:flex;align-items:flex-end;justify-content:center;gap:10px}
+.dhv{display:flex;align-items:flex-end;justify-content:center;gap:10px;padding-bottom:6px}
+@media(min-width:700px){.dhw{flex-direction:row;gap:28px}.dhs{flex-direction:column;align-items:center;gap:12px}}
+/* Đồng hồ: kim ngắn đỏ chỉ giờ, kim dài xanh chỉ phút. Kim quay bằng CSS quanh tâm (gốc toạ độ của hình) */
+.dhc{display:flex;flex-direction:column;align-items:center;gap:6px;flex:none}
+.dhcw{width:200px;filter:drop-shadow(0 6px 0 #4a352626)}
+@media(min-width:700px){.dhcw{width:230px}}
+.dhk{display:block;width:100%}
+.dhk g{transform-origin:0 0;transition:transform .7s ease-in-out}
+.dhk .dhm path{fill:none;stroke:#2f7fe6;stroke-width:4.5;stroke-linecap:round}
+.dhk .dhg path{fill:none;stroke:#f0263c;stroke-width:7.5;stroke-linecap:round}
+.dhn{font:800 13px 'Baloo 2',sans-serif;fill:#4a3526;text-anchor:middle;transition:fill .2s}
+.dhn.on{fill:#f0263c;font-size:17px}
+.dhc.run .dhk g{transition:transform var(--lau,2.4s) ease-in-out}
+.dhc.chi .dhg{animation:dhchi 1s ease-in-out 3}
+@keyframes dhchi{50%{opacity:.25}}
+.dhl{font-size:26px;font-weight:800;line-height:1;background:var(--paper);border-radius:16px;padding:7px 16px 3px;box-shadow:0 4px 0 #e5d0a2;white-space:nowrap}
+.dhc h3{font-size:15px;line-height:1.1}
+/* Ô cửa sổ nhìn ra trời: mặt trời đi theo vòng cung từ sáng tới chiều, tối thì có trăng */
+.dhyw{display:flex;flex-direction:column;align-items:center;gap:5px;flex:none}
+.dhyw>b{font-size:14px;font-weight:800;line-height:1;background:#fff;border-radius:10px;padding:5px 10px 2px;white-space:nowrap;box-shadow:0 3px 0 #4a352622}
+.dhy{position:relative;width:118px;height:80px;flex:none;border-radius:16px;overflow:hidden;border:5px solid #fff;box-shadow:0 5px 0 #4a352626;background-color:#8fd3ff;transition:background-color .7s}
+.dhy[data-k=nt]{background-color:#27356f}.dhy[data-k=dw]{background-color:#ffcfa6}.dhy[data-k=ev]{background-color:#ffb27a}
+.dhsn{position:absolute;width:34px;height:34px;left:calc(var(--p,0)*(100% - 34px));top:calc(56% - var(--a,0)*50%);transition:left .7s,top .7s,opacity .5s}
+.dhsn svg{width:100%;display:block}
+.dhmo{position:absolute;right:12px;top:8px;width:26px;opacity:0;transition:opacity .7s}
+.dhy[data-k=nt] .dhmo{opacity:1}
+.dhhl{position:absolute;left:-12%;right:-12%;bottom:-34%;height:60%;border-radius:50%;background:#8fd36a;transition:background-color .7s}
+.dhy[data-k=nt] .dhhl{background:#3f7f52}.dhy[data-k=ev] .dhhl,.dhy[data-k=dw] .dhhl{background:#86c45f}
+.dhw.run .dhsn,.dhw.run .dhy,.dhw.run .dhhl{transition-duration:var(--lau,2.4s)}
+/* Cửa tiệm có mái hiên và tấm biển lật */
+.dhd{position:relative;width:98px;height:124px;flex:none}
+.dhaw{position:absolute;left:-6px;right:-6px;top:0;height:22px;border-radius:9px 9px 4px 4px;background:repeating-linear-gradient(90deg,#ff7fa8 0 14px,#fff 14px 28px);box-shadow:0 4px 0 #4a352622;z-index:2}
+.dhtg{position:absolute;left:8px;right:8px;top:18px;bottom:0;background:#6b4a34;border-radius:6px 6px 0 0;perspective:340px}
+.dhin{position:absolute;inset:5px 5px 0;background:linear-gradient(#ffe9a8,#ffd070);border-radius:3px 3px 0 0}
+.dhdr{position:absolute;inset:5px 5px 0;background:#3fb6a8;border-radius:3px 3px 0 0;transform-origin:0 50%;transition:transform .7s;box-shadow:inset 0 0 0 3px #2c958a}
+.dhd.mo .dhdr{transform:rotateY(-68deg)}
+.dhwn{position:absolute;left:18%;right:18%;top:10%;height:34%;background:#d9f6ff;border-radius:4px;box-shadow:inset 0 0 0 3px #2c958a}
+.dhkn{position:absolute;right:9%;top:58%;width:9px;height:9px;border-radius:50%;background:#ffd648}
+.dhb{position:absolute;left:50%;top:26px;transform:translateX(-50%) rotate(-4deg);z-index:3;background:#e8384f;color:#fff;font-size:13px;font-weight:800;line-height:1;padding:5px 8px 3px;border-radius:8px;white-space:nowrap;box-shadow:0 3px 0 #4a352633}
+.dhd.mo .dhb{background:#1f8a52}
+.dhfr{position:absolute;right:-20px;bottom:-2px;z-index:4;display:flex;opacity:0;transform:translateX(16px);transition:opacity .5s,transform .5s;pointer-events:none}
+.dhfr.co{opacity:1;transform:none}
+.dhfr :is(svg,.i3){width:40px;margin-left:-10px}
+/* Tờ ghi giờ phải làm, và các ô thời gian (một ô tròn là một tiếng, nửa ô là nửa tiếng) */
+.dhgh{padding:8px 12px 9px;gap:3px;min-width:92px}
+.dhgh h3{font-size:14px;line-height:1.15;white-space:nowrap}
+.dhgh>b{font-size:24px;line-height:1;white-space:nowrap}
+.dhmn{width:58px}
+.dhch{display:flex;gap:5px;justify-content:center;align-items:center;min-height:30px}
+.dhcp{width:30px;height:30px;border-radius:50%;flex:none;background:conic-gradient(#ffc93c calc(var(--v,0)*6deg),#fff 0);box-shadow:inset 0 0 0 3px #d39a1c}
+.dhch.kin .dhcp{visibility:hidden}
+.dhch.kin .dhcp.ro{visibility:visible}
+.dhcp.nua{width:15px;border-radius:0 15px 15px 0;background:conic-gradient(from 0deg at 0 50%,#ffc93c calc(var(--v,0)*6deg),#fff 0);box-shadow:inset -3px 0 0 #d39a1c,inset 0 3px 0 #d39a1c,inset 0 -3px 0 #d39a1c}
+/* Lò nướng và khay bánh */
+.dhov{width:128px;flex:none}.dhov .oven{width:100%;display:block}
+@media(min-width:700px){.dhov{width:160px}}
+.dhct{display:flex;flex-wrap:wrap;gap:2px;justify-content:center;max-width:150px}
+.dhct .tok{width:38px;height:38px}.dhct .tok :is(svg,.i3){width:38px;height:38px}
+.dhcl{display:flex;flex-direction:column;align-items:center;gap:6px}
+/* Hẹn giờ: đồng hồ treo tường thu nhỏ (bây giờ) và đồng hồ hẹn bằng giấy to, chạm vào số để chỉnh */
+.dhw.set{flex-direction:row;justify-content:center;align-items:center;gap:10px}
+.dhbn{display:flex;flex-direction:column;align-items:center;gap:7px;flex:none}
+.dhw.set .dhbn .dhcw{width:84px}
+@media(min-width:700px){.dhw.set{gap:26px}.dhw.set .dhbn .dhcw{width:120px}}
+.dhbn .dhct{max-width:84px}.dhbn .dhct .tok{width:34px;height:34px}.dhbn .dhct .tok :is(svg,.i3){width:34px;height:34px}
+.dhp{display:flex;flex-direction:column;align-items:center;gap:8px}
+.dhpw{position:relative;width:246px;filter:drop-shadow(0 6px 0 #4a352626)}
+.dhk.giay>circle:nth-of-type(1){fill:#e85888}.dhk.giay>circle:nth-of-type(2){fill:#ff8fb1}
+.dhk.giay g{transition:transform .3s}
+.dhp.chua .dhpw .dhg{opacity:0}
+.dhsb{position:absolute;width:17%;aspect-ratio:1;margin:-8.5% 0 0 -8.5%;border-radius:50%;background:#0000}
+.dhsb.on{background:#ffd64855;box-shadow:0 0 0 3px #f0a800}
+.dhsb:focus-visible{outline:3px solid #0067c1}
+.dhr{display:flex;gap:8px;justify-content:center}
+.dht{display:flex;align-items:center;gap:6px;min-height:44px;padding:3px 12px 3px 5px;border-radius:24px;background:var(--paper);box-shadow:0 5px 0 #e5d0a2;font-size:17px;font-weight:800;white-space:nowrap}
+.dht svg{width:36px;flex:none}
+.dht.on{background:var(--yel);box-shadow:0 5px 0 var(--yel2)}
+.dhw.set .dhch{min-height:0}
+/* Kể lại một ngày: ba tấm hình, mỗi tấm một đồng hồ */
+.dhke{display:flex;gap:10px;justify-content:center;align-items:stretch}
+.dhkc{position:relative;padding:8px 8px 9px;gap:3px;min-width:92px;flex:1 1 0}
+button.dhkc{transition:transform .1s}button.dhkc:active{transform:translateY(3px)}
+.dhkc .dhk{width:66px}
+.dhkc h3{font-size:14px;line-height:1.15}
+.dhkc>b{font-size:18px;line-height:1;white-space:nowrap}
+.dhkc .dhy{width:70px;height:40px;border-width:3px;border-radius:10px;box-shadow:none}
+.dhkc .dhsn{width:20px;height:20px;left:calc(var(--p,0)*(100% - 20px))}
+.dhkc .dhmo{width:15px;right:6px;top:4px}
+.dhkc em{position:absolute;left:-7px;top:-9px;width:30px;height:30px;border-radius:50%;background:var(--pink);color:#fff;font:800 19px/32px 'Baloo 2',sans-serif;text-align:center;font-style:normal;animation:pop .3s}
+.dhkc.ok{background:#dff7e8;box-shadow:0 5px 0 #a9dfc0}
+/* Màn kết: cửa tiệm đã đóng dưới trăng */
+.dhe .dhec{display:flex;justify-content:center;align-items:flex-end;gap:4px}
+.dhe .dhec .dhd{zoom:1.15}
+.dhe .dhec .dhmo2{width:34px;align-self:flex-start;flex:none}
+/* Nút chờ có hình đồng hồ nhỏ */
+.dhic{width:28px;flex:none}
+.dho{min-width:98px;font-size:40px}
+.dho small{font-size:17px;white-space:nowrap}
+@media(max-width:560px){.dho{min-width:88px;padding:8px 6px}.dho small{font-size:15px}.dhic{width:22px}}
+@media(prefers-reduced-motion:reduce){.dhc.chi .dhg{animation:none}}
+/* Màn hẹp mà thấp: thu đồng hồ treo tường một chút cho cảnh bên dưới khỏi phải co */
+@media(max-width:699px) and (max-height:700px){.dhcw{width:170px}.dhl{font-size:22px;padding:5px 12px 2px}.dhpw{width:228px}}
+/* Bảng "Việc ở tiệm": mỗi việc một hàng, có hình, tên và bốn nút chọn màn */
+.vtl{display:flex;flex-direction:column;gap:12px;margin:12px 0 14px}
+.vtv{background:var(--c,#fff);border-radius:22px;padding:8px 10px 10px}
+.vth{display:flex;align-items:center;gap:10px;width:100%;text-align:left;font-size:21px;font-weight:800;line-height:1.15;padding:2px 4px 6px;border-radius:14px}
+.vth>i{width:48px;height:48px;flex:none;display:grid;place-items:center}.vth>i :is(svg,.i3){width:100%}
+.vth small{display:block;font-size:14px;font-weight:700;color:#5b4a3c}
+.vtv .lvls{margin:0;gap:8px}
+.vtv .lv{min-height:70px;font-size:24px;border-radius:18px;background:#fff;padding:5px 4px}.vtv .lv :is(svg,.i3){width:38px}
+.vtv .lv[disabled]{background:#ece4d4}
+.vtv.locked{background:#efe8d5}.vtv.locked .vth>i{opacity:.55}
+.vtk{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;color:#6b5a4b;padding:0 6px 2px}.vtk :is(svg,.i3){width:26px;flex:none}
+@media(max-width:480px){.vtv .lvls{grid-template-columns:repeat(4,minmax(0,1fr))}.vtv .lv{min-height:60px;font-size:21px}.vtv .lv :is(svg,.i3){width:30px}.vth{font-size:19px}}
