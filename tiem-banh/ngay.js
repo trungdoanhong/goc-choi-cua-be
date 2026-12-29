@@ -65,18 +65,20 @@ async function dhDem(R,ng,t,d,doc,moi){const k=ng.dem=(ng.dem||0)+1,b=ng.b;await
  for(let i=1;i*b<=d;i++){if(!R.stage.isConnected||ng.dem!=k)return;const u=t+i*b;dhODat(i*b);dhSang(u%60?0:dhSo(u));moi?.(u);snd.pop(i);say(doc=='g'?dhGio(u):dhLau(i*b),true);await wait(950)}}
 // Bé bấm cho giờ trôi từng bước, tới đúng giờ thì bấm việc cần làm.
 // o: t (giờ đang chỉ), dich (giờ phải làm), viec (chữ trên nút), moi(t) (vẽ lại sau mỗi bước), buoc(t) (đọc sau mỗi bước),
-//    toi(t) (màn 1: tới giờ rồi mà bé còn bấm chờ), som(t), tre(t) (lời nhắc), lai() (làm lại bước này), xong()
+//    toi(t) (màn 1: tới giờ rồi mà bé còn bấm chờ), som(t), tre(t) (lời nhắc), lai() (làm lại bước này), xong(),
+//    loi() (lời dặn của bước này: sau một câu nhắc sớm mà bé bấm chờ thì khung lời trở lại lời dặn, kẻo còn ghi giờ cũ)
 function dhCho(R,ng,o){
- let t=o.t,lock=false;const b=ng.b,who=DH_THO,ms=W3.calm()?160:820;
+ let t=o.t,lock=false,lech=false;const b=ng.b,who=DH_THO,ms=W3.calm()?160:820;
  R.foot.innerHTML=`<button class="big wt" id="dw">${DH_ICO}${b==60?U('Chờ 1 tiếng','Wait 1 hour'):U('Chờ nửa tiếng','Wait half an hour')}</button><button class="big pk" id="da">${o.viec}</button>`;
  $('#dw').onclick=()=>{if(lock)return;
   if(ng.lv==1&&t>=o.dich){snd.no();shake($('#da'));return tell(who,o.toi(t))}
+  if(lech&&o.loi){lech=false;hush();tell(who,o.loi(),0,true)}
   lock=true;t+=b;snd.pop((t-o.t)/b);dhDat(t);o.moi?.(t);
   setTimeout(()=>{if(!R.stage.isConnected)return;
    if(t>o.dich){ng.bad++;snd.no();tell(who,o.tre(t));R.foot.innerHTML=`<button class="big" id="tl">${U('Thử lại','Try again')}</button>`;$('#tl').onclick=()=>{hush();o.lai()};return}
    lock=false;o.buoc?.(t)},ms)};
  $('#da').onclick=()=>{if(lock)return;
-  if(t<o.dich){ng.bad++;snd.no();shake($('#da'));return tell(who,o.som(t))}
+  if(t<o.dich){ng.bad++;snd.no();shake($('#da'));lech=true;return tell(who,o.som(t))}
   lock=true;o.xong(t)};
 }
 
@@ -100,8 +102,9 @@ function dhMo(ng,lai){
  const R=dhKhung(ng,0),who=DH_THO,{dau,mo,b,lv}=ng,nua=dau%60>0,h=dhSo(dau);
  R.stage.innerHTML=`<div class="dhw">${dhTuong(dau,lv==1)}<div class="dhs">${dhTroiH(dau)}<div class="dhv">${dhCua(0,ng.fr)}${dhGhi(U('Mở cửa lúc','We open at'),mo,lv==1)}</div></div></div>`;
  fit(1.4);
- const cho=()=>{tell(who,L(`Tiệm mình mở cửa lúc ${dhGio(mo)}. Bé bấm nút ${DH_CHO[b][0]}, tới ${dhGio(mo)} thì bấm Mở cửa nhé!`,`Our bakery opens at ${dhGio(mo)}. Press ${DH_CHO[b][1]}, and when it is ${dhGio(mo)}, press Open!`));
-  dhCho(R,ng,{t:dau,dich:mo,viec:U('Mở cửa','Open'),
+ const loi=()=>L(`Tiệm mình mở cửa lúc ${dhGio(mo)}. Bé bấm nút ${DH_CHO[b][0]}, tới ${dhGio(mo)} thì bấm Mở cửa nhé!`,`Our bakery opens at ${dhGio(mo)}. Press ${DH_CHO[b][1]}, and when it is ${dhGio(mo)}, press Open!`);
+ const cho=()=>{tell(who,loi());
+  dhCho(R,ng,{t:dau,dich:mo,viec:U('Mở cửa','Open'),loi,
    moi:t=>{if(t>=mo)$('#dfr')?.classList.add('co')},
    buoc:t=>{if(lv==1)say(dhGio(t),true)},
    toi:t=>L(`${dhGio(t)} rồi! Tới giờ mở cửa rồi. Bé bấm nút Mở cửa nhé!`,`It is ${dhGio(t)}! Time to open. Press Open!`),
@@ -124,9 +127,10 @@ function dhNuong(ng,lai){
  R.stage.innerHTML=`<div class="dhw">${dhTuong(mo,lv==1)}<div class="dhs">${dhTroiH(mo)}<div class="dhv"><div class="dhcl"><div class="dhov" id="dov">${ovenPic(0)}</div><div class="dhct" id="dct">${rep(so,j=>`<span class="tok">${cake(dhCk(j))}</span>`)}</div></div><div class="card dhgh"><h3>${U('Ủ và nướng','Rise and bake')}</h3><b>${dhLauChu(nuong)}</b>${dhO(nuong)}</div></div></div></div>`;
  fit(1.4);
  const batLo=()=>{$('#dov').innerHTML=ovenIn(dhCk(0),1);$('#dct').innerHTML=''};
- const cho=()=>{tell(who,doan?L(`Bé bấm nút ${DH_CHO[b][0]}, tới ${dhGio(xong)} thì bấm Lấy bánh ra nhé!`,`Press ${DH_CHO[b][1]}, and when it is ${dhGio(xong)}, press Take it out!`)
-   :L(`Bánh mì phải ủ cho bột nở rồi mới nướng, hết ${dhLau(nuong)}. Mỗi lần bé bấm nút ${DH_CHO[b][0]} là ${b==60?'một ô':'nửa ô'} sáng lên. Sáng hết thì bấm Lấy bánh ra nhé!`,`Bread has to rise first and then bake. That takes ${dhLau(nuong)}. Each time you press ${DH_CHO[b][1]}, ${b==60?'one circle':'half a circle'} lights up. When they are all lit, press Take it out!`));
-  dhCho(R,ng,{t:mo,dich:xong,viec:U('Lấy bánh ra','Take it out'),
+ const loi=()=>doan?L(`Bé bấm nút ${DH_CHO[b][0]}, tới ${dhGio(xong)} thì bấm Lấy bánh ra nhé!`,`Press ${DH_CHO[b][1]}, and when it is ${dhGio(xong)}, press Take it out!`)
+   :L(`Bánh mì phải ủ cho bột nở rồi mới nướng, hết ${dhLau(nuong)}. Mỗi lần bé bấm nút ${DH_CHO[b][0]} là ${b==60?'một ô':'nửa ô'} sáng lên. Sáng hết thì bấm Lấy bánh ra nhé!`,`Bread has to rise first and then bake. That takes ${dhLau(nuong)}. Each time you press ${DH_CHO[b][1]}, ${b==60?'one circle':'half a circle'} lights up. When they are all lit, press Take it out!`);
+ const cho=()=>{tell(who,loi());
+  dhCho(R,ng,{t:mo,dich:xong,viec:U('Lấy bánh ra','Take it out'),loi,
    moi:t=>dhODat(t-mo),
    buoc:t=>say(dhLau(t-mo),true),
    toi:()=>L(`Đủ ${dhLau(nuong)} rồi, bánh mì chín rồi đó! Bé bấm nút Lấy bánh ra nhé!`,`That is ${dhLau(nuong)}, and the bread is ready! Press Take it out!`),
@@ -179,8 +183,9 @@ function dhDong(ng,lai){
  if(hoi&&!lai)$('#dch')?.classList.add('kin');   // chưa đáp thì chưa cho thấy mấy ô, kẻo lộ đáp án
  const lo=()=>$('#dch')?.classList.remove('kin');
  const cho=()=>{if(hoi){lo();dhODat(con)}dhSang(0);
-  tell(who,L(`${hoi?'':'Buổi chiều rồi. '}Tiệm mình đóng cửa lúc ${dhGio(dong)}. Bé bấm nút ${DH_CHO[b][0]}, tới ${dhGio(dong)} thì bấm Đóng cửa nhé!`,`${hoi?'':'It is the afternoon. '}Our bakery closes at ${dhGio(dong)}. Press ${DH_CHO[b][1]}, and when it is ${dhGio(dong)}, press Close!`));
-  dhCho(R,ng,{t:chieu,dich:dong,viec:U('Đóng cửa','Close'),
+  const loi=()=>L(`${hoi?'':'Buổi chiều rồi. '}Tiệm mình đóng cửa lúc ${dhGio(dong)}. Bé bấm nút ${DH_CHO[b][0]}, tới ${dhGio(dong)} thì bấm Đóng cửa nhé!`,`${hoi?'':'It is the afternoon. '}Our bakery closes at ${dhGio(dong)}. Press ${DH_CHO[b][1]}, and when it is ${dhGio(dong)}, press Close!`);
+  tell(who,loi());
+  dhCho(R,ng,{t:chieu,dich:dong,viec:U('Đóng cửa','Close'),loi,
    moi:t=>{if(hoi)dhODat(dong-t)},
    buoc:t=>{if(lv==1)say(dhGio(t),true)},
    toi:t=>L(`${dhGio(t)} rồi! Tới giờ đóng cửa rồi. Bé bấm nút Đóng cửa nhé!`,`It is ${dhGio(t)}! Time to close. Press Close!`),
