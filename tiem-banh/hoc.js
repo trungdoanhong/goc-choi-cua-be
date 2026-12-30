@@ -16,7 +16,7 @@ const GH_GIUP='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l1.2-4.
 const GH_OLI='<path class="no" d="M8 42H92M8 70H92M8 98H92M8 14V126M36 14V126M64 14V126M92 14V126"/>';
 const ghMui=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
-/* Màn góc học: bốn cuốn vở trên bàn. Ba cuốn đầu mở ngay từ đầu (học không tốn tiền); cuốn "Sách và lớp học" dẫn sang sổ tiền, mở cùng lúc với ngăn "Cho bé".
+/* Màn góc học: năm cuốn vở trên bàn (cuốn "Cách tính thú vị" là của cach.js). Bốn cuốn đầu mở ngay từ đầu (học không tốn tiền); cuốn "Sách và lớp học" dẫn sang sổ tiền, mở cùng lúc với ngăn "Cho bé".
    Màn này không mang lớp .play: với phần dùng chung của trang web nó sâu một bậc như trong nhà, nên bấm quay lại ở một bài thì về đúng màn này. */
 function gocHoc(quiet){
  cur=null;hush();const life=tabOn(TABS[1]),H=S.hoc,P=S.nk.p,nay=SoNK.nay(),td=P.find(r=>r.d==nay),vt=P.filter(r=>r.w).length;
@@ -31,11 +31,12 @@ function gocHoc(quiet){
  <div class="talk"><div class="face"></div><button class="say" id="say" aria-live="polite"></button>${langBtn()}</div>
  <div class="gmw"><nav class="gm">${card('viet','#ffc4d2','#f55f8a',art.viet,'Tập viết số','Writing numbers',H.v?U(`${H.v} tờ đã viết xong`,`${H.v} ${H.v==1?'sheet':'sheets'} finished`):U('Mười số, từ 0 tới 9','Ten numbers, 0 to 9'))}
  ${card('tinh','#bfe3f9','#57b4e9',art.tinh,'Cộng và trừ','Adding and taking away',U(`Màn ${Math.min(6,H.c)} trên 6`,`Level ${Math.min(6,H.c)} of 6`))}
+ ${card('ct','#c9f0d8','#27b27a',ctArt(),'Cách tính thú vị','Fun ways to do sums',U('Đếm bằng ngón tay','Count on your fingers'))}
  ${card('nk','#ffe08a','#e0a800',art.nk,'Nhật kí làm bánh','Baking diary',nk,td&&!td.w?' moi':'')}
  ${card('sach','#fffdf6','#e5d0a2',upPic('sach')+(life?'':ic('lock','lk')),'Sách và lớp học','Books and classes',U('Dùng tiền trong hũ','Uses money from the jar'),life?'':' locked')}</nav></div></div>`);
  tell(GW,L('Đây là góc học của bé. Bé muốn tập viết số, làm phép tính, hay viết nhật kí làm bánh?','This is your study corner. Would you like to write numbers, do sums, or write your baking diary?'),1,quiet===true);
  $('#say').onclick=()=>{if(Voice.on)say(Voice.last)};bindLang(()=>gocHoc());bindEar();$('#hm').onclick=()=>{hush();ghBack()()};
- const go={viet:hocViet,tinh:hocMuc,nk:()=>hocNhatKi(),sach:()=>{const F=S.fin;if(!life){const b=$('[data-g=sach]'),n=TABS[1][2]-S.sold;shake(b);snd.no();return tell(GW,L(`Bé bán bánh thêm ${ch(n)} lần nữa thì góc này mở nhé!`,`Sell cakes ${E(n,'more time')} to open this corner!`))}
+ const go={viet:hocViet,tinh:hocMuc,ct:cachTinh,nk:()=>hocNhatKi(),sach:()=>{const F=S.fin;if(!life){const b=$('[data-g=sach]'),n=TABS[1][2]-S.sold;shake(b);snd.no();return tell(GW,L(`Bé bán bánh thêm ${ch(n)} lần nữa thì góc này mở nhé!`,`Sell cakes ${E(n,'more time')} to open this corner!`))}
    shopTab='life';shopPick='u:'+(['sach','khoa'].find(x=>!F.up[x])||'sach');shop()}};
  $$('.gc').forEach(b=>b.onclick=()=>{if(b.dataset.g!='sach'||life){snd.pop(2);hush()}go[b.dataset.g]()});
 }

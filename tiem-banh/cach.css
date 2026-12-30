@@ -1,0 +1,93 @@
+/* Cách tính thú vị (cach.js): bàn tay để bé đếm bằng ngón, nằm trên tờ vở của góc học (dùng lại .vo .gpe .hb .hpd của hoc.css và style.css).
+   Bước đếm (.play.ctdem): bàn tay to, ô viết và hai nút chọn cách viết tạm ẩn. Bước viết: bàn tay thu nhỏ, ô viết hiện ra như cuốn "Cộng và trừ". */
+.cth{position:relative;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 3%;margin:2px 0 8px;padding:7px 6px 5px;border-radius:14px;background:#fffffff2;box-shadow:0 0 0 2px #e3d9f7 inset}
+.tay{position:relative;display:block;flex:none;width:clamp(50px,24%,82px);aspect-ratio:220/250}
+.cth.toi .tay{width:clamp(62px,31%,96px)}
+.tay svg{display:block;width:100%;height:100%;overflow:visible}
+.tay .ctg{position:absolute;border-radius:12px}
+.tay .ctg:focus-visible{outline-width:3px;outline-offset:-3px}
+.cth.goi{animation:hgl2 1s ease-in-out infinite alternate;background:#fff3c4}
+/* Hình bàn tay: ngón và lòng bàn tay màu da, viền nâu như các hình khác của game; ống tay áo xanh */
+.ctf{transform:translateY(var(--d));transition:transform .26s cubic-bezier(.3,1.35,.5,1)}
+.ctf.x{transform:none}
+.ctf rect,.ctb{fill:#ffdcbd;stroke:#4a3526;stroke-width:3.4}
+.ctf.dm rect{fill:#ffcb9c}
+.ctch{fill:#f55f8a;stroke:#fff;stroke-width:2.6;opacity:0;transition:opacity .18s}
+.ctf.dm .ctch{opacity:1}
+.ctm{fill:none;stroke:#4a352666;stroke-width:2.6;stroke-dasharray:5 6;stroke-linecap:round;opacity:0;transition:opacity .2s}
+.ctm.on{opacity:1}
+.cto{fill:#8fd0f5;stroke:#4a3526;stroke-width:3.4}
+.ctv{fill:none;stroke:#4a352638;stroke-width:3.2;stroke-linecap:round}
+.ctl{animation:ctpop .22s}
+.ctl rect{fill:#fff;stroke:#4a352659;stroke-width:1.6}
+.ctl text{font-weight:800;font-size:18px;fill:#4a3526;text-anchor:middle}
+.ctl.nay rect{fill:#f55f8a;stroke:#fff;stroke-width:2.6}
+.ctl.nay text{fill:#fff;font-size:25px}
+.ctl.nay.dich rect{fill:#27b27a}
+@keyframes ctpop{from{opacity:0;transform:translateY(9px)}}
+/* Bước viết: bàn tay nhỏ thì số trên ngón không đọc nổi, nên ẩn đi; số cuối cùng hiện ở thẻ cạnh bàn tay */
+.ctls{display:none}
+.ctk{font-style:normal;display:none;align-items:center;justify-content:center;gap:3px;min-width:46px;height:40px;padding:0 11px;border-radius:20px;background:var(--pink2);color:#fff;font-size:25px;font-weight:800;line-height:1;box-shadow:0 0 0 3px #fff,0 4px 0 3px #4a35261f}
+.ctk.hien{display:inline-flex}
+.ctr{display:none;align-items:center;justify-content:center;gap:9px;min-height:42px;margin-bottom:6px}
+.ctr button{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:5px 14px;border-radius:19px;font-size:15px;line-height:1.1;white-space:nowrap}
+.ctr button[hidden]{display:inline-flex;visibility:hidden}
+.ctr :is(svg,.i3){width:18px;height:18px;flex:none}
+.ctz{background:#fff;box-shadow:0 4px 0 #bcd9ee;color:var(--ink)}
+.ctw{background:var(--pink2);box-shadow:0 4px 0 #b9284f;color:#fff}
+.ctw.hht{animation:ctnhay .9s ease-in-out infinite alternate}
+.ctr button:active{transform:translateY(3px)}
+@keyframes ctnhay{to{box-shadow:0 4px 0 #b9284f,0 0 0 7px #f55f8a40}}
+/* Phép tính dưới bàn tay: số "để một bên" có khung và dòng chữ nhỏ bên dưới */
+.cte{padding-bottom:17px}
+.cte>b.ben{position:relative;padding:3px 8px 1px;border-radius:13px;background:#fff6dc;box-shadow:0 0 0 2.5px #e9b93c inset}
+.cte>b.ben::after{content:attr(data-t);position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:4px;font-size:11.5px;font-weight:700;line-height:1;white-space:nowrap;color:#75594a}
+/* Cách đếm tới: số đích mang lá cờ xanh; đếm tới nơi thì cả ô chuyển xanh */
+.cte>b.dich{position:relative;padding:3px 8px 1px;border-radius:13px;background:#eefaf3;box-shadow:0 0 0 2.5px #27b27a inset;transition:background .2s,color .2s}
+.cte>b.dich svg{position:absolute;right:-12px;top:-13px;width:22px;height:22px;color:#1f9a66}
+.cte.tru>b.dich.dat{background:#27b27a;color:#fff}
+/* Bước đếm */
+.play.ctdem .hpd,.play.ctdem .foot .hmd{display:none}
+/* Trang vở rộng ra khi ô viết ẩn (ở bố cục xếp dọc của điện thoại cao thì trang vở vốn đã rộng hết cỡ) */
+@media(min-width:521px),(max-height:759px){.play.ctdem .ghw .vo{flex:0 1 min(100%,560px)}}
+.play.ctdem .ghw.gcol{justify-content:center}
+.play.ctdem .ctls{display:inline}
+.play.ctdem .ctr{display:flex}
+.play.ctdem .cth{padding:13px 6px 7px;margin-bottom:6px;gap:8px 2%}
+.play.ctdem .tay{width:min(46%,200px)}
+.play.ctdem .cth.h1 .tay{width:min(60%,226px)}
+.play.ctdem .ctk{display:none}
+/* Màn rộng: bàn tay bên trái, phép tính và nút bên phải, để tờ vở không quá cao */
+@media(min-width:700px){
+ .play.ctdem .vct{display:grid;grid-template-columns:auto auto;grid-template-areas:"h h" "t e" "t r";align-items:center;justify-content:center;column-gap:24px}
+ .play.ctdem .vct h3{grid-area:h}
+ .play.ctdem .vct .cth{grid-area:t;margin-bottom:0;flex-wrap:nowrap;gap:10px;padding-inline:12px}
+ .play.ctdem .vct .cte{grid-area:e;align-self:end;padding-bottom:22px}
+ .play.ctdem .vct .ctr{grid-area:r;align-self:start;flex-direction:column;min-height:92px;margin:0}
+ .play.ctdem .ghw .vo.vh2{flex-basis:min(100%,720px)}
+ .play.ctdem .tay{width:clamp(126px,21vw,176px)}
+ .play.ctdem .cth.h1 .tay{width:210px}
+}
+/* Bảng chọn cách tính */
+.ctcs{display:grid;gap:11px;margin:8px 0 6px}
+.ctc{display:grid;grid-template-columns:58px minmax(0,1fr);align-items:center;gap:13px;min-height:78px;padding:8px 14px 8px 12px;border-radius:20px;background:var(--c);box-shadow:0 5px 0 var(--d);text-align:left;color:var(--ink)}
+.ctc:active{transform:translateY(3px)}
+.ctc .tay{width:58px}
+.ctc b{display:block;font-size:19px;font-weight:800;line-height:1.15}
+.ctc small{display:block;margin-top:2px;font-size:14.5px;font-weight:700;line-height:1.2;color:#5f4a3b}
+@media(max-height:640px){.ctc{min-height:64px;padding-block:5px}.ctc .tay{width:48px}.ctcs{gap:9px}}
+/* Điện thoại cầm ngang: ba cách nằm một hàng cho vừa chiều cao */
+@media(max-height:430px) and (min-width:560px){.ctcs{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.ctc{grid-template-columns:40px minmax(0,1fr);gap:8px;min-height:60px;padding:6px 9px 6px 8px}.ctc .tay{width:40px}.ctc b{font-size:16px}.ctc small{font-size:13px}}
+/* Điện thoại thấp, một bàn tay: cũng xếp bàn tay bên trái, phép tính và nút bên phải (hai bàn tay thì vẫn xếp dọc cho đủ rộng) */
+@media(max-width:699px) and (max-height:759px){
+ .play.ctdem .vct.vh1{display:grid;grid-template-columns:auto auto;grid-template-areas:"h h" "t e" "t r";align-items:center;justify-content:center;column-gap:10px}
+ .play.ctdem .vct.vh1 h3{grid-area:h}
+ .play.ctdem .vct.vh1 .cth{grid-area:t;margin-bottom:0;padding:11px 7px 6px}
+ .play.ctdem .vct.vh1 .cte{grid-area:e;align-self:end;font-size:25px;gap:3px;padding-bottom:19px}
+ .play.ctdem .vct.vh1 .cte i{font-size:20px}.play.ctdem .vct.vh1 .cte .hb{width:28px;height:40px}
+ .play.ctdem .vct.vh1 .cte>b.ben{padding-inline:5px}
+ .play.ctdem .vct.vh1 .ctr{grid-area:r;align-self:start;flex-direction:column;gap:8px;min-height:84px;margin:0}
+ .play.ctdem .vct.vh1 .tay{width:min(37vw,150px)}
+}
+@media(max-width:430px){.cte>b.ben::after{font-size:10.5px}.ctr button{font-size:14px;padding-inline:12px}}
+@media(prefers-reduced-motion:reduce){.ctw.hht,.cth.goi,.ctl{animation:none}}
