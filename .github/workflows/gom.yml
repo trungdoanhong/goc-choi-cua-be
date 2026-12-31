@@ -1,7 +1,8 @@
-# Lấy bản mới nhất của các trò ở kho riêng về chung web này, mỗi giờ một lần. Muốn có ngay thì vào Actions, chọn "Gom các trò", bấm Run workflow.
+# Lấy bản mới nhất của các trò ở kho riêng về chung web này. Lịch đặt 20 phút một lần, nhưng GitHub hay bỏ lượt, có khi 5 đến 9 tiếng mới chạy.
+# Vừa đưa bản mới của một trò lên kho riêng thì chạy ngay: vào Actions, chọn "Gom các trò", bấm Run workflow.
 name: Gom các trò
 on:
-  schedule: [{ cron: '17 * * * *' }]
+  schedule: [{ cron: '7,27,47 * * * *' }]
   workflow_dispatch:
   push: { branches: [main], paths: ['cong-cu/**', 'tiem-banh/**', '.github/workflows/gom.yml'] }
 permissions: { contents: write, pages: write }

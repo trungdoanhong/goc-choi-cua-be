@@ -7,4 +7,4 @@ Trang project.imiu.info, chia hai phần:
 
 ## Các trò nằm chung ở đây
 
-Mỗi thư mục trò (`the-gioi-loai-kien`, `the-gioi-loai-ong`, `tu-do-lap-lanh`, `be-doc-sach`) là bản chép từ kho cùng tên. Đừng sửa ở đây: sửa ở kho riêng, GitHub tự chép sang mỗi giờ (`.github/workflows/gom.yml`). Phần dùng chung (vuốt quay lại, nút tròn chọn trò) nằm trong `cong-cu/chung.js`.
+Mỗi thư mục trò (`the-gioi-loai-kien`, `the-gioi-loai-ong`, `tu-do-lap-lanh`, `be-doc-sach`) là bản chép từ kho cùng tên. Đừng sửa ở đây: sửa ở kho riêng, rồi chạy "Gom các trò" trong Actions để chép sang ngay; lịch tự chạy của GitHub hay trễ nhiều giờ (`.github/workflows/gom.yml`). Phần dùng chung (vuốt quay lại, nút tròn chọn trò) nằm trong `cong-cu/chung.js`.
