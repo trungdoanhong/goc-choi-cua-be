@@ -1,0 +1,60 @@
+/* Toán khó hơn, chặng 3 "Chia vào hộp" (tkh3.js). Dùng lại khung của chặng 1 (tkh.css) và khay, hàng bánh, cỡ ô --x của chặng 2 (tkh2.css: .tkhk.kx .tkx .tkxr .tkxl .tkxb).
+   .tkhk.kc: hình của chặng 3; .tkx.ng: khay bánh chưa chia; .tkcn.ban: các bạn được chia bánh (màn 1), .tkcc: cột bánh của một bạn, .tkcf: mặt bạn;
+   .tkcn.hop: các hộp đã xếp (màn 2, 4), .tkcb: một hộp; .tkcdu: chữ "dư" giữa hai ô viết (màn 4). */
+.tkhk.kc .tkx.ng{margin-inline:4px}
+.tkhk.kc .tkxr.o{background:#0000}
+/* Màn 1: mỗi bạn một cột */
+.tkcn.ban{display:flex;align-items:flex-start;gap:3px;margin-inline:4px}
+.tkcc{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 3px 1px;border-radius:10px;background:#d9e9ff;box-shadow:inset 0 0 0 1.5px #9fc2ee}
+.tkcs{display:grid;gap:2px}
+.tkcs>i{display:block;width:var(--x);height:var(--x)}
+.tkcs>i svg{display:block;width:100%;height:100%;pointer-events:none}
+.tkcs>i.o{border-radius:50%;background:#ffffffc4;box-shadow:inset 0 0 0 1.5px #4d7fc43d}
+.tkcs>i.nay{border-radius:50%;background:#ffcbd6}
+.tkcf{display:block;width:calc(var(--x) + 9px);height:calc(var(--x) + 9px)}
+.tkcf :is(svg,.i3,img,canvas){display:block;width:100%;height:100%;pointer-events:none}
+/* Màn 2, 4: mỗi hộp là một hàng bánh có viền hộp giấy; hộp trống đang chờ vẽ nét đứt. Chừa sẵn chỗ cho đủ số hộp để hình không nhảy */
+.tkcn.hop{display:flex;flex-direction:column;gap:3px;min-height:calc(var(--r)*(var(--x) + 5px) - 3px);margin-inline:4px 19px}
+.tkhk .tkxr.tkcb{background:#f6dcb4;box-shadow:inset 0 0 0 1.5px #c98f4a}
+.tkhk .tkxr.tkcb.nay{background:#ffd3a3}
+.tkhk .tkxr.tkcb.o{background:#0000;box-shadow:none;outline:1.5px dashed #c98f4a;outline-offset:-1.5px}
+.tkhk .tkxr.tkcb.o>i.o{background:#0000;box-shadow:inset 0 0 0 1.5px #c98f4a47}
+/* Màn 4: chữ "dư" đi liền ô số bánh còn dư thành một cặp (.tkhp), để lúc dòng phải xuống hàng thì cả cặp cùng xuống */
+.tkxe .tkcdu{margin-inline:3px 1px;font-size:.56em;font-weight:800;line-height:1.1;color:#c93660}
+.tkxe.co.du>b.ben{margin-inline:5px}
+/* Bước làm: hình to */
+.play.tkhlam .tkcn.hop{gap:4px;min-height:calc(var(--r)*(var(--x) + 8px) - 4px)}
+.play.tkhlam .tkcn.ban{gap:4px}
+.play.tkhlam .tkcc{padding:5px 4px 1px;gap:3px}
+/* Điện thoại cao, bước viết: hình nhỏ lại để bảng phím số còn đủ to; mười cái mỗi hàng thì thu nhỏ nữa cho hai khối đứng cạnh nhau */
+@media(max-width:520px) and (min-height:760px){
+ .play:not(.tkhlam) .tkhk.kx.kc{--x:15px}
+ .play:not(.tkhlam) .tkhk.kx.kc.cao{--x:13px}
+ .play:not(.tkhlam) .tkhk.kx.kc.rong{--x:10px;gap:4px 2px}
+ .play:not(.tkhlam) .tkhk.kx.kc.rong .tkxr{gap:1px;padding-inline:2px}
+ .play:not(.tkhlam) .tkhk.kx.kc.rong .tkx{margin-inline:2px;padding-inline:3px}
+ .play:not(.tkhlam) .tkhk.kx.kc.rong .tkcn.hop{margin-inline:2px 17px}
+}
+/* Trang vở hẹp ở bước viết (điện thoại thấp, hay máy rộng vừa: ô viết nằm bên cạnh trang vở): dòng "chia còn dư" được xuống hàng, bỏ chữ nhỏ dưới hai số, để hai ô viết khỏi bị ép hẹp */
+@media(max-width:699px) and (max-height:759px),(min-width:521px) and (max-width:699px){
+ .play:not(.tkhlam) .tkxe.co.du{flex-wrap:wrap;row-gap:5px;padding-bottom:0}
+ .play:not(.tkhlam) .tkxe.co.du>b.ben{margin-inline:0}
+ .play:not(.tkhlam) .tkxe.co.du>b.ben::after{display:none}
+ .play:not(.tkhlam) .tkxe.co.du .hb{flex:none}
+}
+/* Điện thoại thấp, bước viết: trang vở chỉ còn nửa màn nên hình nhỏ lại (năm bạn thì mặt bạn cũng nhỏ lại cho năm cột vừa trang) */
+@media(max-width:520px) and (max-height:759px){
+ .play:not(.tkhlam) .tkhk.kx.kc.hep{--x:12px}
+ .play:not(.tkhlam) .tkhk.kx.kc.hep .tkcf{width:calc(var(--x) + 4px);height:calc(var(--x) + 4px)}
+ .play:not(.tkhlam) .tkhk.kx.kc.c4{--x:12px}
+ .play:not(.tkhlam) .tkhk.kx.kc.c4.cao{--x:10px}
+ .play:not(.tkhlam) .tkhk.kx.kc.rong{--x:9.5px}
+}
+/* Máy rộng vừa, bước làm, mười cái mỗi hàng: ô nhỏ lại cho khay bánh và các hộp đứng cạnh nhau, trang vở thấp lại */
+@media(min-width:521px) and (max-width:699px){
+ .play.tkhlam .tkhk.kx.kc.rong{--x:20px}
+}
+@media(min-width:700px){
+ .play.tkhlam .tkcn.hop{margin-inline:4px 24px}
+ .play.tkhlam .tkhk.kx.kc.rong{--x:22px}
+}
