@@ -1,0 +1,51 @@
+/* Toán khó hơn, chặng 5 "Hoá đơn lớn" (tkh5.js). Dùng lại hình thanh của chặng 4 (tkh4.css: .tkb .tkbr .tkba .tkbb .tkbs .tkbu .tkbg .tkbt) và khung của chặng 1 (tkh.css).
+   .tkhk.kv: hình của chặng này. .tkba.doi trong .tkb.chu: hai hình bánh đứng cạnh nhau làm nhãn. .tkba.ti: nhãn là tờ tiền khách đưa.
+   .mu: ô đếm tiền (ô một nghìn màu tờ một nghìn, ô mười nghìn màu tờ mười nghìn). .tkvr: hàng khay tiền thối; .tkvt: cái khay; .tkn: một tờ tiền thối (.n1, .n10).
+   .tkvc: hàng các phép tính đã viết xong. .tkvu: chữ "nghìn" sau ô kết quả. */
+.tkb.chu .tkba.doi{height:calc(var(--a)/2 + 2px)}
+.tkba.ti{height:calc(var(--a)/2)}
+.tkba.ti svg{filter:drop-shadow(0 1.5px 0 #4a352626)}
+/* Ô đếm tiền: chưa đếm là ô trống viền mảnh (ô hẹp mà viền nét đứt thì rối mắt), đếm rồi thì tô màu tờ tiền ấy */
+.tkbu.mu{background:#fffdf0;box-shadow:none;outline:1px solid #d2b648;outline-offset:-1px;color:#8a6d00}
+.tkbu.mu.dd{background:#ffdd5c;outline:1.5px solid #ba9400;outline-offset:-1.5px}
+.tkbg.t.mu>i{background:#fdfee9;outline:1px solid #b9c234;outline-offset:-1px}
+.tkbg.t.mu>i.dd{background:#dfe688;outline:1.5px solid #9aa402;outline-offset:-1.5px}
+/* Khay tiền thối: dài hết bề ngang, số tiền đã thối đứng ở cuối */
+.tkvt{flex:1 1 0;min-width:0;box-sizing:border-box;display:flex;align-items:center;gap:3px;height:var(--bh);padding:0 4px;border-radius:8px;background:#fff;outline:1.5px dashed #d9b45a;outline-offset:-1.5px}
+.tkn{flex:0 1 30px;min-width:0;height:68%;display:grid;place-items:center;border-radius:4px;font-style:normal;font-size:11px;font-weight:800;line-height:1;color:#4a3526}
+.tkn.n1{background:#dfe688;box-shadow:inset 0 0 0 1.5px #9aa402}
+.tkn.n10{background:#ffdd5c;box-shadow:inset 0 0 0 1.5px #ba9400}
+.play.tkhlam .tkn:last-child{animation:tkvn .22s ease-out}
+@keyframes tkvn{from{transform:translateY(-7px) scale(.8);opacity:.2}}
+/* Các phép tính đã viết xong: chung một hàng, hẹp thì xuống hàng */
+/* (ô kết quả nhỏ lại nhưng vẫn đủ to để bé chạm vào viết lại; chữ "nghìn" chỉ ghi ở phép tính đang làm) */
+.tkvc{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 20px;margin-bottom:5px}
+.vtkv .tkvc .tkbe.cu{margin:0;font-size:22px;gap:4px}
+.vtkv .tkvc .tkbe.cu i{font-size:17px}
+.vtkv .tkvc .tkbe.cu .hb{width:26px;height:36px;border-width:2px;border-radius:7px}
+.vtkv .tkvc .tkbe.cu .hb b{font-size:21px}
+.vtkv .tkvc .tkvu{display:none}
+/* Chữ "nghìn" sau ô kết quả */
+.tkhe>.tkvu{margin-left:2px;color:#75594a}
+/* Bước làm: hình to */
+.play.tkhlam .tkn{flex-basis:38px;font-size:14px;border-radius:5px}
+.play.tkhlam .tkvt{gap:4px;padding:0 5px;border-radius:10px}
+/* Điện thoại thấp, bước viết: hình gọn lại (cùng mức với chặng 4) */
+@media(max-width:520px) and (max-height:759px){
+ .play:not(.tkhlam) .tkn{font-size:8px;border-radius:2px;height:74%}
+ .play:not(.tkhlam) .tkvt{gap:2px;padding:0 2px;border-radius:5px}
+ .play:not(.tkhlam) .tkvc{gap:2px 12px;margin-bottom:3px}
+}
+/* Màn rộng hơn điện thoại: trang hay bị thu nhỏ cho vừa bề cao, nên ô của phép tính đã viết to hơn để bé vẫn chạm vào viết lại được */
+@media(min-width:521px){
+ .vtkv .tkvc .tkbe.cu{font-size:25px}
+ .vtkv .tkvc .tkbe.cu .hb{width:32px;height:44px}
+}
+@media(min-width:700px){
+ .play.tkhlam .tkn{flex-basis:50px;font-size:16px}
+}
+/* Màn rộng, bước làm: hàng các phép tính đã viết xong nằm trọn bề ngang, ngay dưới hình (lưới của chặng 4 ở tkh4.css) */
+@media(min-width:1000px){
+ .play.tkhlam .vtkl .tkvc{grid-area:c;margin-bottom:0}
+}
+@media(prefers-reduced-motion:reduce){.play.tkhlam .tkn:last-child{animation:none}}

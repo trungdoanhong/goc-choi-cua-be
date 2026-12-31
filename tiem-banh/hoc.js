@@ -32,7 +32,7 @@ function gocHoc(quiet){
  <div class="gmw"><nav class="gm">${card('viet','#ffc4d2','#f55f8a',art.viet,'Tập viết số','Writing numbers',H.v?U(`${H.v} tờ đã viết xong`,`${H.v} ${H.v==1?'sheet':'sheets'} finished`):U('Mười số, từ 0 tới 9','Ten numbers, 0 to 9'))}
  ${card('tinh','#bfe3f9','#57b4e9',art.tinh,'Cộng và trừ','Adding and taking away',U(`Màn ${Math.min(6,H.c)} trên 6`,`Level ${Math.min(6,H.c)} of 6`))}
  ${card('ct','#c9f0d8','#27b27a',ctArt(),'Cách tính thú vị','Fun ways to do sums',U('Đếm bằng ngón tay','Count on your fingers'))}
- ${card('tkh','#ffe3ad','#eea02d',tkhArt()+(tkhMo()?'':ic('lock','lk')),'Toán khó hơn','Harder maths',tkhDem()?U(`${tkhDem()} màn đã xong`,`${tkhDem()} ${tkhDem()==1?'level':'levels'} done`):U('Nhân, chia và bài toán có lời','Times, divide, story problems'),tkhMo()?'':' locked')}
+ ${card('tkh','#ffe3ad','#eea02d',tkhArt()+(tkhMo()?'':ic('lock','lk')),'Toán khó hơn','Harder maths',tkhDem()?U(`${tkhDem()} màn đã xong`,`${tkhDem()} ${tkhDem()==1?'level':'levels'} done`):U('Nhân, chia, toán có lời, tính tiền','Times, divide, story problems, bills'),tkhMo()?'':' locked')}
  ${card('nk','#ffe08a','#e0a800',art.nk,'Nhật kí làm bánh','Baking diary',nk,td&&!td.w?' moi':'')}
  ${card('sach','#fffdf6','#e5d0a2',upPic('sach')+(life?'':ic('lock','lk')),'Sách và lớp học','Books and classes',U('Dùng tiền trong hũ','Uses money from the jar'),life?'':' locked')}</nav></div></div>`);
  tell(GW,L('Đây là góc học của bé. Bé muốn tập viết số, làm phép tính, hay viết nhật kí làm bánh?','This is your study corner. Would you like to write numbers, do sums, or write your baking diary?'),1,quiet===true);
