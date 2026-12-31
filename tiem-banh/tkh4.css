@@ -1,0 +1,121 @@
+/* Toán khó hơn, chặng 4 "Bài toán của tiệm" (tkh4.js). Dùng lại khung của chặng 1 (tkh.css: .tkhk .tkhr .tkhe, số ghi .dm) và dòng chữ .tkxl của chặng 2 (tkh2.css).
+   .tkhk.kl: hình thanh. .tkb: các hàng. .tkbr: một hàng = nhãn (.tkba) + thanh (.tkbb, dài theo --v trên --m là số bánh của thanh dài nhất) + số ở cuối thanh (.tkbt).
+   Mảnh của thanh, rộng theo --w: .tkbs mảnh liền (.nh: phần chưa biết, hay phần bằng bạn kia), .tkbg nhóm ô lẻ (t: ô sẽ thêm, b: ô sẽ bớt, h: ô của phần hơn; .dd: ô đã đếm),
+   .tkbu phần bằng nhau (.kh khay, .hp hộp), .tkbp phần đang chia đều. .tkbo: hai nút chọn phép tính (hiện khi trang vở có lớp chua). .tkbe.cu: phép tính của bước trước. */
+.tkhk.kl{display:block;padding:14px 7px 8px}
+.tkb{--a:30px;--t:32px;--bh:24px;display:flex;flex-direction:column;gap:7px}
+.tkb.chu{--a:52px}
+.tkbr{display:grid;grid-template-columns:var(--a) minmax(0,1fr);align-items:center;column-gap:6px;padding:3px 4px;border-radius:12px}
+.tkbr.co{padding-bottom:15px}
+.tkbr.hl{background:#fff1b8;box-shadow:inset 0 0 0 2px #f2c94c}
+.tkba{display:flex;align-items:center;justify-content:center;width:var(--a);height:var(--a)}
+.tkba :is(svg,.i3,img,canvas){display:block;width:100%;height:100%;pointer-events:none}
+.tkba.doi>*{width:50%;height:auto;aspect-ratio:1}
+.tkba.chu{height:auto}
+.tkba.chu small{font-size:11px;font-weight:800;line-height:1.05;text-align:center;color:#75594a}
+.tkbk{display:flex;align-items:center;gap:6px;min-width:0}
+.tkbb{flex:none;display:flex;width:calc((100% - var(--t) - 6px)*var(--v)/var(--m));height:var(--bh)}
+.tkbb>*{flex:var(--w) 1 0;min-width:0;height:100%;box-sizing:border-box;font-style:normal}
+.tkbs,.tkbu,.tkbp{position:relative;display:grid;place-items:center;overflow:visible;border-radius:7px;font-size:13px;font-weight:800;line-height:1;white-space:nowrap}
+.tkbs{background:#ffd66b;box-shadow:inset 0 0 0 1.5px #d99a16;color:#6b4a00}
+.tkbs.nh{background:#fff6dc;box-shadow:none;outline:1.5px dashed #d9b45a;outline-offset:-1.5px;color:#a2761a}
+.tkbs.kh{background:#cfeedd;box-shadow:inset 0 0 0 1.5px #5fb58c;color:#1f6a48}
+.tkbu{background:#d6e8ff;box-shadow:inset 0 0 0 1.5px #6fa8e8;color:#1d4f9c}
+.tkbu.dd{background:#9fcbff}
+.tkbu.kh{background:#e3f6ec;box-shadow:inset 0 0 0 1.5px #5fb58c;color:#1f6a48}.tkbu.kh.dd{background:#a9e4c6}
+.tkbu.hp{background:#fbecd3;box-shadow:inset 0 0 0 1.5px #c98f4a;color:#7a4c12}.tkbu.hp.dd{background:#f3cf98}
+.tkbp{background:#f3ecff;box-shadow:inset 0 0 0 1.5px #a98be0;color:#5b3aa8}
+.tkbp.dd{background:#dccbff}
+/* Nhóm ô lẻ: mỗi ô một cái bánh */
+.tkbg{position:relative;display:flex;gap:1px;border-radius:5px}
+.tkbg>i{position:relative;flex:1 1 0;min-width:0;border-radius:3px;font-style:normal}
+.tkbg.t>i{background:#fff;outline:1.5px dashed #27b27a;outline-offset:-1.5px}
+.tkbg.t>i.dd{background:#7fdcae;outline-style:solid;outline-color:#2f9a69}
+.tkbg:is(.b,.h)>i{background:#ffd66b;box-shadow:inset 0 0 0 1.5px #d99a16}
+.tkbg.b>i.dd{background:#ffe9ed linear-gradient(to top right,#0000 43%,#e2476b 44% 56%,#0000 57%);box-shadow:inset 0 0 0 1.5px #f3a3b6}
+.tkbg.h>i.dd{background:#ff9f43;box-shadow:inset 0 0 0 1.5px #c96a12}
+.tkbg[data-c]::after{content:attr(data-c);position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:3px;font-size:10.5px;font-weight:800;line-height:1;white-space:nowrap;color:#75594a}
+.tkbg.t[data-c]::after{color:#1f8a5b}.tkbg.b[data-c]::after{color:#c93660}.tkbg.h[data-c]::after{color:#b45a0c}
+/* Nhóm ô đang chờ bé đếm thì có viền sáng */
+.play.tkhlam .tkbg.act{box-shadow:0 0 0 3px #ffb84d66}
+/* Số ở cuối thanh; dấu hỏi là số bé đang tìm */
+.tkbt{flex:none;box-sizing:border-box;min-width:var(--t);padding:4px 5px 2px;border-radius:11px;background:#fff;box-shadow:inset 0 0 0 2px #e3c98f;font-size:14px;font-weight:800;line-height:1.1;text-align:center}
+.tkbt.hoi{background:var(--pink2);box-shadow:none;color:#fff}
+.tkhk.kl .tkxl{display:block;margin-top:5px;text-align:center}
+/* Hai nút chọn phép tính */
+.tkbo{display:none;flex-direction:column;align-items:center;gap:6px;margin:4px 0 6px}
+.tkbo small{font-size:13px;font-weight:800;line-height:1.1;color:#75594a}
+.tkbo>span{display:flex;justify-content:center;gap:12px}
+.tkbo button{min-width:106px;min-height:48px;padding:6px 14px 4px;border-radius:16px;background:#fff;box-shadow:inset 0 0 0 2.5px #8cc4ff,0 4px 0 #8cb7de;font-size:25px;font-weight:800;line-height:1;white-space:nowrap;color:var(--ink)}
+.tkbo button:active{transform:translateY(3px)}
+.tkbo button.sai{background:#f4efe9;box-shadow:inset 0 0 0 2.5px #d9cbbb;color:#b3a294;text-decoration:line-through;text-decoration-thickness:2.5px}
+.play.tkhlam .vtkl.chua .tkbo{display:flex}
+.play.tkhlam .vtkl.chua .tkhr{display:none}
+/* Dòng phép tính chưa tới lượt thì ẩn (.gpe là flex nên phải nói rõ) */
+.tkbe[hidden]{display:none}
+/* Phép tính của bước trước: nhỏ lại, nhường chỗ cho phép tính đang làm */
+.tkbe.cu{margin-bottom:5px;font-size:24px;gap:5px}.tkbe.cu i{font-size:19px}
+.vtkl .tkbe:not(.cu){margin-top:2px}
+/* Bước làm: hình to */
+.play.tkhlam .tkhk.kl{padding:17px 8px 10px}
+.play.tkhlam .tkb{--a:38px;--t:40px;--bh:34px;gap:10px}
+.play.tkhlam .tkb.chu{--a:62px}
+.play.tkhlam .tkbr{column-gap:7px;padding:4px 5px}
+.play.tkhlam .tkbr.co{padding-bottom:18px}
+.play.tkhlam .tkbk{gap:7px}
+.play.tkhlam .tkbb{width:calc((100% - var(--t) - 7px)*var(--v)/var(--m))}
+.play.tkhlam :is(.tkbs,.tkbu,.tkbp){font-size:16px;border-radius:9px}
+.play.tkhlam .tkbg>i{border-radius:4px}
+.play.tkhlam .tkbg[data-c]::after{font-size:12.5px;margin-top:4px}
+.play.tkhlam .tkbt{font-size:18px;border-radius:13px;padding:5px 6px 3px}
+.play.tkhlam .tkba.chu small{font-size:13px}
+/* Điện thoại thấp, bước viết: trang vở chỉ còn nửa màn nên hình gọn lại, bỏ số ghi trong thanh */
+@media(max-width:520px) and (max-height:759px){
+ .play:not(.tkhlam) .tkhk.kl{padding:12px 4px 6px}
+ .play:not(.tkhlam) .tkb{--a:22px;--t:25px;--bh:17px;gap:4px}
+ .play:not(.tkhlam) .tkb.chu{--a:38px}
+ .play:not(.tkhlam) .tkbr{column-gap:3px;padding:2px}
+ .play:not(.tkhlam) .tkbr.co{padding-bottom:12px}
+ .play:not(.tkhlam) .tkbk{gap:3px}
+ .play:not(.tkhlam) .tkbb{width:calc((100% - var(--t) - 3px)*var(--v)/var(--m))}
+ .play:not(.tkhlam) :is(.tkbs,.tkbu,.tkbp){font-size:0;border-radius:5px}
+ .play:not(.tkhlam) .tkbg{gap:0}
+ .play:not(.tkhlam) .tkbg>i{border-radius:1px}
+ .play:not(.tkhlam) .tkbg[data-c]::after{font-size:9px;margin-top:2px}
+ .play:not(.tkhlam) .tkbt{font-size:11.5px;padding:3px 2px 1px;border-radius:8px}
+ .play:not(.tkhlam) .tkba.chu small{font-size:8.5px}
+ .play:not(.tkhlam) .tkbe.cu{font-size:20px;gap:2px}.play:not(.tkhlam) .tkbe.cu i{font-size:16px}
+ /* Bước làm: cả trang vở có thể phải thu nhỏ cho vừa màn, nên hai nút chọn to sẵn */
+ .tkbo button{min-height:50px}
+}
+@media(max-width:430px){.tkbo button{min-width:96px;font-size:23px}.tkbo>span{gap:10px}}
+@media(min-width:700px){
+ .play.tkhlam .tkb{--a:46px;--t:48px;--bh:40px;gap:12px}
+ .play.tkhlam .tkb.chu{--a:76px}
+ .play.tkhlam :is(.tkbs,.tkbu,.tkbp){font-size:18px}
+ .play.tkhlam .tkbg[data-c]::after{font-size:14px}
+ .play.tkhlam .tkbr.co{padding-bottom:21px}
+ .play.tkhlam .tkbt{font-size:20px}
+ .play.tkhlam .tkba.chu small{font-size:15px}
+ .tkbo small{font-size:15px}
+ .tkbo button{min-width:128px;min-height:54px;font-size:29px}
+}
+/* Màn rộng mà thấp, bước làm: thanh và khoảng cách gọn lại để ba hàng thanh, phép tính của bước trước và hai nút chọn vẫn vừa màn mà không phải thu nhỏ cả trang */
+@media(min-width:700px) and (max-height:700px){
+ .play.tkhlam .tkhk.kl{padding:15px 8px 7px}
+ .play.tkhlam .tkb{--a:36px;--t:44px;--bh:30px;gap:7px}
+ .play.tkhlam .tkb.chu{--a:70px}
+ .play.tkhlam .tkbr{padding-block:2px}
+ .play.tkhlam .tkbr.co{padding-bottom:19px}
+ .tkbo{gap:4px;margin:2px 0 4px}
+ .tkbo button{min-height:46px;font-size:26px}
+}
+/* Màn rộng mà thấp, bước làm: trang vở chia hai cột đều; hình, phép tính của bước trước và hai nút chọn nằm trọn bề ngang, hàng nút và phép tính đang làm chung một hàng */
+@media(min-width:1000px){
+ .play.tkhlam .vtkh.vtkl{grid-template-columns:1fr 1fr;grid-template-areas:"h h" "k k" "c c" "o o" "r e";column-gap:26px}
+ .play.tkhlam .vtkl .tkbe.cu{grid-area:c}
+ .play.tkhlam .vtkl .tkbo{grid-area:o}
+ .play.tkhlam .vtkl .tkhr{justify-self:end}
+ .play.tkhlam .vtkl .tkbe:not(.cu){justify-self:start}
+}
+@media(prefers-reduced-motion:reduce){.tkbo button:active{transform:none}}
