@@ -1,0 +1,2 @@
+Mỗi lần thêm một dòng vào tệp này là lượt Gom các trò chạy ngay, không tệp nào đọc nó.
+2027-01-01 tu-do-lap-lanh 22b4457
