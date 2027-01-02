@@ -13,6 +13,13 @@ const dem = (() => {
   return `<!--GOC-DEM-->${s}<!--/GOC-DEM-->`;
 })();
 
+// Tên, lời giới thiệu và ảnh hiện ra khi ai đó gửi link của trò qua Facebook, Zalo. Ảnh nằm ở img/chia-se/ của trang chung.
+const LINK = {
+  'the-gioi-loai-kien': ['Thế giới loài kiến', 'Cho kiến ăn, nhìn vào trong tổ, học chữ cùng kiến.', 'kien'], 'the-gioi-loai-ong': ['Thế giới loài ong', 'Trồng hoa, xem ong hút mật, học chữ cùng ong.', 'ong'],
+  'tu-do-lap-lanh': ['Tủ đồ lấp lánh', 'Thiết kế váy cho công chúa.', 'vay'], 'be-doc-sach': ['Bé đọc sách', 'Truyện tranh có giọng đọc.', 'sach'], 'tiem-banh': ['Tiệm bánh Toán học', 'Làm bánh, bán bánh, tập tính tiền.', 'tiem-banh'],
+};
+const the = tro => { const [t, l, a] = LINK[tro], W = 'https://project.imiu.info/'; return `<!--GOC-LINK-->${Object.entries({ type: 'website', site_name: 'Góc chơi của bé', locale: 'vi_VN', url: `${W}${tro}/`, title: t, description: `${l} Miễn phí, mở link là chơi ngay, không cần tải hay đăng ký.`, image: `${W}img/chia-se/${a}.jpg`, 'image:width': 1200, 'image:height': 630 }).map(([k, v]) => `<meta property="og:${k}" content="${v}">`).join('')}<meta name="twitter:card" content="summary_large_image"><!--/GOC-LINK-->`; };
+
 function gan(d, tro) {
   const sua = (f, fn) => { // sửa một tệp rồi thay mã cũ của nó trong các bảng kê bằng mã mới
     const cu = readFileSync(join(d, f)), moi = Buffer.from(fn(cu.toString('utf8'))); if (cu.equals(moi)) return; writeFileSync(join(d, f), moi); const a = ma(cu), b = ma(moi); let thay = 0;
@@ -25,11 +32,12 @@ function gan(d, tro) {
   // Cùng một địa chỉ web thì mỗi trò phải có mã cài riêng, không thì máy tưởng là cùng một app
   if (tro !== 'tiem-banh') sua('manifest.webmanifest', s => { const o = JSON.parse(s); if (!o.id && tro === 'tu-do-lap-lanh') return s; o.id = `/${tro}/`; return JSON.stringify(o, null, 1); });
   sua('index.html', s => {
-    s = s.replace(/<!--GOC-NHAN-->[\s\S]*?<!--\/GOC-NHAN-->/, '').replace(/<!--GOC-DEM-->[\s\S]*?<!--\/GOC-DEM-->\n?/, '').replace(/<!--GOC-CHUNG-->[\s\S]*?<!--\/GOC-CHUNG-->\n?/, '');
+    s = s.replace(/<!--GOC-LINK-->[\s\S]*?<!--\/GOC-LINK-->/, '').replace(/<!--GOC-NHAN-->[\s\S]*?<!--\/GOC-NHAN-->/, '').replace(/<!--GOC-DEM-->[\s\S]*?<!--\/GOC-DEM-->\n?/, '').replace(/<!--GOC-CHUNG-->[\s\S]*?<!--\/GOC-CHUNG-->\n?/, '');
     if (tro !== 'tiem-banh') { // đếm lượt mở: địa chỉ mới, và nhớ nơi khách đến từ trước khi được chuyển sang
       const s2 = s.replace("location.hostname!=='trungdoanhong.github.io'", "location.hostname!=='project.imiu.info'").replace("if(h===location.hostname)h='';", "if(h==='trungdoanhong.github.io')h=S.getItem('nguon-cu')||'';"); phai(s2.includes("!=='project.imiu.info'") && s2.includes('nguon-cu'), `${tro}: phần đếm lượt đã đổi khác`); s = s2;
       s = s.replace(/<meta charset="?utf-8"?>/i, m => m + dau); phai(s.includes(dau), `${tro}: thiếu meta charset`);
     }
+    s = s.replace(/<meta charset="?utf-8"?>/i, m => m + the(tro)); phai(s.includes('<!--GOC-LINK-->'), `${tro}: thiếu meta charset`);
     const i = s.lastIndexOf('</body>'), v = i < 0 ? s.length : i; return s.slice(0, v) + (tro === 'tiem-banh' ? dem + '\n' : '') + cuoi + '\n' + s.slice(v);
   });
 }
