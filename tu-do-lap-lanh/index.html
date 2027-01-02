@@ -148,6 +148,7 @@ b{font-weight:800;display:block}i{font-style:normal;display:block}
 @media (min-aspect-ratio:13/10){.plate b{background-size:cover;background-position:center 30%}}
 
 .m3 .pc img{width:100%;height:100%;object-fit:cover;object-position:50% 25%}
+@media (max-height:430px) and (orientation:landscape){.tools{top:4.3rem;gap:.3rem}.tools button{transform:scale(.86)}}
 @media (max-height:480px) and (orientation:landscape){.m2 b,.m3 b,.m4 b{font-size:1.15rem;white-space:nowrap}.m2 i,.m3 i,.m4 i{font-size:.95rem;white-space:nowrap}}
 
 .grid.paint{grid-template-columns:repeat(auto-fill,minmax(3.7rem,1fr));gap:.5rem;padding:.3rem}.grid.paint .hint{font-size:1.1rem;line-height:1.15}.be .grid.paint{grid-template-columns:repeat(auto-fill,minmax(6rem,1fr))}.co i{display:block;aspect-ratio:1;width:var(--z);border-radius:50%;background:#d9447f;margin:auto}.co{aspect-ratio:1}
@@ -208,7 +209,7 @@ if(p!=='trang-chung'){const q='choi-'+p;let s=+S.getItem(q)||0;const t=setInterv
   const vuon = { // loài kiến, loài ong
     sau: () => (document.body.dataset.mode !== 'feed') + !!$('#screen .reader') + seen('#follow') + !!$('#parents')?.open,
     len: () => { if ($('#parents')?.open) $('#parents').close(); else if (seen('#follow')) bam('#unfollow'); else if (!bam('#screen .reader button.round')) bam('#nav [data-m=feed]'); },
-    css: '#gc-nut{left:calc(12px + env(safe-area-inset-left,0px));top:calc(11px + env(safe-area-inset-top,0px))}#bar{padding-left:calc(66px + env(safe-area-inset-left,0px))}@media(max-width:430px){#bar{gap:4px;padding-left:54px;padding-right:6px}#gc-nut{left:6px;width:43px;height:43px}#lang button{padding-left:6px;padding-right:6px;font-size:13px}#stats{gap:4px}}@media(max-height:560px) and (orientation:landscape){body.in #gc-nut{left:calc(94px + env(safe-area-inset-left,0px))}#bar{padding-left:calc(149px + env(safe-area-inset-left,0px))}}',
+    css: '@media(max-width:600px){#start h1{margin-top:calc(58px - 5vh)}}#gc-nut{left:calc(12px + env(safe-area-inset-left,0px));top:calc(11px + env(safe-area-inset-top,0px))}#bar{padding-left:calc(66px + env(safe-area-inset-left,0px))}@media(max-width:430px){#bar{gap:4px;padding-left:54px;padding-right:6px}#gc-nut{left:6px;width:43px;height:43px}#lang button{padding-left:6px;padding-right:6px;font-size:13px}#stats{gap:4px}}@media(max-height:560px) and (orientation:landscape){body.in #gc-nut{left:calc(94px + env(safe-area-inset-left,0px))}#bar{padding-left:calc(149px + env(safe-area-inset-left,0px))}}',
   };
   const TRO = {
     'the-gioi-loai-kien': vuon, 'the-gioi-loai-ong': vuon,
