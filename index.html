@@ -232,6 +232,13 @@ N.disabled=false}})()</script>
 new MutationObserver(()=>{const b=history.state?.bang;if(mo()&&!b)history.pushState({bang:1},'');else if(!mo()&&b)history.back()}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']});
 addEventListener('popstate',()=>{if(!history.state?.bang)mo()?.close()});
 if(history.state?.bang)history.back()})()</script>
+<script>/* Bản mới: máy có thể giữ trang này tới 10 phút, còn app đã cài có khi nằm sẵn nhiều ngày không tải lại. Mỗi lần mở hay quay lại thì hỏi máy chủ, khác bản đang mở thì mở lại trang. Đang mở bảng hoặc đang viết dở thì đợi xong. */
+(()=>{const u=location.pathname,lay=c=>fetch(u,{cache:c}).then(r=>r.ok?r.text():Promise.reject());let dang=null,moi=false,luc=0;
+const ban=()=>[...document.querySelectorAll('dialog')].some(d=>d.open)||[...document.querySelectorAll('textarea,input:not([type=radio]):not([type=checkbox])')].some(e=>e.value.trim());
+const mo=()=>{if(!moi||document.hidden||ban())return;try{const t=Date.now();if(t-(+sessionStorage.getItem('gc-moi')||0)<6e4)return;sessionStorage.setItem('gc-moi',t)}catch{}moi=false;location.reload()};
+const hoi=async()=>{if(Date.now()-luc<3e4)return;luc=Date.now();try{dang??=await lay('force-cache');if(await lay('no-cache')!==dang)moi=true;mo()}catch{luc=0}};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)hoi()});addEventListener('pageshow',e=>{if(e.persisted)hoi()});
+setInterval(()=>{mo();if(!document.hidden&&Date.now()-luc>9e5)hoi()},2000);hoi()})()</script>
 <script>/* Đếm lượt mở, cộng dồn, không cookie, không nhận dạng ai: tên trang, đến từ đâu, loại máy, tỉnh (ước đoán theo địa chỉ mạng, hỏi ipwho.is, chỉ đếm tên tỉnh), chơi quá 1, 5, 15 phút. Mỗi lần mở cửa sổ tính một lượt, mất mạng thì bỏ qua. */
 (()=>{try{const p='trang-chung',k='dem-luot-'+p,S=sessionStorage,U=navigator.userAgent;if(location.hostname!=='project.imiu.info'||navigator.webdriver)return;
 const hit=x=>fetch('https://abacus.jasoncameron.dev/hit/goc-choi-cua-be-7k2m/'+x,{credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',keepalive:true});
