@@ -6,6 +6,12 @@ const cc = dirname(fileURLToPath(import.meta.url)), goc = dirname(cc), kho = pro
 const ma = b => createHash('sha256').update(b).digest('hex'), doc = f => readFileSync(join(cc, f), 'utf8').trim();
 const dau = `<!--GOC-NHAN--><script>${doc('nhan.js')}</script><!--/GOC-NHAN-->`, cuoi = `<!--GOC-CHUNG--><script>${doc('chung.js')}</script><!--/GOC-CHUNG-->`;
 const phai = (ok, loi) => { if (!ok) throw new Error(loi); };
+// Đếm lượt mở Tiệm bánh: lấy đúng đoạn đếm của trang chung, đổi tên trang. Gắn ở đây để bản đóng gói mới của tiệm không làm mất.
+const dem = (() => {
+  const m = readFileSync(join(goc, 'index.html'), 'utf8').match(/<script>\/\* Đếm lượt mở[\s\S]*?<\/script>/); phai(m, 'index.html: không thấy đoạn đếm lượt');
+  const s = m[0].replace("const p='trang-chung'", "const p='banh'").replace("if(h===location.hostname)h='';", ''); phai(s.includes("const p='banh'") && !s.includes('if(h===location.hostname)'), 'index.html: đoạn đếm lượt đã đổi khác');
+  return `<!--GOC-DEM-->${s}<!--/GOC-DEM-->`;
+})();
 
 function gan(d, tro) {
   const sua = (f, fn) => { // sửa một tệp rồi thay mã cũ của nó trong các bảng kê bằng mã mới
@@ -19,12 +25,12 @@ function gan(d, tro) {
   // Cùng một địa chỉ web thì mỗi trò phải có mã cài riêng, không thì máy tưởng là cùng một app
   if (tro !== 'tiem-banh') sua('manifest.webmanifest', s => { const o = JSON.parse(s); if (!o.id && tro === 'tu-do-lap-lanh') return s; o.id = `/${tro}/`; return JSON.stringify(o, null, 1); });
   sua('index.html', s => {
-    s = s.replace(/<!--GOC-NHAN-->[\s\S]*?<!--\/GOC-NHAN-->/, '').replace(/<!--GOC-CHUNG-->[\s\S]*?<!--\/GOC-CHUNG-->\n?/, '');
+    s = s.replace(/<!--GOC-NHAN-->[\s\S]*?<!--\/GOC-NHAN-->/, '').replace(/<!--GOC-DEM-->[\s\S]*?<!--\/GOC-DEM-->\n?/, '').replace(/<!--GOC-CHUNG-->[\s\S]*?<!--\/GOC-CHUNG-->\n?/, '');
     if (tro !== 'tiem-banh') { // đếm lượt mở: địa chỉ mới, và nhớ nơi khách đến từ trước khi được chuyển sang
       const s2 = s.replace("location.hostname!=='trungdoanhong.github.io'", "location.hostname!=='project.imiu.info'").replace("if(h===location.hostname)h='';", "if(h==='trungdoanhong.github.io')h=S.getItem('nguon-cu')||'';"); phai(s2.includes("!=='project.imiu.info'") && s2.includes('nguon-cu'), `${tro}: phần đếm lượt đã đổi khác`); s = s2;
       s = s.replace(/<meta charset="?utf-8"?>/i, m => m + dau); phai(s.includes(dau), `${tro}: thiếu meta charset`);
     }
-    const i = s.lastIndexOf('</body>'), v = i < 0 ? s.length : i; return s.slice(0, v) + cuoi + '\n' + s.slice(v);
+    const i = s.lastIndexOf('</body>'), v = i < 0 ? s.length : i; return s.slice(0, v) + (tro === 'tiem-banh' ? dem + '\n' : '') + cuoi + '\n' + s.slice(v);
   });
 }
 for (const t of kho ? KHO : []) {
