@@ -188,6 +188,11 @@ const b=new URLSearchParams({[E.app]:'Gói gia đình',[E.noidung]:'Chọn: '+G.
 try{await fetch('https://docs.google.com/forms/d/e/'+F+'/formResponse',{method:'POST',mode:'no-cors',credentials:'omit',body:b});G.reset();N.hidden=true;T.textContent='Đã nhận. Cảm ơn bạn!';dem('goi-gui')}
 catch{T.textContent='Chưa gửi được. Bạn kiểm tra mạng rồi bấm gửi lại nhé, thông tin vẫn còn đây.'}
 N.disabled=false}})()</script>
+<script>/* Vuốt quay lại khi đang mở bảng (Tải app, Góp ý, Gói gia đình): chỉ đóng bảng, không rời trang. */
+(()=>{const D=[...document.querySelectorAll('dialog')],mo=()=>D.find(d=>d.open);
+new MutationObserver(()=>{const b=history.state?.bang;if(mo()&&!b)history.pushState({bang:1},'');else if(!mo()&&b)history.back()}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']});
+addEventListener('popstate',()=>{if(!history.state?.bang)mo()?.close()});
+if(history.state?.bang)history.back()})()</script>
 <script>/* Đếm lượt mở, cộng dồn, không cookie, không nhận dạng ai: tên trang, đến từ đâu, loại máy, tỉnh (ước đoán theo địa chỉ mạng, hỏi ipwho.is, chỉ đếm tên tỉnh), chơi quá 1, 5, 15 phút. Mỗi lần mở cửa sổ tính một lượt, mất mạng thì bỏ qua. */
 (()=>{try{const p='trang-chung',k='dem-luot-'+p,S=sessionStorage,U=navigator.userAgent;if(location.hostname!=='project.imiu.info'||navigator.webdriver)return;
 const hit=x=>fetch('https://abacus.jasoncameron.dev/hit/goc-choi-cua-be-7k2m/'+x,{credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',keepalive:true});
