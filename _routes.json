@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "include": ["/index.html", "/quyen-rieng-tu.html", "/the-gioi-loai-kien/index.html", "/the-gioi-loai-ong/index.html", "/tu-do-lap-lanh/index.html", "/be-doc-sach/index.html", "/tiem-banh/index.html", "/tiem-banh/nhan.html", "/the-gioi-loai-kien/audio/*", "/the-gioi-loai-ong/audio/*", "/be-doc-sach/audio/*"],
+  "exclude": []
+}
