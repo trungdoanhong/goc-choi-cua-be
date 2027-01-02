@@ -62,6 +62,20 @@
 <script src="bang.js?h=7250e5299c38"></script>
 <script src="game.js?h=4913fe2531ba"></script>
 <script>if('serviceWorker'in navigator&&/^https:|localhost/.test(location.origin))addEventListener('load',()=>setTimeout(()=>navigator.serviceWorker.register('sw.js').catch(()=>{}),2500))</script>
+<!--GOC-DEM--><script>/* Đếm lượt mở, cộng dồn, không cookie, không nhận dạng ai: tên trang, đến từ đâu, loại máy, tỉnh (ước đoán theo địa chỉ mạng, hỏi ipwho.is, chỉ đếm tên tỉnh), chơi quá 1, 5, 15 phút. Mỗi lần mở cửa sổ tính một lượt, mất mạng thì bỏ qua. */
+(()=>{try{const p='banh',k='dem-luot-'+p,S=sessionStorage,U=navigator.userAgent;if(location.hostname!=='project.imiu.info'||navigator.webdriver)return;
+const hit=x=>fetch('https://abacus.jasoncameron.dev/hit/goc-choi-cua-be-7k2m/'+x,{credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',keepalive:true});
+if(!S.getItem(k)){S.setItem(k,'1');hit(p).catch(()=>{try{S.removeItem(k)}catch{}});
+let h='';try{h=new URL(document.referrer).hostname}catch{}
+const n=h==='project.imiu.info'?'hub':/instagram/i.test(h+U)?'ig':/facebook|FBAN|FBAV|messenger/i.test(h+U)||/[?&]fbclid=/.test(location.search)?'fb':/zalo/i.test(h+U)?'zalo':/tiktok|musical_ly|bytedance/i.test(h+U)?'tiktok':/(^|\.)(google|bing|coccoc|duckduckgo|yahoo)\./.test(h)?'tim':h?'khac':matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches||navigator.standalone?'cai':'thang';
+const m=/iPad|Tablet/i.test(U)||/Macintosh/.test(U)&&navigator.maxTouchPoints>1||/Android/.test(U)&&!/Mobile/.test(U)?'bang':/Mobi|iPhone|Android/i.test(U)?'thoai':'tinh';
+hit('nguon-'+p+'-'+n).catch(()=>{});hit('may-'+p+'-'+m).catch(()=>{});
+/* tỉnh cũ đổi sang tỉnh sau sáp nhập 2025; nn = nước ngoài, kr = không rõ */
+const O={'03':'07','06':'02',53:'69',70:'68',14:'68',54:'56',20:'66',63:'18',67:'18',61:'HP',24:'25',27:'DN',28:'29',31:'30',36:'34',72:'35',40:'35',32:'33',43:'SG',57:'SG',58:'39',41:'37',50:'49',51:'49',46:'45',52:'CT',73:'CT',55:'59',47:'44'};
+const L='HN HP DN SG CT 26 04 71 01 05 09 13 21 22 23 07 02 69 68 56 66 18 25 29 30 34 35 33 39 37 49 45 59 44'.split(' '),g='tinh-'+(p==='trang-chung'?'hub':'app')+'-',z=S.getItem('dem-tinh');
+if(z)hit(g+z).catch(()=>{});else{const A=new AbortController();setTimeout(()=>A.abort(),8000);
+fetch('https://ipwho.is/?fields=success,country_code,region_code',{credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',signal:A.signal}).then(r=>r.json()).then(d=>{if(!d.success||!d.country_code)return'kr';if(d.country_code!=='VN')return'nn';const c=O[d.region_code]||d.region_code;return L.includes(c)?c:'kr'}).catch(()=>'kr').then(c=>{if(c!=='kr')try{S.setItem('dem-tinh',c)}catch{}hit(g+c).catch(()=>{})})}}
+if(p!=='trang-chung'){const q='choi-'+p;let s=+S.getItem(q)||0;const t=setInterval(()=>{if(document.visibilityState!=='visible')return;s+=10;try{S.setItem(q,s)}catch{}if(s===60||s===300||s===900)hit(q+'-'+s/60).catch(()=>{});if(s>=900)clearInterval(t)},10000);if(s>=900)clearInterval(t)}}catch{}})()</script><!--/GOC-DEM-->
 <!--GOC-CHUNG--><script>/* Phần dùng chung cho mọi trò trong Góc chơi của bé. cong-cu/gom.mjs chép vào cuối index.html của từng trò, đừng sửa ở đó.
    1. Vuốt hoặc bấm quay lại: lùi một màn trong trò; đang ở màn đầu thì về trang chung, không văng khỏi web.
    2. Nút tròn: mở bảng chọn trò khác.
