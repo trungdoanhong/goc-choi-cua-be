@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta charset="utf-8"><!--GOC-NHAN--><script>/* Lấy tiến độ chơi từ địa chỉ cũ (trungdoanhong.github.io) về đây, mỗi trò hỏi một lần. Mở bằng link cũ thì trang cũ tự gửi kèm; mở từ trang chung thì trang này ghé qua trang cũ (chuyen.html) rồi quay lại ngay.
+<meta charset="utf-8"><!--GOC-LINK--><meta property="og:type" content="website"><meta property="og:site_name" content="Góc chơi của bé"><meta property="og:locale" content="vi_VN"><meta property="og:url" content="https://project.imiu.info/the-gioi-loai-ong/"><meta property="og:title" content="Thế giới loài ong"><meta property="og:description" content="Trồng hoa, xem ong hút mật, học chữ cùng ong. Miễn phí, mở link là chơi ngay, không cần tải hay đăng ký."><meta property="og:image" content="https://project.imiu.info/img/chia-se/ong.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><!--/GOC-LINK--><!--GOC-NHAN--><script>/* Lấy tiến độ chơi từ địa chỉ cũ (trungdoanhong.github.io) về đây, mỗi trò hỏi một lần. Mở bằng link cũ thì trang cũ tự gửi kèm; mở từ trang chung thì trang này ghé qua trang cũ (chuyen.html) rồi quay lại ngay.
    App cài trên màn hình chính thì không ghé: máy sẽ bật trình duyệt lên giữa chừng. */
 (() => { if (location.hostname !== 'project.imiu.info' || window.top !== window) return;
   const app = location.pathname.split('/')[1], co = 'gc-da-hoi-' + app, cu = 'https://trungdoanhong.github.io/', m = /^#chuyen=([^&]*)/.exec(location.hash);
@@ -177,14 +177,14 @@ if(p!=='trang-chung'){const q='choi-'+p;let s=+S.getItem(q)||0;const t=setInterv
 #gc-bang a{display:block;overflow:hidden;border-radius:18px;background:#fff;color:#4a2410;text-decoration:none;font:700 16px/1.2 "Baloo 2",system-ui,sans-serif;box-shadow:0 3px 0 #e2c79a}
 #gc-bang a img{position:static;display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;background:#e9d3a8;border-radius:0}#gc-bang a b{display:block;padding:7px 10px 5px;font-weight:700}
 #gc-bang a[aria-current]{outline:4px solid #1763d6;outline-offset:-4px}
-#gc-bang .h{margin-top:14px;padding:12px;text-align:center;background:#1763d6;color:#fff;font-size:19px;box-shadow:0 3px 0 #0d428f}` + T.css; document.head.append(css);
+#gc-bang .h{margin-top:14px;padding:12px;text-align:center;background:#1763d6;color:#fff;font-size:19px;box-shadow:0 3px 0 #0d428f}#gc-bang .t{background:#fff;color:#4a2410;box-shadow:0 3px 0 #e2c79a}` + T.css; document.head.append(css);
   const nut = document.createElement('button'); nut.type = 'button'; nut.id = 'gc-nut'; nut.setAttribute('aria-label', 'Chọn trò khác'); nut.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2.4"/><rect x="13" y="3" width="8" height="8" rx="2.4"/><rect x="3" y="13" width="8" height="8" rx="2.4"/><rect x="13" y="13" width="8" height="8" rx="2.4"/></svg>';
   let bang = null;
   const o = ([u, i, t]) => `<a href="${u}"${u === `/${app}/` ? ' aria-current="page"' : ''}><img src="/img/nho/${i}.webp" alt="" width="360" height="240"><b>${t}</b></a>`;
   nut.onclick = () => {
     if (!bang) {
       bang = document.createElement('dialog'); bang.id = 'gc-bang'; bang.setAttribute('aria-label', 'Chọn trò khác');
-      bang.innerHTML = `<div class="d"><h2>Bé muốn chơi gì?</h2><button type="button" class="x" aria-label="Đóng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><h3>Game cho bé</h3><div class="l">${GAME.map(o).join('')}</div><h3>Li kì khoa học</h3><div class="l">${KHOA.map(o).join('')}</div><a class="h" href="/">Về trang Góc chơi của bé</a>`;
+      bang.innerHTML = `<div class="d"><h2>Bé muốn chơi gì?</h2><button type="button" class="x" aria-label="Đóng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><h3>Game cho bé</h3><div class="l">${GAME.map(o).join('')}</div><h3>Li kì khoa học</h3><div class="l">${KHOA.map(o).join('')}</div><a class="h" href="/">Về trang Góc chơi của bé</a>${cai ? '' : '<a class="h t" href="/?cai=1">Tải app</a>'}`;
       bang.onclick = e => {
         if (e.target === bang || e.target.closest('.x')) return bang.close(); const a = e.target.closest('a'); if (!a || e.ctrlKey || e.metaKey) return;
         e.preventDefault(); if (a.hasAttribute('aria-current')) return bang.close(); location.replace(a.href); // thay luôn mục của bảng này, để bấm lùi thì về lại đúng trò đang chơi
