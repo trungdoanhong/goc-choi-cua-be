@@ -562,6 +562,7 @@ if(p!=='trang-chung'){const q='choi-'+p;let s=+S.getItem(q)||0;const t=setInterv
 <!--GOC-CHUNG--><script>/* Phần dùng chung cho mọi trò trong Góc chơi của bé. cong-cu/gom.mjs chép vào cuối index.html của từng trò, đừng sửa ở đó.
    1. Vuốt hoặc bấm quay lại: lùi một màn trong trò; đang ở màn đầu thì về trang chung, không văng khỏi web.
    2. Nút tròn: mở bảng chọn trò khác.
+   3. Sách và tiệm bánh: có bản mới thì tự mở lại trang để dùng luôn, không chờ lần mở sau.
    Cách làm: mỗi màn sâu thêm một bậc thì ghi thêm một mục vào lịch sử trình duyệt. Mỗi trò chỉ khai báo sau() = đang sâu mấy bậc, len() = lùi một bậc. */
 (() => {
   if (window.top !== window) return;
@@ -664,6 +665,20 @@ if(p!=='trang-chung'){const q='choi-'+p;let s=+S.getItem(q)||0;const t=setInterv
     else if (m < co) { cho = now + 1000; history.go(m - co); } // bé về bằng nút trong trò: lịch sử lùi theo
   }
   setInterval(xem, 250); addEventListener('pageshow', e => { if (e.persisted) { bang?.close(); cho = 0; xem(); } }); xem();
+  /* ---------- bản mới ---------- */
+  // Phần chạy nền (sw.js) tải xong bản mới thì mở lại trang, kể cả trong app đã cài. Chỉ làm khi bé đang ở màn đầu và 15 giây rồi không chạm gì; đang chơi dở thì đợi bé về màn đầu, hoặc rời app hơn 5 phút rồi quay lại.
+  // Loài kiến, loài ong có sẵn phần này trong js/pwa.js, tủ đồ lấp lánh có trong mã của trò.
+  if (navigator.serviceWorker && ['be-doc-sach', 'tiem-banh'].includes(app)) {
+    const sw = navigator.serviceWorker; let co = !!sw.controller, moi = false, cham = -1e9, roi = 0, hoi = 0;
+    const molai = () => { try { const t = Date.now(); if (t - (+sessionStorage.getItem('gc-moi') || 0) < 6e4) return; sessionStorage.setItem('gc-moi', t); } catch { /* máy chặn lưu */ } moi = false; location.reload(); }; // mỗi phút nhiều nhất một lần
+    const xemMoi = () => { if (moi && !document.hidden && performance.now() - cham > 15e3 && sau() === 0) molai(); };
+    const hoiMoi = () => { if (!co || Date.now() - hoi < 6e4) return; hoi = Date.now(); sw.getRegistration().then(r => r?.update()).catch(() => 0); };
+    for (const t of ['pointerdown', 'keydown']) addEventListener(t, () => { cham = performance.now(); }, true);
+    sw.addEventListener('controllerchange', () => { if (co) { moi = true; xemMoi(); } co = true; }); // lần đầu vào trò thì chưa có bản cũ nên không cần mở lại
+    document.addEventListener('visibilitychange', () => { if (document.hidden) { roi = Date.now(); return; } if (moi && Date.now() - roi > 3e5) molai(); else hoiMoi(); });
+    setInterval(xemMoi, 1000); setInterval(() => { if (!document.hidden) hoiMoi(); }, 9e5); hoiMoi();
+  }
+
   // Sách: nút về tủ sách lùi đúng một mục, thay vì chồng thêm mục mới
   if (app === 'be-doc-sach') {
     let tuKe = false; addEventListener('hashchange', e => { tuKe = !!location.hash.slice(1) && !new URL(e.oldURL || location.href).hash.slice(1); });
