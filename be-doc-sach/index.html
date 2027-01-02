@@ -589,7 +589,7 @@ if(p!=='trang-chung'){const q='choi-'+p;let s=+S.getItem(q)||0;const t=setInterv
   const TRO = {
     'the-gioi-loai-kien': vuon, 'the-gioi-loai-ong': vuon,
     'tu-do-lap-lanh': {
-      sau: () => { const s = window.G?.E.screen, d = { stories: 1, songs: 1, games: 1, album: 1, parents: 1, photo: 2, story: 2, sing: 2, quiz: 2, pairs: 2 }[s] ?? 0; return s === 'studio' ? ($('.tools [aria-label^="Bộ đồ"]') || !$('.tools') ? 1 : 2) : d + (s === 'album' && !!$('.shown')); },
+      sau: () => { const s = window.G?.E.screen, d = { stories: 1, songs: 1, games: 1, album: 1, parents: 1, days: 1, day: 2, start: 0, home: 0, photo: 2, story: 2, sing: 2, quiz: 2, pairs: 2 }[s] ?? +!!s; /* màn mới chưa khai thì coi như sâu một bậc, để lùi không văng ra trang chung */ return s === 'studio' ? ($('.tools [aria-label^="Bộ đồ"]') || !$('.tools') ? 1 : 2) : d + (s === 'album' && !!$('.shown')); },
       len: () => { if (window.G.E.screen === 'album' && bam('.shown [aria-label="Đóng"]')) return; if (!bam('.top [aria-label="Về"]')) window.G.go(window.G.home); },
       dau: () => ['start', 'home'].includes(window.G?.E.screen),
       css: '#gc-nut{right:calc(1rem + env(safe-area-inset-right,0px));top:calc(.95rem + env(safe-area-inset-top,0px))}body.gc-dau .top{padding-right:calc(1rem + 58px)}',

@@ -1,7 +1,7 @@
 // Giữ toàn bộ app trong máy để chạy không cần mạng. Danh sách tệp do tools-sw.mjs ghi: [mã nội dung, số KB].
 // Các tệp giọng đọc lớn có thêm số byte và mã của từng mảnh 256 KB: tải và cất theo mảnh, đứt mạng thì chỉ tải lại mảnh đang dở.
 const FILES = /*FILES*/{
- "index.html": ["d9591771a8",17],
+ "index.html": ["28d8231680",17],
  "manifest.webmanifest": ["cd2f68c60c",1],
  "css/app.css": ["4055743fbb",32],
  "css/fonts.css": ["cf3f85631e",4],
