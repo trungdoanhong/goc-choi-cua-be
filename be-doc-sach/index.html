@@ -573,6 +573,19 @@ if(p!=='trang-chung'){const q='choi-'+p;let s=+S.getItem(q)||0;const t=setInterv
     len: () => { if ($('#parents')?.open) $('#parents').close(); else if (seen('#follow')) bam('#unfollow'); else if (!bam('#screen .reader button.round')) bam('#nav [data-m=feed]'); },
     css: '@media(max-width:600px){#start h1{margin-top:calc(58px - 5vh)}}#gc-nut{left:calc(12px + env(safe-area-inset-left,0px));top:calc(11px + env(safe-area-inset-top,0px))}#bar{padding-left:calc(66px + env(safe-area-inset-left,0px))}@media(max-width:430px){#bar{gap:4px;padding-left:54px;padding-right:6px}#gc-nut{left:6px;width:43px;height:43px}#lang button{padding-left:6px;padding-right:6px;font-size:13px}#stats{gap:4px}}@media(max-height:560px) and (orientation:landscape){body.in #gc-nut{left:calc(94px + env(safe-area-inset-left,0px))}#bar{padding-left:calc(149px + env(safe-area-inset-left,0px))}}',
   };
+  // Tiệm bánh: bọc hàm frame(số bước, bước, màn quay về) của trò để biết khung đang mở nằm dưới màn nào. Màn quay về không có tên trong bảng thì coi như sâu hơn màn vừa rời một bậc.
+  let khung = 2, khoa = '', tran = 99, boFrame = null;
+  const trongNha = () => { try { return !!inNha && !!W3.ok; } catch { return false; } }; // inNha, W3 là biến của tiệm bánh
+  const tang = () => !$('#app > :not(.boot)') || $('.world.vil') || $('.home.tiles') ? 0 : $('.goc') ? 1 + trongNha() : $('.play') ? khung : 1;
+  const traTien = () => !!$('.play.mkt .sellc') && !!$('.play.mkt #bk'); // ở chợ, bước trả tiền: lùi về bước chọn món
+  const boc = () => {
+    const goc = window.frame; if (typeof goc !== 'function' || goc === boFrame) return;
+    window.frame = boFrame = function (n, i, ve) {
+      const ten = ve ? ve.name || String(ve) : 'bakery', cha = { home: 0, bakery: 1, nha: 1, farm: 1, trip: 1, gocHoc: 1 + trongNha(), nhat: 2, han: 2, cnNha: 2, ukNha: 2, phap: 2 }[ten];
+      const moi = cha !== undefined ? cha + 1 : ten === khoa && $('.play') ? khung : tang() + 1;
+      khung = Math.max(1, Math.min(moi, tran)); khoa = ten; return goc.apply(this, arguments);
+    };
+  };
   const TRO = {
     'the-gioi-loai-kien': vuon, 'the-gioi-loai-ong': vuon,
     'tu-do-lap-lanh': {
@@ -587,8 +600,9 @@ if(p!=='trang-chung'){const q='choi-'+p;let s=+S.getItem(q)||0;const t=setInterv
       css: '#gc-nut{position:absolute;right:calc(14px + env(safe-area-inset-right,0px));top:calc(14px + env(safe-area-inset-top,0px))}',
     },
     'tiem-banh': {
-      sau: () => (!$('#app > :not(.boot)') || $('.world.vil') || $('.home.tiles') ? 0 : $('.play') ? 2 : 1) + !!$('.shade'),
-      len: () => { if ($('.shade')) dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', cancelable: true })); else if (!bam('#hm') && !bam('button#bk')) window.home?.(); },
+      // Khung .play dùng cho nhiều tầng: bài trong tiệm, nước đang thăm, quầy quà ở nước ấy... nên độ sâu tính theo màn mà nút quay về của khung dẫn tới
+      sau: () => { boc(); return tang() + traTien() + !!$('.shade'); },
+      len: () => { if ($('.shade')) { dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', cancelable: true })); return; } if (traTien()) { bam('#bk'); return; } tran = tang() - 1; try { if (!bam('#hm') && !bam('button#bk')) window.home?.(); } finally { setTimeout(() => { tran = 99; }, 0); } },
       css: '#gc-nut{right:calc(14px + env(safe-area-inset-right,0px));top:calc(70px + env(safe-area-inset-top,0px))}',
     },
   };
