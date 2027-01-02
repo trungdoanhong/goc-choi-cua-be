@@ -220,6 +220,8 @@ g.disabled=false};
 /* Gói gia đình (đo nhu cầu, chưa bán): gửi vào cùng Google Form, cột "Trò chơi" ghi "Gói gia đình". Đếm lượt mở bảng và lượt gửi: goi-mo, goi-gui, mỗi cửa sổ một lượt. */
 const D=$('gd'),G=$('gd-form'),T=$('gd-tin'),N=$('gd-gui');
 const dem=x=>{try{if(location.hostname!=='project.imiu.info'||navigator.webdriver||sessionStorage.getItem(x))return;sessionStorage.setItem(x,'1');fetch('https://abacus.jasoncameron.dev/hit/goc-choi-cua-be-7k2m/'+x,{credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',keepalive:true}).catch(()=>{})}catch{}};
+/* Ba app khoa học nằm ở máy chủ khác, chưa có bộ đếm riêng: đếm lượt bấm vào từ đây, mỗi cửa sổ một lượt mỗi app */
+document.addEventListener('click',e=>{const a=e.target.closest('a[href*=".deltaxrobotics.workers.dev"]'),m=a&&/\/\/(sinh-vat|co-the|vu-tru)/.exec(a.href);if(m)dem('bam-'+m[1].replace('-',''))},true);
 $('gd-mo').onclick=()=>{T.textContent='';N.hidden=false;D.showModal();dem('goi-mo')};
 $('gd-dong').onclick=()=>D.close();
 G.onsubmit=async e=>{e.preventDefault();if(!dy(G,T))return;N.disabled=true;T.textContent='Đang gửi…';
