@@ -19,7 +19,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:"Baloo 2",system
 html{scroll-behavior:smooth}
 header{padding:clamp(10px,1.4vw,18px) var(--gap) 0;text-align:center}
 h1{margin:0;font-size:clamp(30px,3.4vw,46px);line-height:1.15;font-weight:800}
-.chon{display:flex;justify-content:center;gap:10px;margin-top:6px}
+.chon{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:6px}
 .chon a{overflow:visible;align-items:center;min-height:48px;padding:.35em 1.1em .2em;border-radius:99px;background:var(--c);font-size:clamp(17px,1.5vw,21px);line-height:1.2;white-space:nowrap}
 .chon a::after{content:none}
 section{padding:clamp(12px,1.6vw,22px) var(--gap) clamp(14px,2vw,28px);scroll-margin-top:0}
@@ -65,6 +65,13 @@ dialog .dy input{flex:none;width:22px;height:22px;margin:.1em 0 0;padding:0;acce
 .gy-nut [type=submit]{background:var(--ink);color:#fff}
 .gy-nut button:disabled{opacity:.6}
 .gy-mo:focus-visible,dialog :focus-visible{outline:4px solid #1763d6;outline-offset:2px}
+.chon button{min-height:48px;padding:.35em 1.1em .2em;border:2px solid var(--ink);border-radius:99px;background:#fff;color:var(--ink);font:700 clamp(17px,1.5vw,21px)/1.2 "Baloo 2",system-ui,sans-serif;white-space:nowrap;cursor:pointer}
+.chon svg,#ca svg{width:1.15em;height:1.15em;vertical-align:-.16em;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.chon svg{margin-right:.35em}
+.chon button:focus-visible{outline:5px solid #1763d6;outline-offset:2px}
+#ca ol{margin:0 0 .8em;padding-left:1.4em}#ca li{margin-bottom:.35em}
+.gy-nut .chinh{background:var(--ink);color:#fff}
+[hidden]{display:none!important}
 #gy-tin:empty,#gd-tin:empty{display:none}
 @media(prefers-reduced-motion:reduce){a,img{transition:none}html{scroll-behavior:auto}}
 </style>
@@ -72,7 +79,7 @@ dialog .dy input{flex:none;width:22px;height:22px;margin:.1em 0 0;padding:0;acce
 <body>
 <header>
 <h1>Góc chơi của bé</h1>
-<nav class="chon" aria-label="Chọn phần"><a href="#game" style="--c:#a5431a">Game cho bé</a><a href="#khoa-hoc" style="--c:#123149">Li kì khoa học</a></nav>
+<nav class="chon" aria-label="Chọn phần"><a href="#game" style="--c:#a5431a">Game cho bé</a><a href="#khoa-hoc" style="--c:#123149">Li kì khoa học</a><button type="button" id="ca-mo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10.5l5 5 5-5M4 20.5h16"/></svg>Tải app</button></nav>
 </header>
 <main>
 <section id="game" aria-labelledby="t-game">
@@ -97,6 +104,11 @@ dialog .dy input{flex:none;width:22px;height:22px;margin:.1em 0 0;padding:0;acce
 </section>
 </main>
 <footer><button type="button" class="gy-mo" id="gd-mo">Ba mẹ xem Gói gia đình (sắp có)</button><button type="button" class="gy-mo" id="gy-mo">Ba mẹ báo lỗi hoặc góp ý ở đây</button><a class="gy-mo rt" href="quyen-rieng-tu.html">Quyền riêng tư và nội dung AI</a></footer>
+<dialog id="ca" aria-labelledby="ca-ten">
+<h2 id="ca-ten">Tải app Góc chơi</h2>
+<div id="ca-noi" role="status"></div>
+<div class="gy-nut"><button type="button" id="ca-dong">Đóng</button><button type="button" id="ca-chep" hidden>Chép địa chỉ</button><button type="button" class="chinh" id="ca-cai" hidden>Cài app</button></div>
+</dialog>
 <dialog id="gy" aria-labelledby="gy-ten">
 <form id="gy-form">
 <h2 id="gy-ten">Góp ý cho trò chơi</h2>
@@ -133,6 +145,24 @@ dialog .dy input{flex:none;width:22px;height:22px;margin:.1em 0 0;padding:0;acce
 <div class="gy-nut"><button type="button" id="gd-dong">Đóng</button><button type="submit" id="gd-gui">Gửi đăng ký</button></div>
 </form>
 </dialog>
+<script>/* Nút Tải app: cài trang chung ra màn hình chính. Máy cho cài thẳng (beforeinstallprompt) thì bấm là hiện hộp cài; iPhone và trình duyệt khác thì hiện cách làm. Đang chạy trong app đã cài thì giấu nút. */
+(()=>{const $=i=>document.getElementById(i),d=$('ca'),noi=$('ca-noi'),U=navigator.userAgent;let hoi=null,xong=false;
+const ios=/iPhone|iPad|iPod/.test(U)||/Macintosh/.test(U)&&navigator.maxTouchPoints>1,and=/Android/.test(U),trong=/FBAN|FBAV|FB_IAB|Messenger|Zalo|Instagram|Line\/|TikTok|musical_ly|Bytedance|; wv\)/i.test(U);
+const chia='<svg viewBox="0 0 24 24" role="img" aria-label="hình vuông có mũi tên lên"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M7 11H5v10h14V11h-2"/></svg>';
+const ve=()=>{$('ca-cai').hidden=!hoi||xong;$('ca-chep').hidden=xong||!!hoi||!trong;
+noi.innerHTML=xong?'<p>Đã cài xong. Bạn tìm biểu tượng “Góc chơi” trên máy, chạm vào là mở.</p>'
+:hoi?'<p>Cài xong, Góc chơi nằm trên máy như mọi app khác, chạm một lần là mở.</p>'
+:trong?'<p>Trang đang mở bên trong một app khác nên chưa cài được.</p><ol><li>Chạm nút Chép địa chỉ ở dưới.</li><li>Mở '+(ios?'Safari':'Chrome')+', dán địa chỉ vào.</li><li>Chạm lại nút Tải app.</li></ol>'
+:ios?'<ol><li>Mở trang này bằng Safari.</li><li>Chạm nút Chia sẻ '+chia+'. Nếu không thấy, chạm nút ba chấm trước.</li><li>Kéo xuống, chọn “Thêm vào MH chính”.</li><li>Chạm “Thêm”.</li></ol><p>App trên iPhone, iPad lưu riêng với Safari, nên phần bé đã chơi trong Safari không tự chuyển sang.</p>'
+:and?'<ol><li>Mở trang này bằng Chrome.</li><li>Chạm nút ba chấm ở góc trên.</li><li>Chọn “Thêm vào màn hình chính”, rồi chọn Cài đặt.</li></ol>'
+:'<p>Trên máy tính, mở trang này bằng Chrome hoặc Edge rồi bấm biểu tượng cài đặt ở cuối thanh địa chỉ.</p><p>Trên điện thoại hay máy tính bảng, mở project.imiu.info rồi chạm nút Tải app.</p>'};
+const cai=async()=>{const h=hoi;hoi=null;try{await h.prompt();await h.userChoice}catch{}if(d.open)ve()};
+if(matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches||navigator.standalone)$('ca-mo').hidden=true;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();hoi=e;if(d.open)ve()});
+addEventListener('appinstalled',()=>{xong=true;hoi=null;ve();if(!d.open)d.showModal()});
+$('ca-mo').onclick=()=>{if(hoi){cai();return}ve();d.showModal()};
+$('ca-cai').onclick=cai;$('ca-dong').onclick=()=>d.close();
+$('ca-chep').onclick=async()=>{const a='https://project.imiu.info/';try{await navigator.clipboard.writeText(a);$('ca-chep').textContent='Đã chép'}catch{noi.insertAdjacentHTML('beforeend','<p>Máy không cho chép. Bạn gõ tay: project.imiu.info</p>')}}})()</script>
 <script>/* Góp ý: gửi thẳng vào Google Form của chủ trang, kèm loại máy để dễ tìm lỗi. */
 (()=>{const F='1FAIpQLSfUHJF44_tkivNo-eL_wsXMBzPjESbnP_cWfCGbOp5i3QNP0w',E={app:'entry.394381006',noidung:'entry.1851337525',lienhe:'entry.1628040206',may:'entry.169558526'};
 const $=i=>document.getElementById(i),d=$('gy'),f=$('gy-form'),t=$('gy-tin'),g=$('gy-gui');
